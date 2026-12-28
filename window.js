@@ -1,4 +1,4 @@
-import { sitting } from './light.js';
+import { windowSitting } from './light.js?slow';
 import { painter } from './painter.js?sill';
 
 const canvas = document.querySelector('canvas');
@@ -13,7 +13,7 @@ async function prepare() {
     canvas.style.visibility = 'hidden';
   }
 }
-const sample = sitting();
+const sample = windowSitting();
 let seconds = 0, stamp, previous = -1;
 function frame(now) {
   if (!draw) return;
