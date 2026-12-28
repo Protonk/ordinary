@@ -1,0 +1,22 @@
+{
+  "redsky": {
+    "sha": "b9737a86898d0ee9faa1f7d21e74e6d7b11cc125",
+    "date": "2026-12-28T13:13:06-08:00",
+    "url": "https://github.com/Protonk/redsky/tree/b9737a86898d0ee9faa1f7d21e74e6d7b11cc125"
+  },
+  "a-pulso": {
+    "sha": "a64a2026d81fac5094cf82469eb2f7eabf45f64c",
+    "date": "2026-12-28T13:02:24-08:00",
+    "url": "https://github.com/Protonk/a-pulso/tree/a64a2026d81fac5094cf82469eb2f7eabf45f64c"
+  },
+  "widdershins": {
+    "sha": "82939e6ed4f86fb5c4df3985f94eec694b41100f",
+    "date": "2026-12-17T11:32:33-08:00",
+    "url": "https://github.com/Protonk/widdershins/tree/82939e6ed4f86fb5c4df3985f94eec694b41100f"
+  },
+  "doors": {
+    "sha": "c8588560dd27d386bf40c835b606559124243677",
+    "date": "2026-12-26T15:28:19-08:00",
+    "url": "https://github.com/Protonk/doors/tree/c8588560dd27d386bf40c835b606559124243677"
+  }
+}
