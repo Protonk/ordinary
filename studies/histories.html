@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ordinary · Two histories</title>
+<link rel="stylesheet" href="style.css">
+<header><a href="../">ordinary</a><nav><a href="./">Sitting</a><a href="meter.html">Light</a><a href="strip.html">Material</a><a href="histories.html" aria-current="page">Histories</a><a href="sources.html">Reading</a></nav></header>
+<main>
+<h1>Which came first?</h1>
+<p>Look at the four photographs. Was the strip able to shear before it acquired a crystal pattern? Each picture includes the window and every visible stone. The camera knows the light and the starting arrangement.</p>
+<div class="film" id="pictures"></div>
+<small>Four instantaneous exposures at 640 × 400, shown reduced. The <a href="meter.html">plate comparison</a> checks every pixel.</small>
+<div class="panel">
+<h2>The observer’s desk</h2>
+<div class="controls">
+<label>Trial<select id="trial"><option>First</option><option>Second</option></select></label>
+<label>Possible histories<select id="prior"><option>All 1,369</option><option>Only the two below</option></select></label>
+<label>Extra observation<select id="probe"><option>None</option><option>Site 7 at step 1</option><option>Sites 5, 7 and 9 every step</option></select></label>
+</div>
+<label class="controls">Delivery time <input type="range" id="time" min="0" max="4" value="4" step="1"><output id="now"></output></label>
+<div aria-live="polite">
+<p id="readout"></p>
+<div class="desk">
+<table><thead><tr><th>Outcome by step 3</th><th>Still possible</th></tr></thead><tbody id="tally"></tbody></table>
+<div><p id="conclude"></p><small>“Open” means that the first time, or even the occurrence, is undecided. A future hit may be predictable before it happens.</small></div>
+</div>
+</div>
+</div>
+<p>The strip makes three attempts. Step zero is known. A photograph from step <i>t</i> arrives at <i>t</i> + 1. An optional latch samples site 7 at step 1 and reaches us at 3. The three-site instrument rides with each photograph. These are model delays. The observer has no access to the random draws.</p>
+<p>The desk counts complete spin histories compatible with the record so far. It counts each once, regardless of probability. A hold includes rejected proposals, closed gates and invisible slips. None of those distinctions enters either first-hit test.</p>
+<h2>Open the strip</h2>
+<p>Blue means large. The outlined site has changed. A full blue row admits shear. Ten or more matches to one checkerboard count as crystalline order. These conventions are tested on the <a href="strip.html">same strip</a> after every move.</p>
+<div id="reveals"></div>
+<p>Only the first move differs in the photographs' hidden states. The middle band opens on changing 7. Changing 9 first gives ten matches instead. The paths meet after the second move and both finish at 730. In the second trial the order is lost and recovered.</p>
+<h2>What travelled?</h2>
+<p>Each visit starts at 122. The two moves chosen at step one both increase the preferred length sum by two. The relaxed sheet therefore has the same strain on either route, at every step. The optical model uses this single scalar. It never reads the gates, crystal score or attempt log. Any common continuation gives identical pictures too, even with the short interpolation used in the moving view.</p>
+<p>For these two routes, one bit is necessary and sufficient. Zero extra bits leaves opposite answers. An enlarged site 7 at the first step identifies the first route. Wait until the second step to sample it and both routes say yes.</p>
+<p>Without the promise, 223 histories have this film. Exactly four give flow first, seven crystal first, and 94 reach neither threshold. The rest show just one event. One bit still separates the pair but cannot generally certify the verdict. Reading <strong>5, 7 and 9</strong> at every step certifies both first-hit times on both trials. Of all 4,096 subsets of fixed sites, it is the unique smallest such set. Other types of instruments could cost less.</p>
+<details>
+<summary>A short proof that three sites are necessary</summary>
+<p>Use the first trial. Its flips are 7, 9, 5. Replace 7 by any one of 0, 2, 8, 10. These four trials are allowed, have the same counts and miss the first flow hit at 1. Each differs from the original only at 7 and its substitute. A fixed set omitting 7 therefore needs all four substitutes.</p>
+<p>Replace 9 instead by any one of 0, 2, 8, 10. Each resulting trial misses the crystal hit at 3. Replace 5 instead by any one of 1, 3, 4, 6. These also miss that hit. The same argument forces both 9 and 5 into every sufficient set of size at most three.</p>
+<p>Conversely, in each trial one of the three watched sites changes on every step. At most one site can change per step, so the three readings and the starting strip reconstruct the history. This proves sufficiency on both trials.</p>
+</details>
+<h2>Truth and delivery</h2>
+<p>For the promised pair, with the single latch, the first photo comes at 2 and the bit comes at 3. At 3 the observer can identify the history. For the first route the step-3 crystal hit can be inferred before its picture arrives at 4. The desk waits for a fact to be true before calling it known.</p>
+<table>
+<thead><tr><th>Trial and event</th><th>True</th><th>Photo arrives</th><th>Known with latch</th></tr></thead>
+<tbody>
+<tr><td>First · flow</td><td>1</td><td>2</td><td>3</td></tr>
+<tr><td>First · crystal</td><td>3</td><td>4</td><td>3</td></tr>
+<tr><td>Second · flow</td><td>2</td><td>3</td><td>3</td></tr>
+<tr><td>Second · crystal</td><td>1</td><td>2</td><td>3</td></tr>
+</tbody></table>
+<p>With photographs alone none of these four first-hit times can be certified. With all histories admitted and the three sites read, the observer knows each at the corresponding photo’s arrival. With just the pair promised, both routes have seen flow by 2 and order by 3. The observer knows these deadlines even without the bit. Dating the first hit is harder.</p>
+</main>
+<canvas class="negative" id="plate"></canvas>
+<script type="module" src="./desk.js"></script>
+</html>

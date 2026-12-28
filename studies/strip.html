@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ordinary · The strip</title>
+<link rel="stylesheet" href="style.css">
+<header><a href="../">ordinary</a><nav><a href="./">Sitting</a><a href="meter.html">Light</a><a href="strip.html" aria-current="page">Material</a><a href="histories.html">Histories</a><a href="sources.html">Reading</a></nav></header>
+<main>
+<h1>Can the neighbour take it?</h1>
+<p>Watch site 3. It has no large neighbours. Select <i>Return</i> and advance one step at a time. Compare with <i>Neighbour moves</i>.</p>
+<div class="panel">
+<div class="controls">
+<label>History<select id="record">
+<option>The window</option><option>Return</option><option>Neighbour moves</option><option>Flow first</option><option>Crystal first</option><option>Coexistence</option>
+</select></label>
+<label>Step <output id="t"></output><br><input id="step" type="range" value="0" min="0" max="160"></label>
+<button id="back">Earlier</button><button id="next">Later</button>
+</div>
+<div class="desk">
+<div id="state"></div>
+<div id="observation" aria-live="polite"></div>
+</div>
+<small>Blue is large. Orange marks a change since the preceding step. The left and right sides meet. The state number is the sum of 2 raised to each blue site’s number.</small>
+<details open><summary>All eighteen possible attempts from here</summary>
+<table>
+<thead><tr><th>Move</th><th>Next state if taken</th><th>Heat in</th><th>Acceptance</th></tr></thead>
+<tbody id="moves"></tbody>
+</table>
+</details>
+</div>
+<p>On the <i>Return</i> route, 7 grows and shrinks. The middle row could slide in the interval. Site 3 could shrink with probability 0.641 if offered. On <i>Neighbour moves</i> it does, and 7 can still go back. Compare either with a refusal to grow at 7. A refused proposal never gave 3 a turn with the gate open.</p>
+<h2>A free strip</h2>
+<p>There are twelve local rest strains <i>s</i> = ±1. Cooling has left two possible preferred dimensions. The matrix imposes a common strain <i>e</i>, measured in units of the mismatch. Use one energy unit throughout. With no gravity the energy is</p>
+<blockquote>E = A + D/4 + Σ (e − s)² / 4.</blockquote>
+<p>A counts equal pairs on the 12 horizontal and 8 vertical bonds. D counts equal pairs on the 8 down-right diagonals. Every triangle would prefer unequal ends on all three bonds. That is impossible with two sizes. The weaker diagonal makes the frustration explicit and favours losing that bond over breaking the checkerboard. The common strain rewards agreement.</p>
+<p>Release a clamp at e = 0. The net force Σ(s − e)/2 vanishes at the mean, e = (N − 6)/6 with N large sites. The second derivative is 6. The spring energy there is 3(1 − e²). At state 122 the spring energy falls from 3 to 35/12. Assume an overdamped release with no work recovered. The bath receives 1/12. Internal stress remains.</p>
+<h2>Search at fixed temperature</h2>
+<p>Choose uniformly among twelve single-site attempts and six signed slips. A site can reverse if an orthogonal neighbour is large. This rule is the same on the way back. Minimize the strain again and accept with probability min(1, exp(−ΔE / 1.5)). Here k<sub>B</sub>T = 1.5. The bath supplies ΔE on acceptance. Rejection and blocking exchange no heat. The light does no work and the bath is ideal.</p>
+<p>Each allowed pair of reverse rates has ratio exp(−ΔE / 1.5). This gives detailed balance on spin configurations, without assuming every state communicates. All small is isolated. The unbounded slip counts need no stationary probability. The public run uses a seeded imitation of the draws. The history test admits every positive-probability transition of the ideal chain.</p>
+<h2>Capacity for flow</h2>
+<p>Imagine a marked layer on each row. All four local contacts must dilate to let that layer slide one repeat relative to its support. The signed slip count is an unwrapped material displacement. Rest lengths and optical registration repeat after one such slip. Sliding costs no energy here. A closed contact pins the whole row.</p>
+<p>Freeze just the sizes and leave the eighteen-way clock running. With <i>b</i> open rows the total signed displacement has mean zero and variance <i>nb</i>/9 after <i>n</i> further attempts. Each independent increment is ±1 with probability <i>b</i>/18 each. Call the strip capable of flow if this variance grows without bound. This tests repeatable plastic transport on the frozen configuration. One local reversal is insufficient. In an evolving strip the opportunity can close before a single slip.</p>
+<h2>Crystal order</h2>
+<p>At row <i>r</i>, column <i>c</i>, sum <i>s</i> times (−1)<sup>r+c</sup> to obtain B. This measures a period-two component relative to either choice of origin. The threshold |B| ≥ 8 requires at least ten of twelve sites to match a checkerboard. It tolerates two defects. Six of the 4,096 states pass both tests. In a full row of large sites exactly two disagree with either checkerboard, so every other site must match. Choose the row and the phase. Requiring eleven matches would rule out coexistence.</p>
+<p>Both readings can lapse. First hits stay in the history. These are finite, deliberately sharp proxies. The shear rule, threshold, interactions and thermal scale are hypotheses. No viscosity, nucleation time or thermodynamic phase of real glass follows.</p>
+<h2>Three clocks</h2>
+<p>The experiment starts at state 122 with seed 0x6f726e. The visitor arrives 9½ attempts later. One viewing second buys one model attempt. The interpolation between the previous and current strain is a display choice. At 32 exposures per second the 48-second light table has 1,536 phases. Hidden time pauses the view. A slow display can miss pictures while every intervening attempt still runs. There is no mapping to seconds or centuries in a physical window.</p>
+<p>In the seeded run the first crystal score passes at step 4, a shear band opens at 127 and a layer actually slips at 128. These are readings from the material log, inaccessible to the unaided visitor. The <a href="histories.html">short trial</a> uses other permitted histories from the same start.</p>
+<p>Give a reader the exact N for every step through 160, even before arrival. Deliver each reading one tick later. The entries for 4 and 127 arrive at 5 and 128. By 161 there are still 766 possible end states reachable without either hit, among 924 possible endpoints. To count them, start with just 122, take every permitted step, discard wrong populations and discard hits, then merge identical survivors at each step. The reader cannot certify either hit. A full state log delivered on the same schedule would date each hit as soon as its entry arrived. A signed displacement reading would also show the slip at 129.</p>
+</main>
+<script type="module" src="strip.js"></script>
+</html>

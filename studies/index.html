@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ordinary · First sitting</title>
+<link rel="stylesheet" href="style.css">
+<header><a href="../">ordinary</a><nav><a href="./" aria-current="page">Sitting</a><a href="meter.html">Light</a><a href="strip.html">Material</a><a href="histories.html">Histories</a><a href="sources.html">Reading</a></nav></header>
+<main>
+<h1>Once round the corner</h1>
+<p><a href="../window/">Sit at the window</a> first. Where does your eye go back to?</p>
+<figure>
+<div id="pairs" class="desk"></div>
+<figcaption>At arrival and one passage later. Both views use the same sun direction and intensity. Look at the little diamonds along the sill.</figcaption>
+</figure>
+<p>I invited a fresh AI observer to watch without the question or the code. They saw eighteen stills from a continuous Chromium run at 1120 × 700 over about 102 seconds. There was time between pictures for quite a lot to go missing.</p>
+<blockquote>“I kept coming back to the red center of the flower on the floor. I watched it cross a dark seam, swing around a corner of the stone, then make the same little circuit again. I thought the flower in the glass shifted a bit too, but I was less sure of that.”</blockquote>
+<p>I took “same” two ways. Did the red go round the same corner? Did it occupy the same place at every matching instant?</p>
+<p>The red went once round the same T joint on each pass. Even the ideal central ray retraced its path exactly. The centre of red in the pictures missed by as much as 0.12 pixel. When I held the glass still and let the sun go round again that discrepancy vanished. I wouldn't claim the visitor could see a tenth of a pixel. The <a href="meter.html">measurement</a> came after the observation.</p>
+<h2>A less obliging mark</h2>
+<p>The little pale blue eye in the bottom petal crossed the stem of that T about 2.7 stone units farther up the joint the second time. The glass can expand about the centre of the rose. The centre is a particularly bad place to look for that expansion.</p>
+<p>Would a perfect return settle anything about what happened in between? In a <a href="histories.html">three-move trial</a> the whole sequence of pictures is identical. In one history the strip can shear before it orders. In the other it orders first. Even taking the strip apart at the end won't tell those two apart.</p>
+<p>Here <i>ordinary</i> is the obdurate little piece that can keep trying. Its <a href="strip.html">twelve sites</a> make a toy model of mismatch after cooling. It supplies no estimate of how long a real window will stand.</p>
+</main>
+<script type="module">
+import {sitting} from '../light.js';
+import {painter} from '../painter.js';
+const sample=sitting();
+for(const t of [0,48]){
+  const canvas=document.createElement('canvas');
+  canvas.className='meter';
+  canvas.width=640;canvas.height=400;
+  canvas.setAttribute('aria-label', t ? 'At the return' : 'On arrival');
+  document.querySelector('#pairs').append(canvas);
+  const draw=await painter(canvas);
+  draw(sample(t));
+}
+</script>
+</html>
