@@ -6,7 +6,7 @@ let draw;
 async function prepare() {
   try {
     draw = await painter(canvas);
-    canvas.style.visibility = 'visible';
+    previous = -1;
     requestAnimationFrame(frame);
   } catch (error) {
     console.error(error);
@@ -25,6 +25,7 @@ function frame(now) {
   const exposure = Math.floor(seconds * 32);
   if (exposure !== previous) {
     draw(sample(exposure / 32));
+    if (previous === -1) canvas.style.visibility = 'visible';
     previous = exposure;
   }
   requestAnimationFrame(frame);

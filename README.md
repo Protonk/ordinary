@@ -2,13 +2,13 @@
 
 > Puddle or crystal, and how would we know the difference?
 
-[![Light from a glass rose on worn stone](site/opening.jpg)](https://ordinary-glass.beloveddrape512.chatgpt.site/)
+[![Light from a glass rose on worn stone](site/opening.jpg)](https://protonk.github.io/ordinary/)
 
-[The window](https://ordinary-glass.beloveddrape512.chatgpt.site/) ·
-[First sitting](https://ordinary-glass.beloveddrape512.chatgpt.site/studies/) ·
-[Light](https://ordinary-glass.beloveddrape512.chatgpt.site/studies/meter.html) ·
-[Material](https://ordinary-glass.beloveddrape512.chatgpt.site/studies/strip.html) ·
-[Two histories](https://ordinary-glass.beloveddrape512.chatgpt.site/studies/histories.html)
+[ordinary](https://protonk.github.io/ordinary/) · [Full view](https://protonk.github.io/ordinary/window/) ·
+[First sitting](https://protonk.github.io/ordinary/studies/) ·
+[Light](https://protonk.github.io/ordinary/studies/meter.html) ·
+[Material](https://protonk.github.io/ordinary/studies/strip.html) ·
+[Two histories](https://protonk.github.io/ordinary/studies/histories.html)
 
 The light takes 48 seconds to come round again. The glass keeps going.
 
@@ -60,7 +60,7 @@ Serve the static directory from the repository root with Python 3.
 python3 -m http.server 8010 --bind 127.0.0.1 --directory site
 ```
 
-Open [the picture](http://127.0.0.1:8010/) in a WebGL 2 browser.
+Open [the front page](http://127.0.0.1:8010/) or [the full view](http://127.0.0.1:8010/window/) in a WebGL 2 browser.
 The [studies](http://127.0.0.1:8010/studies/) have their own address.
 The opening still is available without WebGL. No package install or
 build step is needed. To stage a static deployment, `deno task build`
@@ -92,7 +92,7 @@ NumPy and Pillow. The JPEG encoder can affect the last few display counts.
 ## Four starting points
 
 [Before reading Firline](studies/firline.md) ·
-[What came across](https://ordinary-glass.beloveddrape512.chatgpt.site/studies/sources.html) ·
+[What came across](https://protonk.github.io/ordinary/studies/sources.html) ·
 [Source lock](studies/sources.json)
 
 Run `python3 studies/fetch.py .sources` for detached checkouts at
