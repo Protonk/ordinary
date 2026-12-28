@@ -11,13 +11,13 @@ export function sunlight(seconds) {
   ];
 }
 
-// Only the illumination repeats. Retain the current and previous plate
-// readings to give the eye a short exposure across a jump.
-export function sitting() {
+// Both views follow the same seeded path. Time here is elapsed attempts
+// since arrival, including the fraction used to interpolate the display.
+function materialPath() {
   const step = specimen(initial, seed);
   let tick = 0, last = initial, s = last;
-  return (seconds) => {
-    const time = seconds + 9.5;
+  return (attempts) => {
+    const time = attempts + 9.5;
     while (tick < Math.floor(time)) {
       last = s;
       s = step().s;
@@ -25,6 +25,24 @@ export function sitting() {
     }
     const f = time - tick, w = f * f * (3 - 2 * f);
     const strain = states[last].strain * (1 - w) + states[s].strain * w;
-    return { sun: sunlight(seconds), strain, s, tick };
+    return { strain, s, tick };
+  };
+}
+
+// The instruments keep their original clock and full strain scale.
+export function sitting() {
+  const sample = materialPath();
+  return (seconds) => ({ sun: sunlight(seconds), ...sample(seconds) });
+}
+
+// Figure 1 and the full window. Preserve the opening even when a slow
+// display misses the first frame. Only the illumination repeats.
+export function windowSitting() {
+  const sample = materialPath();
+  const opening = sample(0).strain;
+  return (seconds) => {
+    const { strain, s, tick } = sample(seconds / 8);
+    const displayed = opening + (strain - opening) / 6;
+    return { sun: sunlight(seconds), strain: displayed, s, tick };
   };
 }

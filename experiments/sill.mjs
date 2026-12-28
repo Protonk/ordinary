@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { depth, edge, foot, joint, seat } from '../site/sill.js';
 import { seat as earlier, visible } from '../site/studies/roses.js';
 import { estimate, ray, reader } from '../site/studies/roses-read.js';
-import { period, sitting } from '../site/light.js';
+import { period, sitting, windowSitting } from '../site/light.js';
 
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-10, x + ' vs ' + y);
 
@@ -25,6 +25,31 @@ for (let w = 320; w <= 4000; w += 10) {
 const sample = sitting();
 const plates = [[640, 400], [750, 900], [390, 844], [360, 800], [844, 390], [1920, 1080], [3440, 1440]];
 const frames = Array.from({ length: 2 * period * 32 }, (_, i) => sample(i / 32));
+
+// Match each instrument exposure to the same point on the slower path.
+// The material clock stretches by eight, the sun keeps all 1536 phases.
+const watch = windowSitting(), opening = frames[0];
+assert.deepEqual(watch(0), opening);
+let previous = opening;
+for (let i = 1; i < frames.length * 8; i++) {
+  const view = watch(i / 32);
+  assert.deepEqual(view.sun, frames[i % (period * 32)].sun);
+  assert.equal(view.tick, Math.floor(9.5 + i / 256));
+  if (i % 8 === 0) {
+    const plate = frames[i / 8];
+    assert.equal(view.s, plate.s);
+    near(6 * (view.strain - opening.strain), plate.strain - opening.strain);
+  }
+  // At most one flip per attempt. The cubic ramp has slope at most 3/2.
+  assert.ok(Math.abs(view.strain - previous.strain) <= 1.5 / (36 * 256));
+  previous = view;
+}
+// A late first draw must still use the original opening as its reference.
+const late = windowSitting();
+near(late(40).strain, -1 / 3 + 1 / 72);
+near(late(48).strain, -1 / 3 + 1 / 36);
+assert.deepEqual(late(2 * period), windowSitting()(2 * period));
+
 for (const [w, h] of plates) {
   const pose = seat(w, h);
   for (const d of [0, depth]) assert.ok(visible(pose.image(joint, d), w, h));

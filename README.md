@@ -114,8 +114,8 @@ The [original experiment](experiments/check.mjs) checks all 4,096 states,
 reverse transitions, the heat ledger, the returning excursion, the
 opposite orders, delayed reports, minimal probes, the repeating light,
 the earlier blue crossings and the first 160 attempts from the visitor’s seat.
-The [sill experiment](experiments/sill.mjs) checks the crop, the projected
-diamonds and the recovery of strain from the ideal rays.
+The [sill experiment](experiments/sill.mjs) checks the two viewing clocks,
+the crop, the projected diamonds and the recovery of strain from the ideal rays.
 To check the actual photographs, use **Measure two passages** in
 [Light](http://127.0.0.1:8010/studies/meter.html).
 Expected differing-pixel counts are 0, 0, 0, 0. Centroids can vary
@@ -126,9 +126,13 @@ late queries, section accounting, separation of the forecast recurrence and
 recovery from partial observations in the local exchange experiment. The general
 statistical proofs are in the linked studies.
 
-One model attempt per visible second and an exaggerated dilation make
-this a viewing clock. Physical time is uncalibrated. The picture
-starts 9½ attempts in. The original glass and limestone textures are
+Figure 1 and the full window take eight visible seconds per model attempt.
+The optical studies keep one attempt per second. Both start 9½ attempts in
+and repeat the same 48 seconds of sunlight. The window shows one sixth of
+the change from the opening strain on the measuring plate. Physical time
+is uncalibrated.
+
+The original glass and limestone textures are
 checked in. To regenerate them use `python3 experiments/maps.py` with
 NumPy and Pillow. The JPEG encoder can affect the last few display counts.
 

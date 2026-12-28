@@ -11,7 +11,7 @@
 <canvas class="negative" id="plate"></canvas>
 <figure>
 <canvas class="meter" id="trace" width="640" height="400" aria-label="The opening view with the joint marked on the sill and two paths of the red light"></canvas>
-<figcaption>The broken line marks the nominal joint. The dark trace follows the centre of red once a second for the first passage, the pale trace for the second.</figcaption>
+<figcaption>The broken line marks the nominal joint. The dark trace follows the centre of red once a second for the first passage, the pale trace for the second. This plate runs the material eight times faster than the window and magnifies changes in strain sixfold.</figcaption>
 </figure>
 <div class="controls"><button id="run" disabled>Measure two passages</button><small aria-live="polite" id="progress">Preparing the plate…</small></div>
 <div id="report"></div>
@@ -28,6 +28,7 @@
 <p>The separate <a href="histories.html">history comparison</a> takes four instantaneous pictures at light times 0 through 3, one after each state including preparation. It compares all 256,000 pixels of each pair. It checks every possible population from 5 − t through 5 + t against every other population at that phase. Distinct photographs let an observer with calibrated templates recover the counts used at the desk. This assumes noise-free delivery.</p>
 <h2>From material to eye</h2>
 <p>Relax the twelve rest lengths. Smooth the preceding and current mean strains with weight 3f² − 2f³ at fractional model step f. Dilate a procedural pattern behind a fixed opening. The coefficient 0.088 exaggerates the change. One strain stands for the whole pattern, a severe loss of spatial information.</p>
+<p>Call the strain on this plate <i>e</i>(<i>t</i>) at viewing second <i>t</i>. Figure 1 and the <a href="../window/">window</a> use <i>e</i>(0) + (<i>e</i>(<i>t</i>/8) − <i>e</i>(0))/6. The sun follows the same clock in both views.</p>
 <p>The sun follows an invented closed path. At angle a = 2π(t mod 48)/48 + 0.35 the slopes are L = 0.54 + 0.34 sin a and D = 0.98 + 0.15 cos a. Beam strength is 1 + 0.12 sin(a − 0.8) + 0.06 cos(3a). This is a repeatable interrogation of the strip. No calendar or latitude is implied.</p>
 <p>The <a href="../window.glsl">shader</a> traces the light on the sill back to the pane, broadens the transmitted pattern with distance, approximates uneven glass and stone, and applies a fixed exposure. The pot colours, grain, shadow, camera and stray light are artistic choices. The approximation omits spectral refraction and does not solve a radiation balance.</p>
 </main>
