@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ordinary · The reading room</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="reading.css">
+<header><a href="../">ordinary</a><nav><a href="./expedition.html">Expedition</a><a href="#match">Glass</a><a href="#memory">Forecast</a><a href="#shelf">Further reading</a></nav></header>
+<main>
+<h1>The reading room</h1>
+<section id="match">
+<h2>Two pieces of the same glass</h2>
+<p>One has been held at 545&nbsp;°C until its refractive index settles. The other is on its way up to a higher index at 470&nbsp;°C. Catch it at the instant the two readings match. Now put both pieces into the same furnace at 545&nbsp;°C.</p>
+<blockquote>Which piece will have the higher index an hour from now?</blockquote>
+<p>Allow a third answer. They may stay together. Choose a sign for the initial departure of the second piece from the first. Sketch what happens next. Would starting at 500&nbsp;°C instead of 470&nbsp;°C make a difference?</p>
+<p>This is <a href="https://nvlpubs.nist.gov/nistpubs/jres/070/2/v70.n02.a04.pdf#page=3">Spinner and Napolitano’s 1966 crossover experiment</a>. All the readings are taken after quenching to room temperature. The clock counts time in the furnace. The initial preparation was one hour at 585&nbsp;°C.</p>
+<details>
+<summary>Our prediction before opening the figures</summary>
+<p>I expected a negative departure followed by recovery in both runs and again for the pair 477 → 527&nbsp;°C. I expected the deeper dip after the colder preparation, and equal times from transfer to the two minima at 545&nbsp;°C. I left the exact one-hour reading open. There was no time calibration.</p>
+<p><small>Reading log, 28 December 2026. I already knew this was about memory. I saw the title, line beginnings from a search of the text, the procedure in §2.3 and the crossover choices. I wrote <code>studies/reading-prediction.md</code> before looking at the figures or full results. That note specifies when to call a comparison unresolved. This was a held-back figure in a published paper.</small></p>
+</details>
+<details>
+<summary>Try the calculation</summary>
+<p>Take the index to be the mean of two components. Use units in which the initial index is 0 and the matched index 1. Each component relaxes exponentially toward the same target at a given temperature. One is twice as fast as the other. During preparation let the target be <i>C</i> &gt; 1 and the fractions of the initial gaps remaining be <i>x</i> and <i>x²</i>.</p>
+<p>The match requires <i>C</i>(2 − <i>x</i> − <i>x²</i>)/2 = 1. The fast component is already above 1, the slow one still below. On transferring both to a target of 1, the difference from the control is</p>
+<p class="formula">Δ(t) = A (e<sup>−2t</sup> − e<sup>−t</sup>), &nbsp; A = x / [2(x + 2)].</p>
+<p>Here <i>t</i> counts slow relaxation times at the new temperature. A larger eventual increase <i>C</i> implies larger <i>x</i> and a deeper dip. We assumed a larger <i>C</i> for the colder preparation. These are dimensionless hypotheses. We fitted no rate or amplitude to the glass.</p>
+<figure class="panel" id="decay">
+<label for="target">Preparation target C &nbsp; <output id="target-value" for="target"></output></label>
+<input type="range" min="1.05" max="4" value="1.50" step=".05" id="target">
+<svg role="img" viewBox="0 0 460 155" aria-label="Predicted index difference after matching, in units of the target increase">
+  <path d="M40 20H440 M40 20V120H440" class="axes"></path>
+  <path d="M40 70H440" class="grid"></path>
+  <path id="curve"></path>
+  <circle id="minimum" r="4"></circle>
+  <text x="32" y="25" text-anchor="end">0</text>
+  <text x="32" y="75" text-anchor="end">−.02</text>
+  <text x="32" y="125" text-anchor="end">−.04</text>
+  <text x="40" y="140" text-anchor="middle">0</text>
+  <text x="120" y="140" text-anchor="middle">1</text>
+  <text x="200" y="140" text-anchor="middle">2</text>
+  <text x="280" y="140" text-anchor="middle">3</text>
+  <text x="360" y="140" text-anchor="middle">4</text>
+  <text x="440" y="140" text-anchor="middle">5</text>
+</svg>
+<figcaption id="curve-report" aria-live="polite">Difference from the control against slow relaxation times.</figcaption>
+</figure>
+<h3>When to read again</h3>
+<p>Put <i>u</i> = e<sup>−t</sup>. If the initial match is exact, one later reading with error at most ε gives <i>A</i> to within ε/[<i>u</i>(1 − <i>u</i>)]. The best time is log 2, at the minimum, with error at most 4ε. Under these assumptions the two readings determine both initial components in the noiseless case.</p>
+<p>Admit a third rate and a new difference between specimens becomes possible. Add a small multiple of <i>u</i> − 3<i>u²</i> + 2<i>u³</i> to the readout. It vanishes at both chosen readings. At twice the delay the multiplier is 3/32. This example allows free initial components. It makes no claim that the same furnace schedule could have prepared them.</p>
+</details>
+<details>
+<summary>Open the results and check the three predictions</summary>
+<ol>
+<li><strong>Sign supported.</strong> In <a href="https://nvlpubs.nist.gov/nistpubs/jres/070/2/v70.n02.a04.pdf#page=4">figure 5, p. 150</a>, follow B on the left and A on the right. Both dip below the control level and come back up. There are three starts for each, bracketing the intended match. <a href="https://nvlpubs.nist.gov/nistpubs/jres/070/2/v70.n02.a04.pdf#page=5">Figure 6, p. 151</a> shows the same direction for the single approach trace at 527&nbsp;°C.</li>
+<li><strong>Depth unresolved.</strong> The deepest points of both sets in figure 5 read about 1.51456 by eye, against a final level near 1.51493. I cannot rank the maximum separations across the scatter and starting offsets. The control itself moves a little after the furnace is reset.</li>
+<li><strong>Timing unresolved.</strong> The horizontal positions include different amounts of preparation time. Measure from each transfer. The troughs occur within the first hour in both sets. They are too broad to settle equality of delays. At about one hour the original equilibrium piece still reads higher.</li>
+</ol>
+<p>A useful check follows in <a href="https://nvlpubs.nist.gov/nistpubs/jres/070/2/v70.n02.a04.pdf#page=5">the text on p. 151</a>. A longer and a shorter hold at equilibrium gave indistinguishable descents to a lower index within experimental error. A third specimen intercepted at the same index while still approaching departed faster. Equal index can be an excellent match within one family of preparations and fail across families.</p>
+</details>
+</section>
+
+<section id="memory">
+<h2>How much past does a forecast need?</h2>
+<p>The <a href="./returns.html">return experiment</a> asks how many paths one record can hide. Turn the question round. Two <em>different</em> records end with the same measurements. Can we discard their beginnings and still predict the next reading?</p>
+<p>Take the <a href="strip.html">first strip</a> at thermal equilibrium on its nonempty states. Use independent, uniform proposals and independent acceptance draws. At each attempt read the three row populations, the counts of equal horizontal, vertical and diagonal bonds and the mask of sites with an open gate. Call this reading <i>g</i>. It tells us the energy. It can also be augmented with the magnitude of the staggered sum |B|. Neither experiment uses the seeded window film.</p>
+<p>At a fixed time the initial reading is <strong>A</strong> = <i>g</i>(284). Ask just one question in advance. Given the record we are about to receive, what chance is there that the following reading will be <strong>Y</strong> = <i>g</i>(286)?</p>
+<div class="panel">
+<div class="film alternatives">
+<div><div id="board-p"></div><small>p · 284</small></div>
+<div><div id="board-q"></div><small>q · 1049</small></div>
+</div>
+<p>Only these two strips give A. Blue marks a large site. The last row distinguishes them even though the gates agree. Both have the same equilibrium weight.</p>
+<div class="controls">
+<label><input type="checkbox" id="extra"> Also observe |B|</label>
+<label><input type="checkbox" id="known"> Start in q with certainty</label>
+</div>
+<p>Each digit appends eight observed flips ending at A. Pick a record, then change its first digit. The instrument follows every compatible flip from both strips.</p>
+<div class="controls">
+<button id="append-0">Append 0</button><button id="append-1">Append 1</button>
+<button id="change">Change first</button><button id="undo">Undo last</button><button id="clear">Clear</button>
+</div>
+<div class="label">Record &nbsp; <code id="digits"></code></div>
+<div id="report" aria-live="polite">
+<p id="odds"></p>
+<p>Chance of Y on the next attempt<br><strong id="chance"></strong><br><code id="exact"></code></p>
+</div>
+<small>Whole numbers count paths ending at p and q. Within one record all have equal weight. The decimal is rounded. The fraction stays exact. This instrument accepts up to 48 blocks.</small>
+</div>
+<h3>Two ways to see A again</h3>
+<p>Count bits from 0 in the top left, going across. Specify each reading by giving one state with that reading. Only the experimenter gets to see these states. The forecaster receives their readings.</p>
+<table>
+<thead><tr><th>Block</th><th>Eight readings after A</th><th>New path counts from (a, b)</th></tr></thead>
+<tbody>
+<tr><td>0</td><td><code>286 284 286 284 286 284 286 284</code></td><td>(a, 16b)</td></tr>
+<tr><td>1</td><td><code>268 780 781 1805 1804 780 796 284</code></td><td>(da + b, a + db)</td></tr>
+</tbody>
+</table>
+<p>Here d = 4, or 2 if we include |B|. The total population changes by one at every step in these records. Each step must be a real flip. For each path through one fixed record every factor min(1, exp(−ΔE/T))/18 is the same at the corresponding step. We may therefore propagate integer counts starting from (1, 1).</p>
+<details>
+<summary>Check the two starting states by hand</summary>
+<p>A has row counts (2, 1, 1), bond counts (6, 5, 5) and mask 3071. Only site 10 has a shut gate. Number the columns from 0. The large bottom site is in column 0 or 2, since the two odd neighbours of site 10 are small. Gate 8 needs the large middle site in column 0.</p>
+<p>The top row has one even and one odd large site to open gates 1 and 2. To open both 4 and 6 the top even choice must be opposite the bottom choice. The diagonal bonds compare each site with the next column in the row below. The middle and bottom rows already give two diagonal disagreements. To get three altogether, one large top site must line up diagonally with the large middle site. That forces top column 3. Both surviving choices check directly.</p>
+</details>
+<details>
+<summary>Reproduce the two multipliers</summary>
+<p>Y has row counts (3, 1, 1), bond counts (6, 4, 4) and mask 3071. From p the only compatible flip gives 286. From q it gives either 1051 or 1053. Each lowers the energy by 1. Each return to A is forced since the bottom row cannot change. Four repetitions multiply the second count by 16.</p>
+<p>For block 1 put weight 1 on a starting strip. At each reading, for every occupied state, flip each open site in turn and add its weight to the new state exactly when its reading matches. The table gives the surviving multiplicities at each step, including paths which can die later.</p>
+<table>
+<thead><tr><th>Reading</th><th>From p</th><th>From q</th></tr></thead>
+<tbody id="audit"></tbody>
+</table>
+<p>The |B| switch above changes this table. The last reading keeps only p and q. In a fresh checkout run <code>deno run experiments/reading.mjs</code>. That check rebuilds the labels with bit rotations, expands paths individually with the thermal kernel and compares 256 distinct forecasts at length 64 for each instrument.</p>
+</details>
+<h3>One exact question costs a growing memory</h3>
+<p>Write r = a/b for the posterior odds of p against q. The two blocks send r to</p>
+<p class="formula">0 &nbsp; ↦ &nbsp; r/16 &emsp; 1 &nbsp; ↦ &nbsp; (dr + 1)/(r + d).</p>
+<p>Both maps are strictly increasing on [0, 1]. The first lands at or below 1/16. The second lands at or above 1/d and at most 1. Thus the final odds reveal the last digit. Invert its map and repeat. Starting from r = 1, all 2<sup>m</sup> records of m blocks give different odds. Each record has positive probability.</p>
+<p>Because every move to Y is downhill, the next chance of Y is <strong>(r + 2) / [18(r + 1)]</strong>. This too is one-to-one. Any deterministic device reading once and answering exactly at the end needs at least 2<sup>m</sup> distinguishable internal states after 8m attempts, hence <strong>at least m bits</strong>, even with a free clock. Keeping the block string suffices on this family. The strip itself still needs only twelve bits to specify its local sizes.</p>
+<p>Now give away the initial microstate. Start from q, with counts (0, 1) and r = 0. Exactly the same decoding works. Every one of the records can even be realised by a path returning to q after every block. The forecaster is told the start and given the readings, with no guarantee about the finish.</p>
+<p>From any nonempty preparation, allow a common approach to state 1048 followed by 1049. Such a path exists by <a href="./returns.html">connectivity</a>. The last two readings force q because 1048 can reach q and no state with its reading can reach p in one move. This removes the equilibrium assumption at a fixed cost in attempts.</p>
+<p><small>Run <a href="proofs/Reading.lean"><code>lean site/studies/proofs/Reading.lean</code></a> to check the separation theorem for every pair of words of equal length. It takes the two count updates as input. The finite path expansion above checks those updates separately.</small></p>
+<p>This is a worst case for a forecaster given readings. The simulator holding the current microstate faces a different problem. Neither the frequency of these records nor a memory requirement for the movie alone follows from this construction.</p>
+<details>
+<summary>Precision matters. A fixed stretch of recent readings can still fail.</summary>
+<p>Use the posterior probability u = r/(1 + r), in [0, ½]. The block maps now give u/(16 − 15u) and [1 + (d − 1)u]/(d + 1). Their derivatives lie between 1/16 and 3/5 on this interval. At the last differing digit two probabilities separate by at least 1/5 − 1/17 &gt; 1/8. Each later digit shrinks the gap by at most a factor of 16. Since the forecast is (2 − u)/18, the final forecasts differ by more than 1/(9 · 16<sup>m</sup>) for m ≥ 1. Absolute error below half this bound still costs m bits.</p>
+<p>Conversely, for <em>these blocks</em>, retaining the last k digits and starting them with u = ½ costs at most (3/5)<sup>k</sup>/36 in forecast error. This guarantee does not extend to all possible records of the same instrument.</p>
+<p>Start instead with the reading of 285 or 1048, then A. Testing one flip back from p and q shows that the first prefix forces p and the second forces q. Now repeat the two readings <i>g</i>(276), A as often as desired. The only possibilities are 284 → 276 → 284 and 1049 → 1041 → 1049. The next chances stay 1/18 and 2/18. Thus <strong>no finite Markov order</strong> suffices. Even a worst-case error below 1/36 is impossible for a forecast based only on a fixed suffix. One remembered bit would handle those two prefixes.</p>
+</details>
+</section>
+
+<section id="shelf">
+<h2>Follow a measurement</h2>
+<h3>When is one temperature enough?</h3>
+<p>Follow <a href="https://doi.org/10.1111/j.1151-2916.1956.tb15613.x">Ritland’s 1956 paper on fictive temperature</a> back to <a href="https://doi.org/10.1111/j.1151-2916.1946.tb11592.x">Tool on expansion and deformation</a>. A fictive temperature assigns a glass the equilibrium temperature corresponding to a structural reading. Ritland compared glasses cooled at constant rates with glasses annealed at fixed temperatures. The abstract reports trouble getting a single parameter to cover all the properties and transients. For the actual index curves see <a href="https://nvlpubs.nist.gov/nistpubs/jres/070/2/v70.n02.a04.pdf#page=1">his data reproduced by Spinner and Napolitano</a>. The later authors changed the preparation. Their result above survives even when both preparations use constant temperatures.</p>
+<h3>After letting go</h3>
+<p><a href="https://www.jstage.jst.go.jp/article/jcersj1988/106/1231/106_1231_260/_pdf#page=2">Koide and Matusita (1998), figure 3</a>, bent pre-annealed lead-silicate fibres around a cylinder. For SP55 at 340&nbsp;°C compare releases after 5, 12 and 24 hours. They report delayed recovery taking longer than loading. The measured quantity was curvature. Their separation of viscous and delayed elastic contributions uses a mechanical model. In <a href="matter.html">the spring experiment</a> we give a row as many attempts to recover as it had under load. Would the residual survive a recovery ten times as long?</p>
+<p><a href="https://arxiv.org/abs/1001.0918">Sausset, Biroli and Kurchan</a> ask how an ordered solid could lose a strain by nucleation and still have a viscosity diverging at small stress. Their argument suggests recording a waiting time at <em>each</em> stress before taking a small-stress limit. A strip with a whole row allowed to slip at once has no such nucleation barrier built into the slip itself.</p>
+<h3>Who came back?</h3>
+<p><a href="https://doi.org/10.1103/PhysRevLett.90.215901">Lammert, Kunow and Heuer</a> distinguish two returns in simulated lithium silicate. In <a href="https://arxiv.org/pdf/cond-mat/0301231#page=3">their site assignment</a>, an ion which goes outside its cluster and returns without entering another selected cluster is still in one residence. A visit to a second cluster and back counts as two jumps. For the fastest clusters their <a href="https://arxiv.org/pdf/cond-mat/0301231#page=4">figure 4</a> gives an immediate return probability above 0.9. Sampling endpoints could miss both jumps.</p>
+<p>Follow those authors forward to <a href="https://arxiv.org/pdf/cond-mat/0501589#page=8">Kunow and Heuer on nearby oxygen motion</a>. They align local environments on lithium hops. An average conditioned on a hop can suggest a gate. In <a href="crossing.html">the crossing experiment</a> we can go further and intervene. Keep the neighbour’s attempt fixed and suppress the excursion. In the glass the same counterfactual needs a separate experiment.</p>
+<h3>What is free to change?</h3>
+<p>The <a href="https://doi.org/10.1103/PhysRevLett.53.1244">Fredrickson–Andersen family</a> separates permission to move from thermodynamic preference. In <a href="https://arxiv.org/abs/1803.08761">the one-spin model</a> a neighbouring vacancy permits a refresh. Our large neighbour plays that part, but the strip also pays for incompatible sizes. A useful control suggested by <a href="https://arxiv.org/abs/cond-mat/0210382">Ritort and Sollich’s review</a> is to compare two chains on the same active states, one with the gate removed. Still forbid entry to the all-small state. Both then sample the same Gibbs weights. Compare first arrivals and return times.</p>
+<p>Follow <a href="https://arxiv.org/abs/2007.14968v2">Hasyim and Mandadapu’s Arrow–Potts study</a> back through reference 29 to <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC187830/">Garrahan and Chandler</a>. Directed facilitation makes the history of mobility matter. Arrow–Potts also supplies several crystal orientations. Their simulations cross from slow nucleation and compact grains to slow growth and branching crystals as temperature falls. In <a href="https://arxiv.org/pdf/2007.14968v2#page=16">equation 53</a> a chosen crystalline fraction defines a time. In <a href="matter.html#order">our order test</a> ask separately when a connected domain first reaches that fraction and how long it lasts. Summing grains of opposite orientation can hide either one.</p>
+<h3>What does the observer lose?</h3>
+<p>For a deterministic reading of a stationary finite irreducible aperiodic Markov chain, <a href="https://arxiv.org/pdf/1212.4375#page=5">Geiger and Temmel, theorem 1</a>, give a sharp alternative. Two distinct equally observed paths that split and rejoin imply positive conditional entropy rate and almost-sure exponential growth in compatible paths. In their absence the count stays uniformly bounded. See <a href="./returns.html">the bounds for this strip</a>. The cost of <em>prediction</em> concerns the distribution over surviving states. Compare <a href="https://arxiv.org/abs/2102.10487">Jurgens and Crutchfield on predictive states</a> with our <a href="#memory">finite-word construction</a>. Our worst-case bound alone says nothing about the distribution over infinite pasts.</p>
+<p><a href="https://arxiv.org/abs/1112.5410">Esposito</a> asks when rapid equilibration within a coarse state permits a thermodynamic description at the coarser scale. <a href="https://arxiv.org/abs/1209.6333">Kawaguchi and Nakayama</a> examine entropy production lost on eliminating variables and the importance of time reversal. Count two different things here. On the unloaded stationary strip detailed balance makes the probability of every spin path equal to that of its reversal. The log ratio is zero. Conditional uncertainty about the path can still grow linearly. Multiplying the missing bits by a temperature would give the wrong heat. With fixed parameters and no work the net heat into the strip is simply its change in energy.</p>
+</section>
+</main>
+<footer><a href="expedition.html">First expedition</a><a href="../window/">Back to the window</a></footer>
+<script type="module" src="reading-desk.js"></script>
+</html>

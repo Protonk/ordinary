@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ordinary · Where did the change happen?</title>
+<link rel="stylesheet" href="style.css">
+<style>
+#sample {font-variant-numeric:tabular-nums}
+#sample td:last-child {text-align:right}
+#sites{overflow-wrap:anywhere}
+</style>
+<header><a href="../">ordinary</a><nav><a href="expedition.html">Expedition</a><a href="returns.html">Six moves home</a><a href="matter.html#width">Wider strips</a></nav></header>
+<main>
+<h1>Where did the change happen?</h1>
+<p>Watch a wide strip through a very good instrument. One site has just shrunk. We know which row, what it did to the energy and even which neighbours could now change. How many bits would it take to tell us where the site was?</p>
+<blockquote>In a long thermal run, the missing information per reversal that leaves the gates unchanged can average almost the entire address.</blockquote>
+<p>The <a href="returns.html">short returns</a> give a worst case and a numerical rate on the original twelve sites. Here is a size law for typical histories. Nobody has to wait for a strip to return to a special preparation.</p>
+
+<h2>Try exchanging the sites</h2>
+<p>Take a row of several thousand sites. Separate it into bins of b consecutive sites. The instrument gets each bin count, all three bond totals, signed checkerboard score and every signed slide in every row. Give it the full configuration at the beginning and end. Optionally read every gate after each attempt as well.</p>
+<div class="panel">
+<div class="controls">
+<label>Width<select id="width"><option>512</option><option selected>4096</option><option>16384</option><option>65536</option></select></label>
+<label>Sites per bin<select id="bin"><option value="all">Whole row</option><option>512</option><option>128</option><option>16</option><option>1</option></select></label>
+<label><input id="mask" type="checkbox" checked>Read gates</label>
+<button id="again">Next trial</button>
+</div>
+<table id="sample"><tbody id="stats"></tbody></table>
+<p id="sites"></p>
+<p id="agreement" aria-live="polite"></p>
+<small>Three rows, bath energy 1.5. Each trial uses a reproducible pseudorandom preparation and one block of proposals. Bits below are log₂ of a count, rounded. The experiment certifies a subset of paths, with no estimate of equilibrium from the sample. The probability theorem uses fresh draws.</small>
+</div>
+<p>The two calculations start from the same sites and use the same acceptance draws. The second reverses the order of the addresses in every exchangeable group. It replays all the attempts from scratch. Each changed entry describes a real material reversal.</p>
+
+<h2>The size law</h2>
+<p>Use the original rules on m = HW sites, even W ≥ 4 and H ≥ 2, at fixed positive temperature. Let b divide W. Supply the readings just described after every attempt. For n attempts let M be the number of possible material paths with this record and these endpoints. Let h be the limiting conditional entropy per attempt of the path given that information. Logs in this study are base two.</p>
+<p>With gates supplied, let p be the active equilibrium probability per attempt of an accepted reversal which changes no gate. Without gates, use the probability of any accepted reversal. From every nonempty start, both h and the almost sure limit of (log M)/n exist and lie between</p>
+<blockquote>p log b − 28 &nbsp; and &nbsp; p log b + 2.</blockquote>
+<p>The constants are deliberately loose. At fixed size take the duration limit first. The error in bits per attempt stays bounded independently of width, height, resolution and temperature. Per eligible change the leading cost is one site address. For a fixed temperature this has content as b grows, since p stays bounded away from zero.</p>
+<p>Indeed, let u = 1 / (1 + exp(5.5/T)). A site is large with conditional probability at least u whatever the others do, by the <a href="matter.html#width">one-site energy bound</a>. The active-class exception only increases it. Reveal the at most nine sites in a three-by-three neighbourhood. With probability at least u⁹ they are all large. Shrinking its centre is downhill and changes no gate. Thus p ≥ mu⁹/(m+2H). This is only a positivity estimate.</p>
+<h3>An upper bound one can read from the tape</h3>
+<p>Each reversal changes a bin by one. Its address has at most b choices. If any gate changes, a specified changed gate has at most four orthogonal neighbours. Only one of those could have reversed. Without a reversal the signed slide readings fix the material step. The tape itself therefore counts the eligible steps. Their frequency tends to p by finite-state ergodicity. Multiplying choices gives the upper bound, including for entropy since no distribution on M paths has entropy above log M.</p>
+
+<h3>Find times that can trade addresses</h3>
+<p>Let Q = m + 2H and let L be the largest power of two at most Q. Partition the attempts into blocks of length L. Split each block into halves, then quarters, down to single attempts. Consider <em>all</em> proposals here, even blocked ones. A spin proposal at i is isolated in an interval if no other spin proposal there lies within two rows and two columns of i, counting around the seam. Repeated attempts at i count as neighbours for this purpose.</p>
+<ol>
+<li>For each eligible reversal take the largest interval in this subdivision in which it is isolated. Its depth ℓ counts the halvings. At worst a single tick suffices.</li>
+<li>Within one such interval group those reversals by bin, sign, checkerboard parity and the three changes in bond counts. There are at most 500m/b classes per interval. Each count change takes at most five integer values.</li>
+<li>Permute addresses inside each group, leaving the thermal uniforms at their original times. A group of j sites gives j! different paths. The permutations in <em>all</em> groups can be made independently.</li>
+</ol>
+<details open><summary>Why the exchanges really work</summary>
+<p>First permute a single group. Throughout its interval the sites are untouched except for their one reversal each. All spin proposals that could affect their bonds, facilitation or the effect on neighbouring gates lie within the excluded rectangles. Conversely, proposals outside cannot see which member reversed through a local interaction. The changed sites have no such interactions with one another.</p>
+<p>At each selected time the change to the three bond counts, bin count and signed score is the same as before. So is the total population just before the attempt. This keeps the common strain and the Metropolis threshold exact, even for proposals far away. Slips see exactly the same open rows. With the gate instrument we only trade reversals that leave every gate unchanged. A step-by-step induction now gives the same acceptances, readings and end spins.</p>
+<p>The groups themselves survive. Isolation in larger intervals depends on the multiset of proposals there, which is unchanged. At the same depth or below, a proposal that moved is still alone in its neighbourhood throughout the chosen interval. No other proposal there can gain or lose a nearby proposal. Disjoint intervals are unaffected. Each time therefore retains its depth and group label. This proves that the single-group argument iterates in any order. It handles the effect of a returning visitor by protecting the neighbours throughout the exchange.</p>
+<p>Even grant the observer the uniforms and the entire proposal tape up to these permutations. For fixed uniforms every tape has equal probability. The permutations partition the tapes into classes because the groups survive. Within a class the addresses distinguish material paths since every exchanged operation is an accepted change. Thus the conditional entropy even after this extra disclosure is the expected sum of log(j!). The same product bounds M from below path by path. No multiplicity is being earned by a failed proposal.</p>
+</details>
+<h3>Why the loss is bounded</h3>
+<p>The mean isolation depth charged to a time slot is less than seven. Assign depth zero to a slide proposal. For any spin proposal, depth greater than ℓ requires another proposal to touch one of at most 25 sites in the interval of length L/2<sup>ℓ</sup>. The union bound gives at most min(1,25/2<sup>ℓ</sup>) before testing for acceptance. Sum over ℓ from zero. Charging only eligible steps can reduce this total.</p>
+<p>Let J be the total number eligible in one block. The factorial estimate log(j!) ≥ j log j − j log e, from integrating log, gives a lower bound</p>
+<blockquote>J log J − J log e − J times the entropy of the group label.</blockquote>
+<p>Here e is Euler’s number. The entropy uses the proportions j/J among eligible slots. Count an empty block as zero. A label needs at most log(500m/b) bits of entropy for the class within an interval. Specify the interval by ℓ ones, a zero and ℓ branch bits. This costs 2ℓ + 1. Mean prefix code length bounds entropy from above, by applying Jensen to the code weights 2<sup>−length</sup> divided by their probabilities.</p>
+<p>Finally J log J ≥ J log L − L/(e ln 2) and L ≥ m/2. Divide by L and take stationary expectations. The loss from p log b is at most</p>
+<blockquote>1/(e ln 2) + log(1000e) + 1 + 2 × 7 &lt; 28.</blockquote>
+<p>Complete blocks can be changed independently because the endpoints agree. Their average charges converge almost surely and in mean to their equilibrium values. Indeed the nonempty spin chain is finite, irreducible and aperiodic, and so is its L-step sampling. Each block uses fresh randomness given its initial state. A bounded leftover makes no difference. These observations give both lower bounds.</p>
+<details><summary>Why both limits exist even for a fixed start</summary>
+<p>Cut a record between two attempts. Concatenating paths with the actual middle spin gives a subset of all compatible paths. Thus log M is superadditive over consecutive intervals along the realised trajectory.</p>
+<p>The same holds for the negative log conditional probability of the actual path given the tape and spin endpoints. For each reading y, let K<sub>y</sub>(s,t) be the joint probability of that reading and next spin t given s. For the whole path divide the endpoint entry of the product of the K matrices by the product of their individual entries along the path. This is the reciprocal conditional probability. Cutting the matrix product and retaining just the actual middle spin can only reduce the numerator, while the denominator factors exactly.</p>
+<p>At active equilibrium the process of spins and readings is stationary and ergodic. Enablement and the smallest positive transition probability bound both logarithms between zero and a constant times length at fixed size. Apply <a href="https://galton.uchicago.edu/~lalley/Courses/Graz/Kingman.pdf#page=1">Kingman’s theorem in the ergodic case</a> to their negatives. The limits are constant almost surely, hence also in mean by boundedness after division by length. Every active starting spin has positive equilibrium mass, so conditioning on any one preserves these conclusions. The mean of the second quantity divided by length gives the conditional entropy per step.</p>
+</details>
+<details><summary>A warning about path weights</summary>
+<p>A hold pools different proposals. On an eight-column, two-row strip at T = 1.5 and b = 8 compare 8782 → 8783 → 8783 → 8799 and 8782 → 8798 → 8798 → 8799. Sites 0 and 4 exchange turns around a hold. The gate mask stays at 24511. Every reading agrees. Yet the intermediate chances of a hold are about 0.519449 and 0.512569. Sum the blocked and rejected probabilities at each site and divide by twenty, including the four blocked slides. These two material paths have different probabilities. Disclosing the particular blocked proposal in the exchange proof avoids treating unequal weights as equal.</p>
+<p>In fact the asymptotic count rate here <em>strictly exceeds</em> the conditional entropy rate. For each tape with known endpoints let P be the conditional path distribution and U uniform on its M compatible paths. The difference log M − H(P) equals Σ P log(P/U). Split paths first by the spins every three steps and then by their interiors. Factoring both probabilities in the log ratio gives a nonnegative boundary term plus the P-weighted sum of the interior divergences. Each divergence is nonnegative by Jensen and positive for different laws. Both laws factor over interiors given the boundaries. The example above is a three-step interior with distinct weights and positive stationary frequency, so the expected gap grows at least linearly.</p>
+<p>One extra scalar closes that gap. Report the total chance of a hold at every site configuration visited. Then the weight of any whole path can be multiplied out from the tape alone. Each reversal has its energy increment and a proposal factor 1/Q, each signed slide has weight 1/Q, and all holds have their reported probabilities. All survivors now have the same weight.</p>
+</details>
+<p>For a fixed number of rows, even giving away everything except the within-row addresses leaves a leading log W bits per accepted reversal when gates are withheld. With only the single exact population, replacing W by HW in the elementary upper bound costs at most log H more per reversal. With slides hidden as well, charge up to log(2H + 1) for every step without a reversal. Both charges stay bounded for fixed height. The extra optics of the <a href="roses.html">second rose</a> can help read that population. They cannot restore the addresses.</p>
+<footer><a href="shuffle.js">Exchange calculation</a><a href="returns.html">Twelve-site bounds</a><a href="expedition.html">Expedition</a></footer>
+</main>
+<script type="module" src="width.js"></script>
+</html>

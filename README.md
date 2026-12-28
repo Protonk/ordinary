@@ -12,6 +12,34 @@
 
 The light takes 48 seconds to come round again. The glass keeps going.
 
+## [The first mathematical expedition](https://protonk.github.io/ordinary/studies/expedition.html)
+
+On an active 16 × 3 strip at thermal equilibrium with bath energy 1.5, a
+million attempts give **at least 54,000 reversals and no slip with probability
+above 99.48%**. A strain meter and a crossing counter can tell very different
+stories. [Check both inequalities](https://protonk.github.io/ordinary/studies/matter.html#million-run)
+or run `deno run experiments/matter-cert.mjs` and `python3 experiments/activity.py`.
+
+The first definition of flow depends on freezing the sizes. Let the sizes
+keep changing and every finite active strip sustains shear under a small
+load. In equilibrium at fixed height, the waits for an open row, a slide
+and the original order threshold all grow exponentially with width. Both
+the gate for a collective slip and the optical insensitivity to shear are
+model choices. No result here dates a real piece of glass.
+
+| Experiment | Result | Reproduce under `experiments/` |
+| --- | --- | --- |
+| [Six moves home](site/studies/returns.html) | Exactly four histories per return despite all gate readings, bond counts, row totals and reunion. [Astra Dot’s pair](site/studies/returns.html#astra) gives a second construction from 122. | `returns.mjs` |
+| [Where did the change happen?](site/studies/width.html) | For b sites per bin, typical log multiplicity and conditional entropy per attempt are both p log₂ b + O(1). With a gate record p counts accepted reversals that leave all gates unchanged per attempt. | `width.mjs` |
+| [The neighbour’s turn](site/studies/crossing.html) | One section reading restores all net currents given the two occupancy endpoints. Even identical unwrapped returns can hide exponentially many paths. | `crossing.mjs` |
+| [The cost of waiting](site/studies/clock.html) | A small table of inequalities certifies first-hit order probabilities after a trillion attempts. | `clock.mjs`, `certificate.py` |
+| [A weak spring](site/studies/matter.html) | The cost of detecting stiffness λ in bath units scales as λ⁻²ᐟ³ with a pull and λ⁻¹ passively. Order at entry is much less persistent than at a random sighting. | `matter.mjs`, `matter-cert.mjs`, `activity.py` |
+| [The second rose](site/studies/roses.html) | Two identified points and three nominal courses suffice in the ideal geometry. The assisted colour reader passed five of nine trials here. | `roses.mjs` and **Read the nine photographs** |
+| [Reading room](site/studies/reading.html) | One exact forecast announced in advance can cost m bits of streaming memory after 8m attempts. | `reading.mjs` |
+
+[Interruptions and independent checks](studies/expedition.md) ·
+[Furnace prediction before opening the figures](studies/reading-prediction.md)
+
 ## A first sitting
 
 A fresh AI observer watching the first build (0245354)
@@ -66,15 +94,17 @@ The opening still is available without WebGL. No package install or
 build step is needed. To stage a static deployment, `deno task build`
 copies the site to `dist/` for the hosting manifest.
 
-Run the enumeration with Deno 2 or Node 24.
+Run all the numerical checks with Deno 2 and Python 3.10 or later.
+Run the Lean files with the pinned Lean 4 toolchain and its standard library.
 
 ```sh
 deno task check
-# alternatively
+deno task proofs
+# The original strip alone also runs under Node 24
 node experiments/check.mjs
 ```
 
-The [experiment](experiments/check.mjs) checks all 4,096 states,
+The [original experiment](experiments/check.mjs) checks all 4,096 states,
 reverse transitions, the heat ledger, the returning excursion, the
 opposite orders, delayed reports, minimal probes, the repeating light,
 blue crossings and the first 160 attempts from the visitor’s seat.
@@ -82,6 +112,11 @@ To check the actual photographs, use **Measure two passages** in
 [Light](http://127.0.0.1:8010/studies/meter.html).
 Expected differing-pixel counts are 0, 0, 0, 0. Centroids can vary
 with the graphics implementation.
+
+The [Lean files](site/studies/proofs) verify legal return words, indistinguishability,
+late queries, section accounting, separation of the forecast recurrence and
+recovery from partial observations in the local exchange experiment. The general
+statistical proofs are in the linked studies.
 
 One model attempt per visible second and an exaggerated dilation make
 this a viewing clock. Physical time is uncalibrated. The picture

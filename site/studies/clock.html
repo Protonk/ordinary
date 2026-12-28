@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ordinary · The cost of waiting</title>
+<link rel="stylesheet" href="style.css">
+<style>
+#intervals {overflow-wrap:anywhere} td:last-child{font-variant-numeric:tabular-nums}
+#intervals td:last-child{max-width:18ch}
+</style>
+<header><a href="../">ordinary</a><nav><a href="expedition.html">Expedition</a><a href="returns.html">Returns</a><a href="reading.html#memory">Forecasts</a></nav></header>
+<main>
+<h1>The cost of waiting</h1>
+<p>Ask in advance which will come first, a row free to slip or a checkerboard with at most two defects. Give the calculation a trillion attempts. How much of it must a second person repeat to be sure of the answer?</p>
+<p>There is no conversion from years to attempts here. Even a constant attempt rate would need a measurement. This calculation assumes a constant bath, one attempt at a time and independent draws. The visible window uses a fixed random seed.</p>
+<h2>Check a long wait</h2>
+<p>Start the original <a href="strip.html">twelve sites</a> in state 122, or take away one row and start the eight remaining sites in state 23. Both tests start false. “Open then ordered” means that an open row was seen first and <em>both</em> events have happened by the specified time. “Simultaneous” means that the first hits coincide.</p>
+<div class="panel">
+<div class="controls">
+<label>Strip<select id="size"><option value="12">Twelve sites</option><option value="8">Eight sites</option></select></label>
+<label>Attempts<select id="delay"><option value="1000">A thousand</option><option value="10000">Ten thousand</option><option value="1000000">A million</option><option selected value="1000000000000">A trillion</option><option value="1000000000000000000000000000000">10³⁰</option></select></label>
+<label><input type="checkbox" id="damage">Spoil the first row</label>
+</div>
+<table><thead><tr><th>First arrivals</th><th>Probability bounds</th></tr></thead><tbody id="intervals"></tbody></table>
+<p id="checks" aria-live="polite"></p>
+<div class="controls"><button id="verify">Check saved table</button><button id="rebuild">Make and check afresh</button></div>
+<small>Times exclude file transfer. Only the inequalities certify the answer. Each of the three intervals accounts for all missing probability. Their lower bounds need not sum to one.</small>
+</div>
+<p>On the original preparation the chance of order before opening is between <strong>0.72712161 and 0.72712162</strong> after a million attempts. The chance of a simultaneous first hit is about 0.005654. These are probabilities over repeated preparations. Observing the order in any one of them is a different experiment.</p>
+<h2>The slow calculation</h2>
+<p>Number sites as before, least significant bit at top left. For m sites and r rows the Q = m + 2r equally likely attempts are the m reversals and the two directions of slip in each row. Retain the large-neighbour gate and the original bond costs. The spring energy after release is N(m−N)/m for N large sites. The bath energy is 1.5.</p>
+<p>For each labelled spin configuration, send probability min(1, exp(−ΔE/1.5))/Q down each enabled reversal edge. Keep the remainder at that configuration, including all slips. Each step record whether neither event has occurred, just the opening, just the order or one of the three finished outcomes. Once finished the outcome alone suffices. Iterate this rule n times. It costs O(n times the number of edges), with one probability per state. The <a href="clock.js">fast calculation</a> makes the following reductions.</p>
+<h3>Forget which end is up</h3>
+<p>Rotate the columns or turn the whole strip through 180 degrees. The latter exchanges top and bottom <em>and</em> reverses the columns. Both operations preserve every bond type including down-right diagonals, the gate, row fullness and the absolute checkerboard score. They permute the proposals. Hence two related states send exactly the same probability to each class of related states, called an orbit. Replace each by the least state number in its orbit. A reflection of the rows alone would be unsafe.</p>
+<p>The eight-site active chain has 255 spin configurations, 42 orbits and 92 reachable states when we include the event record and merge finished outcomes. The twelve-site counts are 4,095, 569 and 1,446. The starting orientation need never be random. The reduction still gives the law of every invariant event we track. It loses the final orientation. To answer a question about a named corner one could keep every labelled spin instead.</p>
+<h3>Give the verifier a table</h3>
+<p>Write P for the transition matrix including the three absorbing outcomes. T is the first time both events have happened. Give each state a nonnegative number h, zero at the outcomes, with h ≥ 1 + Ph elsewhere. Also give three nonnegative columns l, one for each outcome. A column reads 1 at the corresponding outcome and 0 at the others. Check l ≤ Pl everywhere.</p>
+<ol>
+<li>Iterating the first inequality bounds the expected waiting time truncated at any n by h. Consequently E[T] ≤ h. Put H = max h. From any state the chance of waiting more than 2H attempts is at most ½. Restart that argument every 2H attempts. The probability of still waiting after n is at most 2<sup>−⌊n/(2H)⌋</sup>.</li>
+<li>Iterating l ≤ Pl bounds l at the start by the expectation of the same column after n steps. The remaining transient contribution vanishes because the column is bounded and the tail tends to zero. Each starting value therefore bounds its eventual outcome probability from below. For an upper bound subtract the other two lower bounds from one. For a lower bound by the deadline subtract the tail.</li>
+</ol>
+<p>The saved <a href="order-12.json">twelve-site table</a> has H = 609. After 1,218 attempts even the worst starting row in this calculation has at least a half chance of finishing. The <a href="order-8.json">eight-site table</a> has H = 498. Each row contains integer h followed by the three lower estimates in units of 10<sup>−15</sup>. Rows are in discovery order, starting with the preparation and considering reversal sites in increasing order.</p>
+<details><summary>Making a certificate costs more than reading one</summary>
+<p>For the small table solve the four linear systems with a common matrix by dense elimination, cubic work in the number of rows. For the larger table use repeated sparse sweeps, updating each unknown from the current others with the self transition moved to the left. Each sweep costs one pass over the edges. We stop on small numerical change and allow failure. Round four times the estimated waiting time up for h. Before rounding a probability down subtract 10<sup>−12</sup>h and clip at zero. This leaves slack in the inequalities.</p>
+<p>Even a faulty solver is allowed. Check nonnegativity, boundaries and the two inequalities with integers, using upper transition weights for h and lower weights for l. The check visits each nonterminal transition once. The horizon enters only in the final integer division and tail bound. Once checked, the table works for every horizon. It can be very loose for early times.</p>
+<p>Both the checker and the next calculation enclose probabilities over 2<sup>100</sup>. For a positive cost, divide the dimensionless cost by 16 to get x &lt; 1. Bound exp(−x) by the alternating series through degrees 31 and 30 with exact fractions. Square four times rounding outwards, then divide by Q. Subtract all upper reversal bounds from one for the lower hold bound, and conversely. The separate Python check in <code>experiments/certificate.py</code> uses the reciprocal of a positive series, a geometric tail and transition differences. It checks the inequalities on all 10,533 labelled transient states over the twelve-site table and 559 over the smaller one.</p>
+</details>
+<h2>Earlier arrivals</h2>
+<p>For a short wait we need another method. On the eight sites, compute P, P², P⁴, … and act on the initial distribution at the set bits of n. Repeat without the event monitor to find the final spin orbit law. Each squaring costs cubic work in the reduced dimension. The number of squarings grows as log₂ n.</p>
+<div class="panel">
+<label class="controls">Eight sites · attempts<select id="n"><option>0</option><option>1</option><option>3</option><option selected>32</option><option>100</option><option>1000</option><option>1000000</option><option>1000000000000</option></select></label>
+<table><thead><tr><th>History by then</th><th>Probability</th></tr></thead><tbody id="probs"></tbody></table>
+<p id="cdf" aria-live="polite"></p>
+<details><summary>Final spin distribution</summary>
+<table><thead><tr><th>Orbit representative</th><th>Probability</th></tr></thead><tbody id="orbit"></tbody></table>
+</details>
+<small id="work"></small>
+<small>Both tables display lower estimates rounded to the nearest nine decimal places. For a rigorous enclosure allow another unit in the last place on either side, plus the indicated missing mass on the upper side.</small>
+</div>
+<p>Use the lower matrix throughout and round each dot product down. All terms are nonnegative. By induction each component is a lower bound, so for any event its underestimate is at most one minus the sum of the final components. No rescaling is needed. This also shows when the chosen precision has failed. A fixed number of bits need not work over an arbitrary duration.</p>
+<p>The two tables are separate marginals. They do not give their joint law. To get that law keep the spin orbit after the second hit as well. The cumulative chance of each first hit is available at any deadline. Differencing consecutive cumulative probabilities gives its time distribution. For joint deadlines a ≤ b, retain the outcome flags at a, select on the first test and propagate to b to select on the second.</p>
+<h2>A perfectly still film</h2>
+<p>Suppose we know the initial spins and receive exactly the same <em>population</em> on every attempt. This rules out every reversal. At that fixed configuration let r be the probability of a genuine hold including rejections, and b the number of full rows. The polynomial with negative powers</p>
+<blockquote>A(z) = r + Σ<sub>open rows j</sub> (z<sub>j</sub> + z<sub>j</sub><sup>−1</sup>)/Q</blockquote>
+<p>describes one step compatible with the observation. The probability of such a film lasting n steps is A(1)<sup>n</sup>. The constant coefficient of A<sup>n</sup> gives the joint probability of the film and reunion in unwrapped displacement. Conditional on the film the expected number of slips is n(2b/Q)/A(1). For b = 0 a still population implies a still strip. For b &gt; 0 and n &gt; 0 the film cannot settle the signed travel. If r is also positive even the number of slips is unknown. At all large r = 0. Every frame of that still film requires a move.</p>
+<p>More generally at a given state put all material changes including slides in one list, with total probability a. Draw a waiting time with Pr(wait &gt; k) = (1−a)<sup>k</sup>, then choose a change in proportion to its probability. Multiplication recovers the probability of every run of holds followed by that change. At a = 0 stay for ever. Stop at the horizon or any scheduled change of conditions and recompute. Keeping these times and moves preserves the whole material path in law, including first arrivals, while skipping rejected attempts. The work scales with actual activity. This gives no shortcut for a particular seed.</p>
+<h2>Who was told the question?</h2>
+<p>On the <a href="returns.html">six-step returns</a>, an internal observer asked in advance which threshold came first in block i can keep a single answer bit and a clock. With one attempt of reporting delay a first ordered reading at step 1 arrives at step 2. Under this promise a negative reading also settles the order then. The last-order question becomes true of the completed block, yet its answer can already be inferred when the step 5 reading arrives. An outside observer with only the common record can wait forever.</p>
+<p>Let the questioner instead choose the block and which of the two bits to ask <em>after</em> the run. Any saved information that always suffices must distinguish 4<sup>k</sup> words of length k, since different words disagree on a query. Thus 2k stored bits are necessary and sufficient on this family, even with the entire common film, heat record, ending state and all future tests. This is a worst-case space bound for an exact archive. A machine that retains its input random tape has already saved information. A fixed seed provides a way to pay with replay time.</p>
+<p>Announcing a question in advance sometimes saves almost everything. In the <a href="reading.html#memory">forecast experiment</a> a single announced question still costs linear space for an exact answer. There the observer must infer a conditional probability from a stream of readings. Here the solver was given a preparation and asked to average over all possible records.</p>
+<footer><a href="clock.js">Calculation and checker</a><a href="matter.html#million-run">A million attempts</a><a href="expedition.html">Expedition</a></footer>
+</main>
+<script type="module" src="age.js"></script>
+</html>
