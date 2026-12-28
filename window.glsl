@@ -2,161 +2,138 @@
 precision highp float;
 uniform vec2 size;
 uniform vec3 sun;
-uniform float strain;
+uniform float strain, joint;
 uniform sampler2D rose, lime;
+uniform vec4 camera;       // corner on screen, stone units per pixel, rise
+uniform vec3 projection;   // displacement along the sill, perspective tilt
+uniform vec4 stone;        // width, sill height, depth, projected drop
 out vec4 color;
 
-float side;
 float sq(float x) {return x*x;}
 float hash(vec2 p) {
   vec3 a = fract(p.xyx*vec3(.1031,.103,.0973));
   a += dot(a, a.yzx+33.33);
   return fract((a.x+a.y)*a.z);
 }
-
 vec3 rock(vec2 p) {return textureLod(lime,p/664.,0.).rgb-.5;}
-float repeatEdge(float x, float span) {return abs(mod(x+span*.5,span)-span*.5);}
 
-// Before the perspective divide, x = u + side*d, y = 666 - .4*x + .86*d - h.
 vec2 pane(vec2 p) {
   return .5 + (p-vec2(272.,458.))/(544.*(1.+.088*strain));
 }
-
 vec3 glass(vec2 uv, float lod) {
   return textureLod(rose,uv,lod).rgb;
 }
 
-// A finite source. Back-project each stone point up the incident ray.
-// The recess cuts off the low and trailing margins of the beam.
-vec3 beam(vec2 floorPoint, vec3 relief) {
-  float h = floorPoint.y/sun.y;
-  vec2 p = vec2(floorPoint.x-h*sun.x,h);
-  p += relief.rg*vec2(5.,9.);
+// The window and the sill share a fixed rebate. Only the pattern behind
+// it dilates. A narrow lead fillet catches light at its inner edge.
+vec3 windowLight(vec2 p, float rim) {
   vec2 uv = pane(p);
-  vec3 cord = rock(p*2.);
-  uv += cord.rb*.009;
-  float edge = min(min(p.x,544.-p.x-83.*sun.x/sun.y),h-186.-83./sun.y);
-  float width = 3.8+.017*h;
-  float lod = log2(width*1.5);
+  vec3 c = glass(uv,.2);
+  vec3 haze = glass(uv,5.8);
+  float grit = rock(p*2.).g;
+  float edge = rim+.52*grit;
+  // Preserve the original opening, including the worn inner edge.
+  vec3 frame=rock(vec2(p.x,666.-.4*p.x-p.y));
+  float weather=2.2*frame.r+2.1*frame.g;
+  float trim=smoothstep(18.,23.,min(stone.x-p.x-weather,p.y-stone.y+weather));
+  vec3 metal = vec3(.014,.013,.017)*(.77+grit+.3*rock(p*.6).b);
+  metal += vec3(.045,.043,.041)*exp(-sq((edge-8.7)/1.25));
+  metal += vec3(.011,.01,.01)*exp(-sq((edge-1.)/.83));
+  metal *= .54+.46*smoothstep(1.,4.,edge);
+  return mix(metal, .004 + c*c*2.4*(.88+.12*sun.z), trim)
+    + .22*haze*haze*smoothstep(6.,23.,edge);
+}
+
+// Trace the light back to the pane. The width of the penumbra increases
+// with travel. Broken stone scatters the light and displaces the edges.
+vec3 beam(vec2 s, vec3 grain) {
+  float height = s.y/sun.y;
+  vec2 p = vec2(s.x-height*sun.x,stone.y+height);
+  vec3 cord = rock(1.86*p);
+  float aperture = min(height,stone.x-p.x)-18.;
+  vec2 uv = pane(p + grain.rb*vec2(3.,5.) + cord.rg*3.);
+  float width = 2.55 + .075*height;
+  float lod = log2(width*2.);
   vec3 c = glass(uv,lod);
-  vec3 haze = glass(uv,lod+2.3);
-  c = c*c* smoothstep(-width,width,edge)*2.6
-      + .26*haze*haze*smoothstep(-width*8.,width*8.,edge);
-  return sun.z*c*(1.+.89*cord.g+.86*cord.r);
+  vec3 haze = glass(uv,lod+2.1);
+  return (2.44*c*c*smoothstep(-width,width,aperture)
+     + .29*haze*haze*smoothstep(-width*4.,width*4.,aperture))
+     * sun.z * max(.16,1.+.84*cord.g+.65*cord.r);
 }
 
-vec3 flags(vec2 f) {
-  vec3 base = rock(f*.63);
-  vec2 z = f + base.rb*2.4 + rock(f*3.2).rg*2.8 + rock(f*.26).rb*6.;
-  float row = floor(z.y/217.);
-  float x = z.x + row*189.+45.;
-  vec2 tile = vec2(floor(x/384.),row);
-  float variation = hash(tile);
-  vec3 grain = rock(f*.84+variation*425.);
-  vec2 gap = mod(vec2(x,z.y),vec2(384.,217.));
-  vec2 dist = min(gap,vec2(384.,217.)-gap);
-  float edge = min(dist.x,dist.y);
-  float wear = smoothstep(1.,9.,edge+grain.r*16.);
-  float bevel = smoothstep(.5,3.2,edge)*exp(-.16*edge);
-  float face = dist.x<dist.y ? sign(gap.x-192.) : sign(gap.y-108.);
-  float albedo = (.88+.2*variation+.67*grain.r+.3*base.r+.62*grain.g);
-  albedo *= .24 + .76*wear + .62*bevel*face;
-  vec3 stone = vec3(1.02,.94,.85)+grain.b*vec3(.19,.08,-.06);
-  float foot = max(0.,f.y-121.);
-  float ambient = (.011+.067*exp(-sq((f.x-234.)/650.)))*(.24+.76*(1.-exp(-foot/68.)));
-  vec3 caustic = beam(f,grain);
-  vec3 floorLight = ambient*vec3(1.,.86,.78) + caustic;
-  float pitted = smoothstep(.16,.48,-grain.r-.53*grain.b);
-  albedo *= max(.06,1.+grain.g*.96 + grain.r*.45 -.65*pitted);
-  return max(.05,albedo)*stone*floorLight;
+// One block joint crosses the sill and continues down the rounded nose.
+// Unroll the texture across the edge so the worn stone meets itself.
+vec3 sill(vec2 top, float front) {
+  vec2 s = top+vec2(0.,max(0.,front));
+  vec3 a = rock(s*1.17);
+  vec3 b = rock(s*.44+271.);
+  vec3 grit = rock(s*3.25);
+  vec3 chips = rock(s*7.);
+  float seam = s.x - joint + 1.55*a.r + 1.6*b.b + .7*grit.r + .45*chips.r;
+  float worn = smoothstep(.7,2.3,abs(seam)+.7*a.g+.95*grit.g+.85*chips.g);
+  float bevel = exp(-sq((seam+2.6+.65*chips.g)/1.3))-.21*exp(-sq((seam-2.5)/1.6));
+  float surface = .87 + .6*a.r + .62*a.g + .45*b.r + .41*grit.g + .4*chips.g;
+  surface *= .21+.79*worn+.36*bevel;
+  surface *= 1.-.63*smoothstep(.23,.5,-grit.r-.45*a.b-.31*chips.r);
+  vec3 limestone = max(.045,surface)*vec3(1.,.89,.78);
+  float dark = (.16+.84*smoothstep(1.,25.,s.y))*(.18+.82*smoothstep(0.,45.,stone.x-s.x));
+  float ambient = .079 + .078*smoothstep(22.,80.,s.y);
+  float occlusion = 1.-smoothstep(stone.x-7.,stone.x,top.x);
+  vec3 light = dark * (ambient*vec3(1.,.92,.86) + occlusion*beam(top,a));
+
+  // The chamfer loses direct sunlight where it turns away from the glass.
+  float k = front+a.r*1.65+a.g*1.35+b.r*1.4+grit.b*.86+chips.g*.44;
+  float brightness = .063+.041*exp(-sq((k-9.)/5.))-.043*exp(-sq((k-21.)/3.));
+  brightness += .067*exp(-sq((k-27.)/2.4))-.037*exp(-sq((k-34.)/4.5));
+  brightness *= 1.-.53*smoothstep(34.,96.,k);
+  float edge = exp(-sq((k+3.)/4.));
+  vec3 shade = brightness*vec3(.97,.91,.88);
+  shade += light*.035*exp(-max(0.,front)*.04);
+  shade += vec3(.014,.011,.008)*exp(-sq((k-14.)/1.1));
+  vec3 ledge = mix(light,shade,smoothstep(-6.,4.,k))+.14*edge;
+  float contact = smoothstep(stone.x-14.,stone.x,top.x)*(1.-smoothstep(-1.,10.,k));
+  return limestone*mix(ledge,vec3(.027,.021,.019),contact);
 }
 
-vec3 masonry(vec2 st, float lighting) {
-  vec3 a=rock(st);
-  vec3 b=rock(st*.35);
-  float y=st.y+a.g*2.+b.b*3.;
-  float x=st.x+a.r*4.+b.b*4.;
-  float d=min(repeatEdge(y,156.),repeatEdge(x+floor(y/156.)*239.,427.));
-  float f = .72 + .66*a.r + .61*a.g + .35*b.r;
-  f *= .54+.46*smoothstep(.2,4.,d);
-  return vec3(1.,.84,.68)*lighting*max(f,.08);
-}
-
-vec3 incident(float u,float d,float h) {
-  vec2 at = vec2(u-d*sun.x/sun.y,h+d/sun.y);
-  float edge = min(min(at.x,544.-at.x),at.y-186.);
-  vec2 uv = pane(at);
-  vec3 source = glass(uv,3.4);
-  return mix(source*source,glass(uv,5.4)*.4,.24) *
-      sun.z*smoothstep(6.,15.,edge);
-}
-
-vec3 architecture(vec2 p) {
-  float x = p.x;
-  float h = 666.-.4*x-p.y;
-  vec3 n=rock(p);
-  float grit=n.r*2.2+n.g*2.1;
-  float end = x-544.+grit;
-  float k=h+grit;
-  if (k < -.86*121.) return flags(vec2(x+side*h/.86,-h/.86));
-  float light=.016+.085*exp(-sq(max(0.,end)/197.));
-  if (k < 71.-.86*121.) {
-    float z = k+121.*.86;
-    float top=smoothstep(55.,68.,z);
-    return masonry(vec2(x-side*121.,z+29.),light*(.5+top*2.2)*(.4+.6*smoothstep(1.,21.,z)));
-  }
-  if (k < 71.-.86*83.)
-    return masonry(vec2(x-side*(71.-h)/.86,(71.-h)/.86),light*2.);
-  if (end>83.*side || x+grit<83.*side) {
-    // Wall and the stepped margin around the opening.
-    float q=max(end-83.*side,83.*side-x);
-    float lip = exp(-sq((q-15.)/8.))+.55*exp(-sq((q-42.)/4.));
-    return masonry(vec2(x,h+71.),light*(x<272.?.22:.53+.85*lip-.39*exp(-sq((q-31.)/5.))));
-  }
-  if (k<186.-.86*83.) {
-    float z=k+.86*83.;
-    float rim = smoothstep(168.,184.,z);
-    return masonry(vec2(x-side*83.,z-87.),light*(.37+.8*rim-.28*exp(-sq((z-157.)/4.))));
-  }
-  if (k<186. && (186.-k)/.86 > end/side) {
-    float d=(186.-h)/.86;
-    float edge=544.-x+side*d;
-    vec3 c=masonry(vec2(x-side*d+145.,d+21.),.21+.22*smoothstep(68.,82.,d));
-    c *= (.66+incident(x-side*d,d,186.)*6.);
-    return c*(.29+.71*smoothstep(0.,29.,d))*(.23+.77*smoothstep(0.,42.,edge));
-  }
-  if (end>0.) {
-    float d=end/side;
-    float recess = .7+.65*exp(-sq((d-66.)/8.))-.44*exp(-sq((d-49.)/5.));
-    vec3 c=masonry(vec2(d+48.,h+d*.86+71.),.24*recess);
-    c *= (.55+incident(544.,d,h+d*.86)*6.*sun.x);
-    return c*(.27+.73*smoothstep(0.,18.,d))*(.43+.57*smoothstep(186.,226.,k+d*.86));
-  }
-  vec2 uv=pane(vec2(x,h));
-  vec3 c=glass(uv,1.);
-  float frame = min(min(x,-end),k-186.);
-  vec3 back = glass(uv,5.9);
-  float trim = smoothstep(18.,23.,frame);
-  return (.004+trim*c*c*2.3 + .23*back*back*smoothstep(1.,32.,frame))*(.9+.1*sun.z);
+// The right reveal falls into shadow. The coloured marks end at the sill.
+vec3 jamb(float d, float h) {
+  vec2 p = vec2(d+34.,h+43.);
+  vec3 a = rock(p*1.08), b = rock(p*2.9);
+  float x = d+a.r*2.2+.8*b.g;
+  float course = abs(h-111.+a.b*2.2+1.3*b.r);
+  float light = .068 + .042*exp(-sq((x-26.)/9.)) - .034*exp(-sq((x-43.)/5.));
+  light *= 1.-.44*exp(-sq((x-72.)/2.7));
+  light += .049*exp(-sq((x-77.)/3.2));
+  light += .023*smoothstep(82.,132.,x);
+  light *= (.32+.68*smoothstep(0.,28.,d)) * (.18+.82*smoothstep(0.,34.,h));
+  float stonework = .81+.88*a.r+.6*a.g+.36*b.r+.45*b.g;
+  stonework *= .37+.63*smoothstep(.9,3.6,course);
+  return vec3(.95,.81,.71)*light*max(.08,stonework);
 }
 
 void main() {
-  vec2 uv = vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)/size;
-  float aspect=size.x/size.y;
-  float wide=smoothstep(.5,1.55,aspect);
-  side=mix(.105,.8,wide);
-  float span=max(940.,min(1300.,1370./aspect));
-  vec2 p = (uv-.5)*span*vec2(aspect,1.);
-  // Tilt the image plane slightly toward the receding wall.
-  p /= 1.+.00010*p.y-.00015*p.x;
-  p += vec2(mix(429.,777.,wide),437.);
-  vec3 radiance = architecture(p);
-  // A thin wash of stray light across the darks at the window.
-  vec2 offset=(p-vec2(280.,165.))/vec2(375.,318.);
-  float air=.034*exp(-dot(offset,offset));
-  radiance += air*vec3(.7,.78,1.)+vec3(.0011,.0011,.0025);
-  radiance *= 1.-1.05*dot(uv-.5,uv-.5);
-  vec3 rgb=pow(1.-exp(-radiance*1.22),vec3(.50));
-  rgb += .028*(hash(gl_FragCoord.xy)-.5);
+  vec2 pixel = vec2(gl_FragCoord.x,size.y-gl_FragCoord.y);
+  vec2 p = (pixel-camera.xy)*camera.z;
+  p /= 1.+dot(projection.yz,p.yx);
+  float z = p.y+camera.w*p.x;
+  float d = z/stone.w;
+  float side = projection.x;
+  float u = stone.x+p.x-side*d;
+  vec3 light;
+  if (z>0. && (u<stone.x || d>=stone.z)) {
+    float t = min(d,stone.z);
+    light = sill(vec2(stone.x+p.x-side*t,t),z-stone.w*stone.z);
+  }
+  else if (p.x>0.)
+    light = jamb(p.x/side,stone.w*p.x/side-z);
+  else
+    light = windowLight(vec2(stone.x+p.x,stone.y-z),min(-z,-p.x));
+
+  vec2 uv = pixel/size;
+  vec2 offset=(p+vec2(140.,44.))/vec2(216.,210.);
+  light += .022*exp(-dot(offset,offset))*vec3(.7,.78,1.)+vec3(.0011,.0011,.0025);
+  light *= 1.-1.03*dot(uv-.5,uv-.5);
+  vec3 rgb=pow(1.-exp(-light*1.22),vec3(.50));
+  rgb += .024*(hash(gl_FragCoord.xy)-.5);
   color=vec4(rgb,1.);
 }

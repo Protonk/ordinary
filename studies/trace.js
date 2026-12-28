@@ -1,4 +1,5 @@
-import { camera, circuit, compare, image } from './meter.js';
+import { camera, circuit, compare, image } from './meter.js?sill';
+import { depth, joint } from '../sill.js';
 import { period, sitting } from '../light.js';
 
 const get = (id) => document.getElementById(id);
@@ -11,21 +12,19 @@ context.drawImage(plate, 0, 0);
 const base = context.getImageData(0, 0, 640, 400);
 function show(n, readings) {
   context.putImageData(base, 0, 0);
-  const [x, y] = image(534, 434, 0);
   context.beginPath();
-  context.moveTo(x - 5, y);
-  context.lineTo(x + 5, y);
-  context.moveTo(x, y - 5);
-  context.lineTo(x, y + 5);
-  context.lineWidth = 2;
-  context.strokeStyle = 'white';
+  context.setLineDash([5, 5]);
+  context.moveTo(...image(joint, 0));
+  context.lineTo(...image(joint, depth));
+  context.lineWidth = 1;
+  context.strokeStyle = '#fff7dfcc';
   context.stroke();
+  context.setLineDash([]);
   for (const t of [0, period]) {
     if (n <= t) continue;
     const part = readings.slice(t, t + period);
     context.beginPath();
-    part.forEach(({ floor }) => context.lineTo(floor.x, floor.y));
-    if (part.length === period) context.closePath();
+    part.forEach(({ sill }) => context.lineTo(sill.x, sill.y));
     context.lineWidth = t ? 1.5 : 3.5;
     context.strokeStyle = t ? '#fff7df' : '#251725';
     context.stroke();
@@ -45,10 +44,11 @@ run.onclick = async () => {
       '<tr><td>' + name + '</td><td>' + m.rms.toFixed(4) + '</td><td>' + m.max.toFixed(4) + '</td></tr>';
     out.innerHTML =
       '<table><thead><tr><th>Distance in pixels</th><th>RMS</th><th>Maximum</th></tr></thead><tbody>' +
-      row('Ideal centre', result.centres) + row('Floor', result.floor) +
-      row('Floor, held glass', result.heldFloor) +
+      row('Nominal ray', result.ideal) + row('Sill', result.sill) +
+      row('Sill, held glass', result.heldSill) +
       row('Glass', result.glass) + row('Glass, held', result.heldGlass) + '</tbody></table>' +
-      '<p>Turns around the joint &nbsp; ' + result.turns.join(' and ') + '. Strain differed in ' +
+      '<p>The two readings fell on opposite sides of the joint in ' + result.opposite.length +
+      ' of 48 pairs. Strain differed in ' +
       result.changed +
       ' of 48 pairs.</p><p>Different pixels in the four history comparisons &nbsp; ' + photos.join(', ') +
       '.</p>';
