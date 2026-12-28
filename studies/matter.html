@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ordinary · A weak spring</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="matter.css">
+<header><a href="../">ordinary</a><nav><a href="./expedition.html">Expedition</a><a href="./strip.html">First strip</a><a href="#wait">Waiting</a><a href="#order">Order</a><a href="#width">Width</a><a href="#million-run">A million tries</a></nav></header>
+<main>
+<h1>A weak spring</h1>
+<p>Pull one layer of the glass sideways. Let go. It stays where you left it, as nearly as you can tell. How long must you wait before you can rule out a spring so weak that the layer has barely started home?</p>
+<p>Take <a href="strip.html">state 250</a> of the four-by-three strip. Freeze the twelve sizes. Only the middle row can slide. Write <i>X</i> for its signed travel in repeats, starting at zero. Add one possible ingredient to that row, an internal elastic energy <i>kX²/2</i>. It changes the cost of sliding. The glass still projects exactly the same pictures.</p>
+<section id="release">
+<h2>Remove the load</h2>
+<p>Attach an external unit spring and displace its far end one repeat, or pull with a constant unit force. After the chosen number of attempts, disconnect the apparatus. Compare a free row with one that retains the internal spring.</p>
+<div class="panel">
+<div class="controls">
+<label>During loading<select id="load"><option value="spring">Fixed displacement</option><option value="force">Fixed force</option></select></label>
+<label>Attempts per stage<select id="duration"><option>90</option><option selected>360</option><option>900</option></select></label>
+<label>Internal stiffness k<select id="stiff"><option>1</option><option selected>0.1</option><option>0.01</option><option>0.001</option></select></label>
+</div>
+<figure>
+<svg id="travel" role="img" aria-label="Mean travel during loading and recovery" viewBox="0 0 620 220"></svg>
+<figcaption>Mean signed travel in repeats. <span class="blue">Free, solid</span> and <span class="rust">tethered, dashed</span>. The vertical rule marks release.</figcaption>
+</figure>
+<table><thead><tr><th>Row</th><th>At release</th><th>At end</th><th>Crossings</th></tr></thead><tbody id="runs"></tbody></table>
+<p id="force" aria-live="polite"></p>
+<small>Each slide carries one marked repeat across a fixed cut. Crossings count both directions over the whole run. All entries are expectations. Bath energy T = 1.5. One attempt proposes each sign with probability 1/18. The other sixteen proposals leave the row alone.</small>
+</div>
+<p>A unit imposed offset adds (1 − X)²/2 to the energy. A force <i>f</i> adds −<i>fX</i>. Accept a proposed sign with probability min(1, exp(−ΔE/T)). The heat into the combined system is ΔE, including the change in loading potential during a move. Switching loads at fixed X changes the external energy by work.</p>
+<p>With k = 0 a fixed offset eventually loses its mean restoring force. A sustained positive force produces mean speed (1 − exp(−f/T))/18. After unloading the mean stays put, yet the variance grows by 1/9 each attempt. With any k &gt; 0 the speed under sustained force tends to zero and the mean after unloading tends home. The row still exchanges material across the cut indefinitely.</p>
+<details><summary>Why the tethered row comes home</summary>
+<p>Any positive total stiffness gives a summable law π(x) proportional to exp(−E(x)/T) on the integers. The two directions of every edge obey detailed balance because the proposals are symmetric and the acceptance ratio is exp(−ΔE/T). With just the external spring, π is symmetric about 1. With just the internal spring it is symmetric about 0.</p>
+<p>Start with any bounded support, including a distribution after finite loading. For the ratio u of current mass to π, reversibility gives u′ = Pu, where P takes a one-step average. Its supremum stays bounded. Each step decreases Σπu² by Σ<sub>x</sub> π(x) Var<sub>P(x,·)</sub> u, so each fixed x's variance tends to zero. A hold and both neighbours have positive probability, hence neighbouring ratios become equal in the limit. Every pointwise subsequential limit is constant, necessarily 1 by dominated convergence. Bounded ratios give such a subsequence in every subsequence by diagonal selection. The Gaussian tails then give convergence of all moments. The equilibrium crossing rate is strictly positive. The probability of a finite last crossing is zero since each visited state has a positive chance to move on each subsequent attempt there.</p>
+<p>At k = 0, after release, each increment is independently +1 or −1 with probability 1/18 each and otherwise zero. Even two opposite moves and two holds have the same endpoint. Only the two moves transacted material. A sensor for net travel misses that distinction.</p>
+</details>
+</section>
+<section id="wait">
+<h2>How much waiting will do?</h2>
+<p>Give an observer equal prior odds on k = 0 and a specified small k &gt; 0. Only displacement readings are allowed. The observer never sees the proposed sign or its acceptance test. Put λ = k/T. To bring the probability of a wrong answer below any fixed target between zero and one half, the necessary and sufficient number of attempts grows as</p>
+<blockquote>n of order λ<sup>−2/3</sup> as λ tends to zero.</blockquote>
+<p>The lower bound allows the observer to read every displacement and change the applied load after each reading. The upper bound needs one reading at the end of a constant pull. Without a smallest allowed positive stiffness there is no uniform finite test.</p>
+<details><summary>Lower bound for every displacement programme</summary>
+<p>Take q = 18. At attempt t after a common history the two external programmes specify identical energy differences for each proposed slide. The hidden spring changes either cost in bath units by at most a = λ(t − ½), since |X| ≤ t − 1. No programme may directly reset X, change T, bias the proposal clock or measure the hidden force. Conditioning on the observer’s own randomness lets us use deterministic programmes.</p>
+<p>Measure squared distance between two laws by d² = Σ(√p − √p′)². The square root of Metropolis acceptance is ½-Lipschitz in dimensionless cost. The two signed move probabilities therefore contribute at most a²/(2q) together. The hold probability changes by at most 2a/q, and is at least 1 − 2/q. Its contribution is at most a²/[q(q − 2)]. The sum is at most a²/[2(q − 2)].</p>
+<p>Extending a pair of path laws one step raises d² by the sum of these conditional squared distances, weighted by the geometric mean of the two probabilities of each prefix. Those weights sum to at most one. Since Σ(t − ½)² ≤ n³/3, total variation is at most d ≤ λ n<sup>3/2</sup>/√96 by Cauchy–Schwarz. The best equal-prior error is half of one minus total variation, obtained by choosing the likelier hypothesis on each record. Consequently even a full log gives vanishing advantage if n grows more slowly than λ<sup>−2/3</sup>.</p>
+</details>
+<details><summary>Upper bound with one reading</summary>
+<p>Pull with f = T. Take λn ≤ ½. From a reachable x, the free mean increment is v = (1 − exp(−1))/q. The tethered increment has mean g(x) = [1 − exp(−1 + λ(x − ½))]/q, at least c = [1 − exp(−½)]/q. These formulas use q = 18 and the forward slide is always accepted.</p>
+<p>Thus the mean displacement gap at n, free minus tethered, is at least</p>
+<p class="formula">G = λ exp(−1) [c n(n − 1) − n] / (2q).</p>
+<p>Indeed the tethered mean after t attempts is at least ct. Sum v − E[g(X)] over t from 0 to n − 1, using exp(y) ≥ 1 + y. The map x ↦ x + g(x) has derivative between 0 and 1 on the reachable interval. It cannot increase variance, by comparing two independent copies. The conditional increment variance is at most 2/q. Total variance therefore grows by at most 2/q each step in either trial.</p>
+<p>When G &gt; 0, compare the final displacement with nv − G/2. By Chebyshev the error under either law is at most 8n/(qG²). Take n equal to Cλ<sup>−2/3</sup> rounded up. For each fixed C the restriction λn ≤ ½ eventually holds. The bound tends to a constant times C<sup>−3</sup>. Any target error can be met by choosing C large enough. Even a final reading with worst-case error o(√n) works, by reducing the margin G/2 by the reading error.</p>
+</details>
+<details><summary>Can watching without pulling do as well?</summary>
+<p><strong>No. The passive cost grows as λ<sup>−1</sup>.</strong> At zero load the spring’s drift points inward. Consequently E[X²] grows by at most 2/q per attempt under either law. Use a = λ(|X| + ½) in the lower-bound proof. Bound each prefix weight by the arithmetic mean of the two probabilities. Summing the conditional bounds now gives d² of order at most λ²n². Observing for o(1/λ) attempts gives vanishing advantage.</p>
+<p>For sufficiency declare the row free if |X| exceeds R/√λ. Under the spring, |X| started at zero is stochastically bounded by its equilibrium magnitude, whose weights come from exp(−λx²/2). Indeed, the next-step laws on magnitudes increase in stochastic order with the starting magnitude. For two adjacent starts the lower one’s chance to move up plus the higher one’s chance to move down is at most 3/q, below one. More distant starts cannot overtake. Apply the same uniform quantile to both chains at each step, starting the upper chain at equilibrium. Gaussian Riemann sums therefore give arbitrarily small false alarms for R large, uniformly as λ tends to zero.</p>
+<p>For the free walk every individual endpoint has probability O(1/√n). Extract its coefficient by integrating [1 − 2(1 − cos θ)/q]<sup>n</sup> times a unit complex exponential over −π…π with measure dθ/(2π). Orthogonality selects exactly that displacement. The bracket is nonnegative and bounded above by exp(−4θ²/(qπ²)). Hence the probability inside the threshold can be made arbitrarily small by taking n equal to C/λ rounded up and choosing C sufficiently large after R. One final reading again suffices.</p>
+</details>
+<div class="panel">
+<div class="controls">
+<label>Pull<select id="pull"><option value="1">Force T</option><option value="0">None</option></select></label>
+<label>Stiffness λ<select id="ratio"><option>0.001</option><option>0.01</option><option selected>0.05</option><option>0.15</option></select></label>
+<label>Attempts<select id="attempts"><option>90</option><option>360</option><option selected>900</option><option>1800</option></select></label>
+<label>Read to nearest<select id="bin"><option value="1">Repeat</option><option value="9" selected>9 repeats</option><option value="31">31 repeats</option><option value="101">101 repeats</option></select></label>
+</div>
+<figure>
+<svg id="chance" role="img" aria-label="Final displacement distributions, free and tethered" viewBox="0 0 620 220"></svg>
+<figcaption>Probability per reading under the selected load. <span class="blue">Free on the left of each pair</span> and <span class="rust">tethered on the right</span>. The better guess is the taller bar. Tiny tails are omitted from the drawing.</figcaption>
+</figure>
+<p id="errors" aria-live="polite"></p>
+<small>The endpoint error is half the sum of the smaller probabilities. For the full path we find the affinity <i>a</i> over paths by propagating the geometric means of step probabilities. Total variation is at most √(1 − a²) by Cauchy–Schwarz. The resulting lower bound is specific to the selected load. This calculation also works outside the asymptotic proof’s small-λ regime.</small>
+</div>
+</section>
+<section id="order">
+<h2>A crystal can change its mind</h2>
+<p>Remove all tethers. Unfreeze the sizes. Give the original strip H rows and W columns, H ≥ 2 and W even, at least four. The horizontal seam closes. Write N = WH for the number of sites, M for the sum of their ±1 sizes. The common strain relaxes to M/N. The energy above the perfect checkerboard is</p>
+<p class="formula">E − E₀ = A − L/4 − M²/(4N) ≥ A/2.</p>
+<p>A counts equal horizontal and vertical neighbours, defects in this pattern. L counts <em>unequal</em> down-right diagonals. Each such diagonal forces a defect along the top or right side of its square. No side is charged twice. Also, sum the averages of horizontal endpoint spins. This gives M, so |M| ≤ A. Finally M²/N ≤ |M|. Thus the two checkerboards are the only ground states.</p>
+<div class="panel">
+<label class="controls">Advance the boundary <input type="range" id="flips" min="0" max="48" value="24"><output id="stage"></output></label>
+<div id="wall" role="img" aria-label="Two translated checkerboard regions, viewed around the periodic strip"></div>
+<p id="phase" aria-live="polite"></p>
+<small>Blue sites are large. The outline marks the last flip. The two ends touch. Every move has positive probability at positive T.</small>
+</div>
+<p>In each successive column first enlarge every originally small site, then shrink every originally large site. Each has a large vertical neighbour when needed. Completing a column moves a boundary of the translated pattern. At most three horizontal cuts and the current column can carry defects. The energy cost stays below 4H however wide the strip becomes.</p>
+<p>The signed match B sums the sizes against (−1)<sup>row+column</sup>. At half passage B is zero, yet only 2H bonds are wrong. Local agreement approaches perfection with width. The two domains differ by translation alone. For orientation try alternating whole rows and then whole columns on an even-by-even strip. Both have M = B = 0. The separate sums against (−1)<sup>row</sup> and (−1)<sup>column</sup> distinguish them. One has half its rows able to slip and the other has none.</p>
+<p>Each open row contributes exactly zero to B. With b open rows the largest possible |B| is N − bW, attained by continuing one checkerboard on every other row. The original threshold |B| ≥ 2N/3 therefore admits simultaneous opening and order precisely when H ≥ 3. At height three there are just six such configurations for <em>every</em> even width. Tighten the order requirement even slightly and coexistence disappears at this height.</p>
+<p>We can now ask separately how long it takes to acquire a seed, how far registered agreement has spread and how long it lasts. This path proves growth is possible. Its probability need not be large. In a perfect checkerboard only the small sites can flip. With d vertical neighbours a flip costs 2 + 3d/4 − 1/N. Sum the corresponding Boltzmann factors over small sites and divide by Q = N + 2H, the number of equiprobable proposals. This gives the hazard h per attempt. Survival for n attempts is (1 − h)<sup>n</sup>. At fixed size, cooling to zero before waiting gives survival one. Waiting indefinitely at any positive T gives zero.</p>
+<h3>Catch the first ordered instant</h3>
+<p>Return to the twelve sites. Watch the strip for a very long time at positive T. Choose a random instant when it is ordered, or catch the instant it first passes the test after failing it. Predict whether it will remain ordered without interruption for 100 more attempts. Should these two forecasts agree?</p>
+<div class="panel" id="spell">
+<div class="controls">
+<label>Bath energy T<select id="bath"><option>0.25</option><option selected>0.5</option><option>0.8</option><option>1.5</option><option>2</option><option>4</option></select></label>
+<label>Further attempts<select id="further"><option>1</option><option>10</option><option selected>100</option><option>500</option></select></label>
+</div>
+<table>
+<thead><tr><th>Matches</th><th>At entry</th><th>At sight</th><th>Mean length</th></tr></thead>
+<tbody id="spells"></tbody>
+</table>
+<small>Matches out of twelve required for order, against the better checkerboard. Each percentage is the chance of staying ordered from the indicated starting point. Mean length counts consecutive ordered readings per visit, including the first one. All three tests apply to the same active equilibrium process.</small>
+</div>
+<p>At T = 0.5 a visit with at least ten matches lasts 2,807 readings on average. Only 54% of visits survive a further hundred attempts. A visitor happening on order at a random instant gives it a 98% chance. Short visits are easy to miss. Require perfection and the two probabilities agree, since every remaining instant has the same hazard.</p>
+<details><summary>Recover the entry forecast from random sightings</summary>
+<p>Write C for the ordered set, w for its equilibrium probability, j for the probability per attempt of entering C from outside. Let R(n) be survival for n further steps from a random ordered instant and S(n) the corresponding chance at entry. In stationary data wR(n) is the probability of n + 1 consecutive ordered readings. Subtract the chance that the preceding reading was also ordered. This leaves exactly jS(n). Thus</p>
+<p class="formula">S(n) = w [R(n) − R(n + 1)] / j.</p>
+<p>Summing over n ≥ 0 gives mean visit length w/j since R(n) tends to zero. To calculate the table take the one-step size kernel restricted to C. Keep all ordinary holds and discard mass on exit. Apply it n times to the column of ones. Average with the equilibrium weights on C for R. For S weight each state by its equilibrium mass times its one-step exit chance and normalise. Detailed balance turns this into the entry law. The two percentages use the same dynamics but sample different instants.</p>
+</details>
+</section>
+<section id="width">
+<h2>Make the strip wider</h2>
+<p>Keep the local rules. A site can flip if an orthogonal neighbour is large, with the Metropolis chance for the relaxed energy. A row may slip one repeat in either direction only if every site in it is large. All nonempty configurations of large sites communicate. From any one, grow to all large along adjacent sites. The facilitating neighbour survives each flip, so every step can be reversed. All small is isolated.</p>
+<p>At positive T the active finite chain therefore visits both perfect patterns and every open row almost surely, repeatedly. From each state a path of bounded length leads to the target, with positive minimum chance over the finite starting set. Iterating that bound suffices. The stationary spin weights are proportional to exp(−E/T) on this class by the ratio of reverse rates.</p>
+<div class="panel">
+<div class="controls">
+<label>Bath energy T<select id="temp"><option>0.25</option><option>0.5</option><option>0.8</option><option selected>1.5</option><option>2</option><option>4</option></select></label>
+<label>Height H<select id="height"><option>2</option><option selected>3</option></select></label>
+</div>
+<table>
+<thead><tr><th>Width</th><th>Local</th><th>Coherence</th><th>Open rows</th></tr></thead>
+<tbody id="stripStats"></tbody>
+</table>
+<small>Active equilibrium means. Local is the fraction of good orthogonal bonds. Coherence is (B/N)². The last column is the fraction of rows entirely large. Try T = 0.5.</small>
+<p id="survive" aria-live="polite"></p>
+</div>
+<details><summary>How to sum over 288 sites</summary>
+<p>Build the strip a column at a time. Keep first and last columns and the total number of large sites. For each entry carry weighted sums of 1, B, B², A and one indicator per row that it remains entirely large. Appending a column with match b changes B² by 2bB + b². Pay each new column’s vertical defects with the incoming horizontal and diagonal contacts. Pay the first column’s vertical defects on closing the seam. Finally multiply by exp(M²/(4NT)), dropping the all-small entry. This sums the same weights as direct enumeration in O(W²) time and O(W) memory for fixed H. Constants are exponential in H. The displayed finite sums use floating point. Very small terms may underflow.</p>
+</details>
+<h3>Every active finite strip transports material</h3>
+<p>Let X now count the sum of signed slips over all rows, starting at zero. Just before attempt t let b<sub>t</sub> count the open rows. At zero load the conditional mean increment is zero and the conditional mean square increment is 2b<sub>t</sub>/Q. The cross terms vanish by conditioning on the past. Consequently</p>
+<p class="formula">E[X<sub>n</sub>²] = E[total crossings] = (2/Q) Σ<sub>t=1…n</sub> E[b<sub>t</sub>].</p>
+<p>Apply work f ≥ 0 per forward slip, with the reverse paying f. The size process is unchanged because a slip leaves all sizes in place. Mean travel per attempt then approaches (1 − exp(−f/T)) E[b]/Q, using the active equilibrium mean. At zero load the mean square travel per attempt approaches 2 E[b]/Q. Both coefficients of E[b] follow directly by averaging the two slip directions. The size chain converges by the same ratio argument as the tether. Every edge has at least one endpoint with a hold, since every strip except all large has a closed row. Thus from every active start the mean square travel grows linearly without load and a positive load gives sustained shear. The total X aggregates row motion. It ignores counterflow and measures no change of shape perpendicular to the rows.</p>
+<p>The original test for “flow” freezes the sizes and asks for unbounded slip variance. That is equivalent here to asking whether a slip is available <em>on the next attempt</em>. If capacity means the ability to maintain a current in response to arbitrarily small stress, it is already present at step zero of <a href="histories.html">both histories</a>. The only inactive strip consists entirely of small sites. It also fails the crystal test.</p>
+<h3>Yet a wider strip can appear immobile</h3>
+<p>Start the sizes in active equilibrium. Changing one site changes energy by at most 4 + ½ + 1 = 5½, adding the orthogonal, diagonal and elastic bounds. With p = 1/(1 + exp(5.5/T)), the conditional probability that the site is large lies between p and 1 − p whenever another large site exists. Otherwise it is one. Reveal a row from left to right. Once one site is large the exceptional case cannot arise. Averaging these bounds over unrevealed sites gives</p>
+<p class="formula">p<sup>W</sup> ≤ P(row open) ≤ (1 − p)<sup>W−1</sup>.</p>
+<p>For fixed height and positive T, the chance of even one slip in any polynomial number of attempts tends to zero with width, by the union bound. Wait indefinitely at each finite width first and the probability is one. At fixed positive f the mean speed eventually falls below every positive instrument threshold as W grows. Lower the threshold to zero first and every finite width passes.</p>
+<h3 id="million-run">A million attempts</h3>
+<p>Start in active equilibrium with 16 columns, three rows and T = 1.5. With probability above <strong>99.48%</strong> there will be <strong>at least 54,000 size reversals and no slip</strong> in a million attempts. Each change moves the strain. A perfectly attentive slip counter would see nothing. The time here is in attempts alone.</p>
+<p>There are two calculations. One bounds reversals from below from <em>every</em> active start. The other bounds slips from above in equilibrium. The starting condition matters for the second one.</p>
+<p>Even at the sparsest active state, at least three sites have a large neighbour. Propose any of these and the acceptance chance is at least exp(−5.5/T). Thus the number of actual size reversals in n attempts dominates a binomial count of mean μ = (3n/Q) exp(−5.5/T). At each step assign the first 3 exp(−5.5/T)/Q of a fresh uniform draw to reversals. Those independent successes alone suffice.</p>
+<p>The chance of fewer than μ/2 reversals is at most exp(−μ/8). Indeed for this binomial count Y apply Markov’s inequality to 2<sup>−Y</sup> and use E[2<sup>−Y</sup>] ≤ exp(−μ/2). Subtract that failure bound and the expected number of slips from one. No independence between slips and reversals is needed.</p>
+<div class="panel">
+<div class="controls">
+<label>Bath energy T<select id="testTemp"><option>0.5</option><option>0.8</option><option selected>1.5</option><option>2</option><option>4</option></select></label>
+<label>Width W<select id="testWidth"><option>4</option><option>8</option><option selected>16</option><option>32</option><option>64</option><option>96</option></select></label>
+</div>
+<p id="million" aria-live="polite"></p>
+<small>Three rows in active equilibrium at zero load. The selected 16 × 3, T = 1.5 experiment has a separate integer proof below. Other settings use the looser half-mean bound above. The displayed expectation uses floating point. Each attempt is one try, with no conversion to years.</small>
+</div>
+<div class="controls"><button id="activity">Check the 16 × 3 bound</button><output id="confirmed" class="label" aria-live="polite"></output></div>
+<details><summary>From 711 to 54,000 at the same confidence</summary>
+<p>At width 16 and T = 1.5 the expected slip count is below 0.005167 and μ exceeds 1420. This first bound already gives 711 reversals and no slip with probability above 99.48%. It is very wasteful. It allows the fewest possible open gates to coexist with the highest possible reversal costs.</p>
+<p>Minimise the <em>sum</em> of the acceptance probabilities over the 48 site proposals instead. Fix the total number of large sites from 1 to 48 in turn. The sum for one column now depends only on that column and its two neighbours. Calculate it on all 512 triples, rounding each enabled acceptance down to a multiple of one millionth. Hold the first two columns fixed. Append one column at a time, retaining the least sum at each pair of last columns and prefix population. Charge the middle of each triple as soon as its right neighbour arrives. At the correct final population add the costs of the last and first columns across the seam. Taking a minimum is exact for these rounded costs since every possible extension of a given entry adds the same cost to each competing prefix.</p>
+<p>The minimum over the nonempty strips at these settings is 3. A single large site along a free edge achieves it, since all three enabled reversals are downhill. Consequently every active strip gives a reversal probability at least 3/54 = 1/18 per attempt. The new binomial lower count has mean μ = 10⁶/18. For t = 1 − 54000/μ apply Markov’s inequality to exp(−tY), using exp(−t) ≤ 1 − t + t²/2. The chance of falling short is at most exp(−μt²/2) &lt; 2<sup>−21</sup>. Subtract this and 0.005167 from one.</p>
+<p>Each contact and release exponent has the form j/288 with |j|/288 ≤ 8. Sum the exponential series at the absolute argument through degree 80 using integer numerators and denominators. Bound the remaining tail by the last term, since later ratios are below one half. For negative exponents reciprocate the endpoints in reverse order. Round outwards to multiples of 10<sup>−18</sup>. The column recurrence now uses only nonnegative quantities and keeps a mask of rows still open. Every term has the same number of factors so the scales cancel. Divide the upper sum for the number of open rows by the lower partition sum. Multiply by two million over 54 to bound expected slips. The same series bounds each reversal acceptance. The <a href="activity.js">integer calculation</a> checks both inequalities. Run <code>deno run experiments/matter-cert.mjs</code> to compare with exhaustive minimisation at width four. Independently <code>python3 experiments/activity.py</code> searches for a cheaper closed walk on column pairs by doubling lengths 1, 2, 4, 8, 16.</p>
+</details>
+<p>In fact, at fixed positive T and height, an equilibrium strip watched for a growing polynomial number of attempts makes a positive fraction of genuine size reversals with probability tending to one as W increases. Over this same interval the chance of even one slip tends to zero. The local search goes on. Each reversal still changes M, so an ideal strain meter sees it.</p>
+<details><summary>Why the fraction need not shrink with width</summary>
+<p>Reveal all sites using the conditional lower bound p. Their count of large sites dominates a binomial with mean pN, by using one independent uniform draw at each reveal. Thus a stationary strip has fewer than pN/2 large sites with probability at most exp(−pN/8) at any one instant. Sum over n attempts. Each large site facilitates a distinct right neighbour, so outside the exceptional states the reversal probability per step is at least r = pN exp(−5.5/T)/(2Q). Use fresh independent uniforms to count chances below r. They force at least nr/2 reversals except with probability at most exp(−nr/8) + n exp(−pN/8). This includes the chance of visiting exceptional states. Since N/Q ≥ 2/3, r stays bounded away from zero.</p>
+</details>
+<h3>A stress limit</h3>
+<p>For a different experiment distribute stress σ over W contacts, assigning work f = Wσ to one repeat. Conditional on seeing a slip, its mean sign is tanh(Wσ/(2T)). Sending σ to zero from above first gives zero. Sending W to infinity first gives one. The current itself vanishes in both limits. Conditioning has selected an exponentially scarce observation.</p>
+<h3>Good neighbours can lose one another</h3>
+<p>At fixed height, cooling makes the local agreement arbitrarily good, uniformly in width. Yet at every fixed positive T the equilibrium mean of (B/N)² tends to zero as the strip widens. Cool first at each finite width and the mean tends to one, since the only ground states are perfect. Even for the original threshold |B| ≥ 2N/3, an equilibrium observer waiting polynomially many attempts misses it with probability tending to one. At any fixed finite width unlimited waiting finds it.</p>
+<details><summary>Proof with the common strain still coupled</summary>
+<p>For local agreement, retain a spanning tree of orthogonal bonds. Pick the root sign and choose which tree bonds are bad. That specifies every site. The partition sum relative to ground energy is at least two. Using the energy gap A/2, then discarding off-tree defects in the upper bound, gives</p>
+<p class="formula">E[exp(A/(4T))] ≤ ½ Σ<sub>all</sub> exp(−A/(4T)) ≤ (1 + exp(−1/(4T)))<sup>N−1</sup>.</p>
+<p>Jensen’s inequality gives E[A]/N ≤ 4T log(1 + exp(−1/(4T))).</p>
+<p>For coherence temporarily include the all-small strip. Returning to the active class costs at most a factor of two on probabilities or positive expectations by global size reversal. The common strain can couple very distant sites. Complete a square to write its Boltzmann factor exp(M²/(4NT)) as a constant times the integral of exp(−NTz² + zM) over real z. At fixed z only consecutive columns interact, including across the seam. Translation by one column still reverses B, so its conditional mean is zero.</p>
+<p>Write ε = exp(−(H + (H − 1)/4)/T). A pair of adjacent columns has contact weight ψ between ε and one from the H horizontal and H − 1 diagonal contacts. Keep vertical costs and field z inside each column. On a stretch with fixed far endpoint, the next column y given column x has probability proportional to ψ(x,y)F(y). Here F sums all remaining weights including the far boundary and is independent of x. Every such distribution dominates εF(y)/ΣF. Couple two different starts by using this common part with probability ε at each step, staying together once they meet. The chance of disagreement j steps away is at most (1 − ε)<sup>j</sup>. Reading the stretch backwards gives the same bound for changing the far endpoint.</p>
+<p>Reveal the columns in sequence at fixed z and track the conditional expectation of B. Changing the first revealed column changes both endpoints of the remaining stretch. Vary one endpoint at a time. Including the revealed column, the range of this first update is at most 2H(1 + 2Σ<sub>j≥1</sub>(1 − ε)<sup>j</sup>) ≤ 4H/ε. Each later update has range at most 2H/ε since only one endpoint changes. Each is centred given the previous reveals.</p>
+<p>A centred update of range r has exponential moment at parameter u at most exp(u²r²/8). The second derivative of the log moment is a variance under tilted weights, at most r²/4 by measuring from the midpoint. Integrate twice. Iterate these bounds, apply the exponential Markov inequality to ±B and optimise over u. The bound is uniform in z, so integrating and then conditioning on the active class gives, for any a &gt; 0,</p>
+<p class="formula">P(|B| ≥ aN) ≤ 4 exp(−ε²a²W² / (2(W + 3))).</p>
+<p>This proves the mean-square limit since |B|/N ≤ 1. A union bound covers polynomially many observations in equilibrium. The factor ε deteriorates with height or cooling. The proof leaves the case of two growing dimensions open.</p>
+</details>
+<h3>How long is long enough?</h3>
+<p>At fixed positive T and fixed height, start in active equilibrium. Each of three waiting times grows exponentially with width, up to constants in the exponent. Wait for a row to open, a slip to occur, or |B| to reach 2N/3. There are positive constants c and C such that, with probability tending to one, <em>all three</em> first times lie between exp(cW) and exp(CW). Their means lie between the same scales. The upper bounds hold from every active start.</p>
+<details><summary>A bound that needs no mixing time estimate</summary>
+<p>For the lower bounds use the two exponential probability estimates above. Sum over times through exp(cW). A sufficiently small positive c still gives a vanishing probability, even after summing over the three tests. Decrease c slightly to obtain the same lower bound for the means.</p>
+<p>For the upper bounds take any target size configuration y in the active class. Let h(x) be the expected time to hit y from x, finite by the uniform path argument. Write R for its maximum. Off y we have h − Ph = 1. At y we have h = 0. Multiply by πh, sum and pair reverse edges to obtain</p>
+<p class="formula">R ≥ Σ<sub>x</sub> π(x)h(x) = Σ<sub>{x,z}</sub> π(x)P(x,z)(h(x) − h(z))².</p>
+<p>Each undirected edge occurs once. Its weight is the smaller of the endpoint probabilities divided by Q. Since 0 ≤ E − E₀ ≤ 2N and there are at most 2<sup>N</sup> states, every edge weighs at least d = exp(−2N/T)/(Q 2<sup>N</sup>). From a maximiser of h there is a simple path to y of length at most 2N via all large, erasing loops. Cauchy–Schwarz along this path gives R ≥ dR²/(2N), hence R ≤ 2N/d.</p>
+<p>Choose a perfect target for order and all large for opening. At every visit to all large the next attempt is a slip with probability 2H/Q. Even returning to all large after each failure costs in expectation at most 2N/d. The expected wait to a slip is at most (1 + 2N/d)Q/(2H). These are exponential upper bounds in W at fixed H and T. Markov’s inequality with a slightly larger exponent gives the probability assertion.</p>
+</details>
+<h3>The spring with the glass in motion</h3>
+<p>Put the possible tether on one marked row. Pull and observe only that row. Leave every size free to change. No optical test separates the hypotheses, even over infinite time. Use identical size attempts in both experiments. Each size change costs the same because a size change leaves X fixed, and a slide leaves the sizes fixed. The strain paths coincide. Nevertheless <strong>the two observation exponents survive</strong> on every fixed finite active strip. A single final reading of X still suffices at the relevant scale.</p>
+<details><summary>Proof by changing the clock</summary>
+<p>First choose whether the attempt concerns a size or a slide. Only in the second case choose uniformly among the 2H signed row moves. Count one opportunity whenever it concerns a slide <em>and</em> the marked row is open, regardless of which row is then chosen. The opportunity schedule depends on the size process and the first draw alone. It is independent of all choices of row and direction, of the hidden spring and of the applied shear load.</p>
+<p>Given the schedule with K opportunities, the marked travel follows the earlier experiment on K ticks with q = 2H ≥ 4. Between ticks it cannot change. For the lower bounds even give away this schedule. Keep the chosen row, sign, acceptance test and all other rows’ displacements hidden. On K ticks the total variation bounds become min(1, CλK<sup>3/2</sup>) with adaptive loading and min(1, CλK) passively. The earlier proofs apply throughout with the new q. In particular √96 becomes √(6(q − 2)). Average the conditional bounds. Since K ≤ n this proves the same lower exponents.</p>
+<p>For the upper bounds, let α = (2H/Q) P<sub>π</sub>(marked row open) &gt; 0. At fixed size E[K] = αn + O(1), Var(K) = O(n). Indeed from every active state there is a positive probability to reach all large in exactly N attempts, padding with slide proposals. The minimum of these probabilities couples two size chains every N attempts with at least that chance. After they meet, use common draws. Thus expected opportunity indicators approach α geometrically even conditional on any earlier history, with the gap counted from that history. Summing the geometric bounds on covariances gives the variance claim.</p>
+<p>With f = T and λn ≤ ½, average G(K) from the one-reading proof. The mean gap is bounded below by a positive constant times λn² for large n, since E[K²] ≥ E[K]². The conditional variances are O(n), and each conditional mean changes by at most one per extra opportunity. It contributes at most Var(K) to total variance. Take n of order λ<sup>−2/3</sup> and use the midpoint of the two unconditional means. Passively K ≥ αn/2 with probability tending to one. The free-walk bound and the tethered tail bound then work with n of order λ<sup>−1</sup>. Neither upper test needs to see the schedule.</p>
+<p>The constants can be costly. At active equilibrium E[K] = αn exactly. Since min(1, u<sup>3/2</sup>) ≤ u for u ≥ 0, a fixed advantage requires at least a constant times λ<sup>−2/3</sup>/α attempts under adaptive loading, or λ<sup>−1</sup>/α passively. The constant can be chosen independently of W at fixed H. The earlier bound on row opening makes 1/α exponentially large. These lower bounds allow width and stiffness to vary jointly. The matching exponents in stiffness were proved at fixed size.</p>
+</details>
+</section>
+<section id="observation">
+<h2>What reached the observer?</h2>
+<p>Hold the normal strain e at 2/N on a perfect checkerboard. The elastic energy Σ(e − s<sub>i</sub>)²/4 gives a clamp force (Ne − M)/2. Enlarge one small site. The force falls from one to zero, and every row is still closed. Stress has relaxed without a single crossing. A reverse flip restores the force. Here the rates use the clamped energy.</p>
+<p>In the unrestrained window M is the only material variable driving the light. Knowing M exactly can exclude a crystal hit when |M| &gt; N/3, because |M| + |B| ≤ N by summing the two sublattices. At step one from state 122, both 250 and 634 give M = 0. Only 634 reaches the crystal threshold. A signed B reading at each attempt with one attempt of delivery delay certifies this hit at step two. Suppose the strip stays at 634 through a further m attempts. Persistence through step 1 + m is true then and certified at m + 2. Before that last reading, a return to 122 on the last attempt remains possible. The original photographs can leave even the first hit time undecided forever.</p>
+<p>From 250, a forward and a backward slip give the same pictures and final travel as two closed-row proposals. A crossing counter giving the cumulative number regardless of direction, with the same delay, certifies the first transaction at step two, the second at three. A displacement reading only at the end cannot. Even a device reporting every crossing cannot certify zero tether stiffness with certainty from any finite sequence of moves and holds. Both models give every such sequence positive probability.</p>
+<blockquote>There is a difference between a layer free to run for ever and a layer whose return we have yet to see. The difference has an observation cost, and pulling changes the exponent.</blockquote>
+<p>These are ideal attempt laws with independent proposals. The demonstrations sum probabilities. The seeded generator in the moving window is a separate numerical procedure. No attempt count here has a calibration in years.</p>
+</section>
+<footer>
+<a href="./expedition.html">The expedition</a>
+<a href="./matter.js">Calculations</a>
+<a href="https://github.com/Protonk/a-pulso/blob/a64a2026d81fac5094cf82469eb2f7eabf45f64c/examples/freeboard/touch.md">A pulso · Touch</a>
+</footer>
+<small>Run <code>deno run experiments/matter.mjs</code> from the repository root. The checks compare the column recurrence with direct sums up to 18 sites and the loading calculations with complete short displacement paths. The <a href="matter-episodes.js">persistence calculation</a> also checks entry forecasts against random sightings.</small>
+</main>
+<script type="module" src="matter-view.js"></script>
+</html>

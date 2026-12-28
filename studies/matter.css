@@ -1,0 +1,68 @@
+svg {
+  width: 100%;
+  max-width: 40rem;
+  display: block;
+}
+svg text {
+  fill: var(--ink);
+  font: 20px Georgia, serif;
+}
+svg line {
+  stroke: #948d81;
+  stroke-width: 1.5;
+}
+svg polyline {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 3;
+}
+svg polyline.rust {
+  stroke-dasharray: 8 5;
+}
+svg rect {
+  fill: currentColor;
+}
+.blue {
+  color: var(--blue);
+}
+.rust {
+  color: var(--rust);
+}
+table {
+  max-width: 40rem;
+}
+.panel p {
+  margin-bottom: .5rem;
+}
+.formula {
+  overflow-wrap: anywhere;
+  font-style: italic;
+  color: var(--rust);
+}
+#wall {
+  display: grid;
+  grid-template-columns: repeat(16,1fr);
+  gap: 3px;
+  max-width: 40rem;
+}
+#wall span {
+  aspect-ratio: 1;
+  background: #e6dfd2;
+}
+#wall .large {
+  background: var(--blue);
+}
+#wall .changed {
+  outline: 3px solid #b44b28;
+}
+@media (max-width:480px) {
+  table {
+    font-size: .86rem;
+  }
+  th {
+    font-size: .78rem;
+  }
+  svg text {
+    font-size: 23px;
+  }
+}

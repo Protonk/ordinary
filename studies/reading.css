@@ -1,0 +1,24 @@
+main {max-width: 42rem}
+section + section {border-top: 1px solid var(--rule); margin-top: 2rem}
+details {margin-bottom: 1.5rem}
+details[open] {border-left: 2px solid var(--rule); padding-left: 1rem}
+li + li {margin-top: .6rem}
+.formula {color: var(--rust); font-size: 1.07rem}
+#decay {max-width: 32rem}
+#decay input {display: block; margin: .6rem 0}
+svg {width: 100%; font: 13px system-ui, sans-serif; fill: var(--ink)}
+svg path {fill: none; stroke: var(--ink)}
+.grid {stroke: var(--rule); stroke-dasharray: 4 3}
+#curve {stroke: var(--blue); stroke-width: 2}
+#minimum {fill: var(--rust)}
+.alternatives {grid-template-columns: repeat(2, 1fr); max-width: 23rem}
+#report {overflow-wrap: anywhere; font-variant-numeric: tabular-nums}
+#chance {font-size: 1.4rem}
+#audit {font: .8rem/1.5 ui-monospace, monospace}
+button:disabled {cursor: default}
+@media (max-width: 520px) {
+  details[open] {padding-left: .65rem}
+  table {font-size: .86rem}
+  table code, #audit {font-size: .72rem}
+  .board span {font-size: .85rem}
+}

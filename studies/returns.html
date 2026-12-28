@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ordinary · Six moves home</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .pair {display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .pair h3{margin:0;text-align:center}
+  .pair .board{max-width:12rem;margin:1rem auto}
+  .pair p{text-align:center;margin:0}
+  #tape{display:flex;gap:.35rem;margin-top:1rem}
+  #tape button{flex:1;padding:.65rem .12rem}
+  #tape [aria-pressed=true]{background:var(--rust);border-color:var(--rust)}
+  #ways,#number {overflow-wrap:anywhere}
+  @media(max-width:500px){table{font-size:.9rem}.pair .board span{font-size:.87rem}}
+</style>
+<header><a href="../">ordinary</a><nav><a href="./expedition.html">Expedition</a><a href="./histories.html">First pair</a><a href="./strip.html">Original strip</a></nav></header>
+<main>
+<h1>Six moves home</h1>
+<p>Give the photographer a calorimeter. It distinguishes our first pair after one move. Now give them the population of every row, three separate bond counts and the address of every site free to reverse.</p>
+<p>Here are two specimens that still keep a secret. Both start at 2426. One choice enlarges site 9. The other enlarges site 10.</p>
+<section class="panel">
+<div class="pair">
+<div><h3>Left</h3><div id="left"></div></div>
+<div><h3>Right</h3><div id="right"></div></div>
+</div>
+<div id="tape" aria-label="Step within the return"></div>
+<p id="receipt" aria-live="polite"></p>
+<small>Blue sites are large. The outline marks a change. The checkerboard reading B belongs to an examiner who can see inside. The outside observer gets the common readings below the boards.</small>
+<div class="controls"><label>Left trial<select id="letter">
+<option value="00">Flow first, last order at 3</option><option value="01">Flow first, last order at 5</option><option value="10">Order first, last order at 3</option><option value="11">Order first, last order at 5</option>
+</select></label><label>Right trial<select id="other"></select></label></div>
+</section>
+<h2>Two questions per return</h2>
+<p>At steps 1 and 5 independently choose 2938 or 3450. Under the strong record the other steps are forced. Every transition flips one facilitated site with strictly positive probability at any positive bath temperature.</p>
+<table><thead><tr><th>Step</th><th>Strip</th><th>Large</th><th>12E</th><th>Flow</th><th>Order</th></tr></thead>
+<tbody id="steps"></tbody></table>
+<p>Ask which came first in this block, the capacity for flow or the first ordered pattern. Then ask whether the last ordered pattern was at step 3 or 5. The first answer reads the first choice and the second reads the second. Neither test passes at the start or finish of a block.</p>
+<p>The entrance is accessible from the original preparation by 122 → 378 → 2426. In fact every nonempty strip can grow to all large by following a spanning tree from a large seed. Reverse this construction from any other nonempty state. Allow extra steps for this common approach. All small is an exception.</p>
+<h2>What counts as agreement?</h2>
+<p>The strong record gives row populations, numbers H, V and D of equal horizontal, vertical and diagonal bonds and the full mask of sites with a large neighbour. Include all signed slip increments, here zero. This determines the open rows, the free strain, and the entire uniform-strain energy curve</p>
+<blockquote>E(x) = H + V + D/4 + (12x² − 2x(2N − 12) + 12)/4.</blockquote>
+<p>N is the number of large sites. Thus forces conjugate to x, stiffness, minimized energies and each heat exchange agree. A spatial stress probe can tell more. With the same lighting and prehistory, raw strain, every interpolated value, every ray of the model and every deterministic exposure agree. Optical precision cannot restore a missing spatial coordinate.</p>
+<p>Both strips return to the same spins and unwrapped offsets. Even their penultimate strains agree. Any future protocol acting on that state alone has the same law, by coupling each next random choice and repeating after each reply. Include a residual stress field, a trace left in a finite bath, a visitor’s notebook or a different generator state and the premise must be checked again.</p>
+<h2>Count the alternatives</h2>
+<div class="panel">
+<label class="controls">Returns <input id="laps" type="range" min="1" max="10" value="2"><output id="length"></output></label>
+<label>Instrument <select id="level"><option value="light">Exact population</option><option value="energy">Population and energy</option><option selected value="ledger">Strong record</option><option value="resolved">Every site</option></select></label>
+<p id="ways" aria-live="polite"></p>
+<small>All paths start and end at 2426. Counts use integer addition over all licensed successors. Each step changes N, so holds and slips cannot enter this movie.</small>
+</div>
+<p>Under the strong record the count for k returns is <strong>exactly 4<sup>k</sup></strong>. At either fork the bottom row must change by one. At steps 0 and 6 its two outer sites are large and its inner two small. Exactly one inner site is large at steps 1 and 5. The intervening full row fixes both. At step 3 the middle row loses one site. Only losing 5 gives the recorded horizontal count. At step 4, 4058 would restore the right counts but gives gate mask 4093 instead of 4087. From the full bottom row only removing an inner site restores the fork’s full record. Checking all outgoing choices at the five distinct states closes the induction. The <a href="proofs/Returns.lean">Lean proof</a> checks those finite lists, legality, recovery, equal records and reunion for arbitrary words.</p>
+<p>For any n append the remaining n mod 6 holds at 2426 to ⌊n/6⌋ returns. A closed row supplies those holds. If the questions concern order at selected times, each two-step detour from 2426 to either fork and straight back already buys one bit. For a fixed number of blocks the alternatives even have equal path weights under the thermal law, since the energy increments agree on each edge.</p>
+<h2 id="astra">A return from the original preparation</h2>
+<p>During this expedition Astra Dot sent a pair starting at 122. Read across by site number. Every offered reversal succeeds on these paths.</p>
+<table><thead><tr><th>Path</th><th>First four moves</th><th>Last two</th><th>First order</th></tr></thead>
+<tbody><tr><td>A</td><td>10, 7, 7, 9</td><td>10, 9</td><td>5</td></tr>
+<tr><td>B</td><td>9, 7, 7, 10</td><td>9, 10</td><td>1</td></tr></tbody></table>
+<p>Only the middle band opens, at step 2, and closes at 3. The energy, heat, strain, individual bond counts and row totals coincide. The gate at site 11 tells the paths apart at step 1. That gate is why the stronger experiment above uses a different preparation.</p>
+<p>There is a useful surprise at step 4. Both paths pass through 1658, so either ending fits either beginning. Beginning A with ending B never orders. Beginning B with ending A orders twice. The four choices repeat independently. The full row and bond counts permit exactly these 4<sup>k</sup> possibilities over k blocks.</p>
+<p>Give away the band history, energy and population but drop the row populations and separate bond counts. Require reunion at 122 only at the very end. We now find <strong>4 × 6<sup>k−1</sup></strong> histories for k ≥ 1. At the intervening sixth steps 632 and 1144 can also pass. Here is the full number of ways from each boundary state to the next.</p>
+<div id="matrix"></div>
+<p>Write v = (2, 1, 1). The matrix is vvᵀ and vᵀv = 6. Raising it to power k gives 6<sup>k−1</sup>vvᵀ. The first entry gives the answer. The matrix stays the same even if we drop the band history. A boundary that seemed like a convenient place to stop and restart had silently discarded possible histories.</p>
+<small>The table expands every licensed flip compatible with the next reading, adds multiplicities at coincident states and starts again from each newly discovered boundary state. No other boundary states arise. <a href="returns.js">Calculation</a></small>
+<h2>Size, duration and resolution</h2>
+<p>Allow any strip with even width W ≥ 4 and m sites. Specify the starting and ending spins. Partition sites into instrument cells of at most b sites. Read each cell’s exact population after every attempt and record the signed slip increment for each row. A nonzero change identifies a cell and a direction. No change determines the spin successor. The hidden path count is at most</p>
+<blockquote>ρ<sub>b</sub><sup>n</sup>, &nbsp; ρ<sub>b</sub> = √⌊(b + 1)²/4⌋.</blockquote>
+<p>With j holes in a cell of size q the incidence matrix for making one more hole has at most q − j entries per row and j + 1 per column. Cauchy–Schwarz on each row, then summation over columns, bounds its Euclidean operator norm by √((q − j)(j + 1)). Deleting forbidden edges preserves this bound. Multiply the norms and take the entry between the two unit endpoint vectors. This gives one at b = 1. With an arbitrary camera the cruder bound (m + 1)<sup>n</sup> counts spins by flips or a single hold. If slips are also hidden, use (m + 2m/W + 1)<sup>n</sup> for full material histories.</p>
+<p>For a matching example take q ≤ W/2 even-column sites in one outside row with all other sites large. Resolve everything else, count the q as one cell. Any subset of holes is legal, its sites are mutually nonadjacent, and only the number of holes enters any of the three bond counts or the spring energy. With at least two rows every free site has a permanently large neighbour and the gate mask stays full. Even a signed checkerboard score is constant at fixed hole count.</p>
+<div class="panel">
+<div class="controls"><label>Sites in cell <select id="q"></select></label><label>Extra pairs <input id="pairs" type="range" min="0" max="120" value="6"></label></div>
+<p id="number"></p>
+</div>
+<p>Start full, make j holes, go j → j+1 → j another p times, then fill all j holes. The exact number of histories is</p>
+<blockquote>q! j! / (q − j)! × [(q − j)(j + 1)]<sup>p</sup>.</blockquote>
+<p>Each factor counts available sites. Choosing j = ⌊(q − 1)/2⌋ attains the upper exponential rate at b = q. With a single global count the same lower bound holds. To scale with area choose even columns on alternate interior rows, leaving backing rows large. The q sites have equal degree, parity and no mutual bonds. This yields log₂ q − O(1) bits per attempt taking duration to infinity first at each size, with q proportional to area for growing rectangles. Here row counts are pooled. With fixed row resolution one long row suffices for the width bound.</p>
+<p>Any extra B bits per exposure split a family of M paths of length n, with common preparation, into at most 2<sup>nB</sup> records. Some record retains at least ⌈M/2<sup>nB</sup>⌉ paths. Spatial binning and finite intensity precision are different operations. At fixed scalar strain, even infinitely many optical bits cannot split the strong family.</p>
+<details><summary>When duration is shorter than the cell size</summary>
+<p>Take u actual flips and fixed endpoints differing on d sites. Reserve one time for each of the d sites flipped oddly. Pair the rest of each site’s appearances. There are r = (u−d)/2 pairs. Counting all choices of reserved times in site order and all pairings, with at most b site choices per pair since the tape names the bin, gives at most</p>
+<blockquote>u! b<sup>r</sup> / (2<sup>r</sup> r!) ≤ u<sup>d</sup> (ub)<sup>r</sup>.</blockquote>
+<p>For u ≤ b the last bound is at most (ub)<sup>u/2</sup>. For even u take q = b, j = u/2 and p = 0 in the construction above. Each of the first j choices has at least b/2 options. The j! return orders give at least (bu/(4e))<sup>u/2</sup> paths using j! ≥ (j/e)<sup>j</sup>. Thus in this short regime the sharp leading logarithm is ½u log₂(bu), up to O(u) bits.</p>
+</details>
+<p>For the missing information per <em>typical</em> reversal as size grows see <a href="width.html">Where did the change happen?</a></p>
+<h2>Would a thermal sample ever do this?</h2>
+<p>Rare loops alone could be misleading. Take the ideal eighteen-way chain on the nonempty strip at k<sub>B</sub>T = 1.5. Give away every even-time spin state as well as the observed record and all slip increments. In each consecutive pair of flips from s to z there may still be several possible middle states x. They have weights w<sub>x</sub> = P(s,x) P(x,z), normalized among middles with the same observation. At matched energies those weights are equal.</p>
+<table><thead><tr><th>Record</th><th>Log count ≥</th><th>Entropy ≥</th><th>Entropy ≤</th></tr></thead>
+<tbody id="rates"></tbody></table>
+<small>Bits per attempt. Numerical sums rounded to six decimals. Bounds apply to the exact expressions before rounding. “Log count” bounds the almost-sure limiting inferior of log₂ compatible histories divided by n. Entropy is expected conditional information per step in the long run, with endpoint and slip record supplied.</small>
+<p>The lower sums use π(s)w<sub>x</sub>/2 for every two-flip path. Multiply by log₂ of the middle multiplicity for the count, or by minus log₂ of the conditional weight for entropy. Keep only two-flip pairs. Given the even states and all measurements, disjoint bridges are independent, so counts multiply and conditional entropies add. Reveal a leftover final step too. The finite active chain is irreducible and has a holding state, hence its two-step skeleton is ergodic. Frequencies from any nonempty start converge to stationary block frequencies. Detailed balance gives π proportional to exp(−E/1.5). For the upper sum use the chain rule and keep only the previous state and next observation in each conditioning set. Slip increments can only help the reader.</p>
+<p>This quantifies the split-and-merge phenomenon in <a href="https://arxiv.org/pdf/1212.4375#page=5">Geiger and Temmel</a> for this strip. It concerns thermal draws. A known deterministic seed gives a single replay. Even a hidden 32-bit seed supplies at most 32 bits of initial uncertainty for all time.</p>
+<p>There is a converse worth keeping. With N exact and constant at every attempt, no single spin can have flipped. If no row is open, nothing at all has moved in this model. That conclusion need no longer hold when we let a neighbour carry matter <a href="crossing.html">through an open contact</a>.</p>
+<p>For a question about the next observation see the <a href="reading.html#memory">forecast experiment</a>. Even asking in advance can be expensive.</p>
+</main>
+<script type="module" src="compare-returns.js"></script>
+</html>
