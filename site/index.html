@@ -7,8 +7,11 @@
 <style>
   * { margin: 0 }
   body { background: #16131b }
+  .still { background: #16131b url(opening.jpg) center / cover no-repeat }
+  @media (orientation:portrait) { .still { background-image:url(portrait.jpg) } }
   canvas { width:100vw; height:100dvh; display:block }
 </style>
 <canvas aria-label="Sunlight falls through a glass rose onto worn stone."></canvas>
+<noscript><style>body {background: #16131b url(opening.jpg) center / cover no-repeat}</style></noscript>
 <script type="module" src="window.js"></script>
 </html>

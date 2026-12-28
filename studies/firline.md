@@ -16,3 +16,20 @@ On the last look the silver seems remarkably constant. I'm less
 sure of a wave than I was. The point under the trees seems to have
 gained a second, fainter underside. I'd try testing the two silver
 strokes against the neighbouring water before timing any crest.
+
+## After reading
+
+The short stroke passed an unexpectedly severe test. In each of the
+eight JPEG captures I took mean 8-bit luma in x = 677…701, y = 642…644
+minus the same rectangle six rows higher. It stayed at +18.12 counts
+to two decimals. In x = 464…514, y = 611…613 the same comparison
+changed from −10.64 to −15.66. That second rectangle also cuts into
+the dark stone. It was a poor brightness reference. The first result
+undercuts my impression of a crest dying away. It leaves changes
+between samples, the motion of the water and any persistence in
+the paint unresolved.
+
+The [reading notes](../site/studies/sources.html) trace a different
+patch from the weather to the painted surface. I wanted a reference
+in ordinary that would stand up to a second look. I gave the observer
+a stone joint, then checked the red against it only after the report.
