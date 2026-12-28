@@ -1,5 +1,5 @@
 import { sitting } from './light.js';
-import { painter } from './painter.js';
+import { painter } from './painter.js?sill';
 
 const canvas = document.querySelector('canvas');
 let draw;
@@ -11,7 +11,6 @@ async function prepare() {
   } catch (error) {
     console.error(error);
     canvas.style.visibility = 'hidden';
-    document.body.classList.add('still');
   }
 }
 const sample = sitting();
@@ -38,7 +37,6 @@ canvas.addEventListener('webglcontextlost', (event) => {
   draw = undefined;
   stamp = undefined;
   canvas.style.visibility = 'hidden';
-  document.body.classList.add('still');
 });
 canvas.addEventListener('webglcontextrestored', prepare);
 await prepare();

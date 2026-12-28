@@ -1,8 +1,10 @@
 // Post-sitting instrument. Nothing here is imported by the moving picture.
-import { painter } from '../painter.js';
+import { painter } from '../painter.js?sill';
 import { period, sitting, sunlight } from '../light.js';
 import { states } from '../material.js';
 import { pair } from './histories.js';
+import { joint, seat } from '../sill.js';
+import { ray, reader } from './roses-read.js?sill';
 
 const width = 640, height = 400;
 export async function camera(canvas) {
@@ -43,86 +45,48 @@ export function compare(read) {
   });
 }
 
-// Invert the fixed seat at 8:5. Read red excess in two moving apertures,
-// each cut to 32 glass units around the undeformed central medallion.
-function cameraPoint(x, y) {
-  const a = (x - width / 2) * 940 / height, b = (y - height / 2) * 940 / height;
-  const f = 1 + .00010 * b - .00015 * a;
-  return [777 + a / f, 437 + b / f];
-}
-export function image(u, d, h) {
-  const a = u + .8 * d - 777, b = 666 - .4 * (u + .8 * d) + .86 * d - h - 437;
-  const f = (1 - .00010 * b + .00015 * a) * 940 / height;
-  return [width / 2 + a / f, height / 2 + b / f];
-}
-
-function readRed(frame, [along, depth], floor) {
-  const origin = floor ? image(272 + 458 * along, 458 * depth, 0) : image(272, 0, 458);
-  let w = 0, xw = 0, yw = 0;
-  for (let y = Math.floor(origin[1]) - 38; y <= origin[1] + 38; y++) {
-    for (let x = Math.floor(origin[0]) - 38; x <= origin[0] + 38; x++) {
-      if (x < 0 || y < 0 || x >= width || y >= height) continue;
-      const [a, b] = cameraPoint(x + .5, y + .5);
-      const z = 666 - .4 * a - b;
-      const d = floor ? -z / .86 : 0;
-      const h = floor ? d / depth : z;
-      const u = a - .8 * d - (floor ? along * h : 0);
-      if ((u - 272) ** 2 + (h - 458) ** 2 > 32 ** 2) continue;
-      const i = 4 * (x + width * (height - 1 - y));
-      const score = Math.max(0, frame[i] - Math.max(frame[i + 1], frame[i + 2]) - 24);
-      w += score;
-      xw += (x + .5) * score;
-      yw += (y + .5) * score;
-    }
-  }
-  if (!w) throw Error('Red lost');
-  return { x: xw / w, y: yw / w, weight: w };
-}
+export const { image } = seat(width, height);
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function compareLaps(samples, field) {
   const ds = samples.slice(0, period).map((m, i) => distance(m[field], samples[i + period][field]));
   return { rms: Math.sqrt(ds.reduce((s, x) => s + x * x, 0) / period), max: Math.max(...ds) };
 }
-function winding(path) {
-  const [u, v] = image(534, 434, 0);
-  const angles = path.map(({ x, y }) => Math.atan2(y - v, x - u));
-  let total = 0;
-  for (let j = 0; j < angles.length; j++) {
-    const d = angles[(j + 1) % angles.length] - angles[j];
-    total += Math.atan2(Math.sin(d), Math.cos(d));
-  }
-  return Math.round(total / (2 * Math.PI));
-}
 export async function circuit(read, progress = () => {}) {
   const sample = sitting(), readings = [];
+  const { first, glass } = reader(width, height);
   for (let t = 0; t < 2 * period; t++) {
     const data = sample(t);
     const frame = read(data);
     const held = read({ ...data, strain: readings[0]?.strain ?? data.strain });
-    const [x, y] = image(272 + 458 * data.sun[0], 458 * data.sun[1], 0);
-    const floor = readRed(frame, data.sun, true);
-    const glass = readRed(frame, data.sun, false);
-    readings.push({
+    const [x, y] = image(...ray(data));
+    const reading = {
       t,
       strain: data.strain,
-      floor,
-      glass,
-      centre: { x, y },
-      heldFloor: readRed(held, data.sun, true),
-      heldGlass: readRed(held, data.sun, false),
-    });
+      sill: first(frame),
+      glass: glass(frame),
+      ideal: { x, y },
+      heldSill: first(held),
+      heldGlass: glass(held),
+    };
+    if (!reading.sill || !reading.glass || !reading.heldSill || !reading.heldGlass) {
+      throw Error('The reader lost the red patch at second ' + t + '.');
+    }
+    readings.push(reading);
     if (t % 4 === 3) {
       progress(t + 1, readings);
       await new Promise((r) => setTimeout(r, 0));
     }
   }
+  const earlier = readings.slice(0, period);
   return {
-    turns: [0, period].map((t) => winding(readings.slice(t, t + period).map((m) => m.floor))),
-    changed: readings.slice(0, period).filter((m, i) => m.strain !== readings[i + period].strain).length,
-    centres: compareLaps(readings, 'centre'),
-    floor: compareLaps(readings, 'floor'),
-    heldFloor: compareLaps(readings, 'heldFloor'),
+    changed: earlier.filter((m, i) => m.strain !== readings[i + period].strain).length,
+    opposite: earlier.filter((m, i) => (m.sill.u - joint) * (readings[i + period].sill.u - joint) < 0).map(
+      (m) => m.t,
+    ),
+    ideal: compareLaps(readings, 'ideal'),
+    sill: compareLaps(readings, 'sill'),
+    heldSill: compareLaps(readings, 'heldSill'),
     glass: compareLaps(readings, 'glass'),
     heldGlass: compareLaps(readings, 'heldGlass'),
   };

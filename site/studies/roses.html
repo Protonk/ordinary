@@ -2,17 +2,17 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ordinary · The second rose</title>
+<title>ordinary · Two diamonds</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="roses.css">
 <header><a href="../">ordinary</a><nav><a href="expedition.html">Expedition</a><a href="meter.html">Light</a><a href="../window/">Window</a></nav></header>
 <main>
-<h1>The second rose</h1>
-<p>The first red centre gave us an almost perfect return. Then a visitor noticed another rose coming into the picture at the lower right. Can we read the strain from a single photograph of the pair?</p>
+<h1>Two diamonds</h1>
+<p>Take the red light on the joint in the sill and the patch beside it to the right. Can their separation tell us how much the glass has stretched, even if we know nothing about the direction of the sun?</p>
 
 <figure class="apparatus">
   <div class="mount">
-    <canvas id="view" width="640" height="400" aria-label="The two cast roses. Circles mark the ideal rays, crosses the measured red and broken lines three nominal joints."></canvas>
+    <canvas id="view" width="640" height="400" aria-label="Two red patches on the sill. Circles mark the ideal rays, crosses the measured red and a broken line the joint."></canvas>
   </div>
   <div class="settings">
     <label>Seat
@@ -22,31 +22,31 @@
         <option value="750,900">Figure · 750 × 900</option>
       </select>
     </label>
-    <label>Second mark
-      <select id="mark">
-        <option value="544">Second centre</option>
-        <option value="418">Second eye</option>
-        <option value="-126">First eye</option>
-      </select>
-    </label>
     <label>Viewing second <output id="second">21.500</output>
       <input type="range" min="0" max="1535" step="1" value="688" id="phase">
     </label>
     <label><input type="checkbox" id="guides" checked> Show guides</label>
     <div id="results" aria-live="polite">Preparing the plate…</div>
   </div>
-  <figcaption>Circles give the nominal rays. Three straight lines extend the courses across the chipped stone. On the wide plate with both centres in view, crosses locate red in the photograph. Try the tall seat at second 25, then substitute the lower eye of the second rose.</figcaption>
+  <figcaption>Circles locate the ideal rays. Crosses mark the centres of red measured in the photograph. The broken line follows the joint in the sill.</figcaption>
 </figure>
 
-<h2>What failed at 21½ seconds?</h2>
-<p>Take a reading each second from 19.5 to 27.5 on the first wide pass. All nine contain both ideal centres. At these instants the display has finished its previous change. The possible strains lie 1/6 apart. Can the red patches tell which one?</p>
-<p>Give the reader the nominal joints and both centres rounded to multiples of eight pixels as search seeds. Around each seed, take a disc of radius 12 pixels clipped to the photograph. Weight each pixel centre by max(0, R − max(G,B) − 24). Treat the weighted positions as the two centres. A miss of less than 1/12 passes.</p>
+<h2>One exposure</h2>
+<p>The diamonds lie at the same height. Parallel sunlight shifts both centres along the sill by the same amount. Subtract their positions along the stone and that shift disappears. Measure the gap <i>g</i> after undoing the <a href="../sill.js">camera perspective</a>. Before dilation the centres are 68 units apart.</p>
+<blockquote>g = 68(1 + 0.088e).</blockquote>
+<p>So one calibrated view of the two ideal points gives the displayed strain <i>e</i>. This needs a length scale on the sill. Knowing where the joint lies alone won’t do. If the diamonds have different heights, their horizontal separation picks up a term proportional to the sun’s slope.</p>
+<h2>Try the photograph</h2>
+<p>Take the same nine times as in the <a href="#second-rose">earlier experiment</a>, once a second from 19.5 to 27.5 on the first wide pass. The possible settled strains lie 1/6 apart. A miss of less than 1/12 passes.</p>
+<p>Use the <a href="meter.html">same colour weights</a> in two fixed rectangles on the sill. Both extend from 7 to 47 units out from the pane. Along the sill take 396 to 456 and 464 to 522. The reader gets the camera and these limits. It sees neither the sun angle nor the strain.</p>
 <div class="controls"><button id="test" disabled>Read the nine photographs</button><output id="summary" class="label" aria-live="polite"></output></div>
 <div id="table"></div>
-<p>I expected misses even with this help. On Chromium, five of the nine passed. At 21½ seconds the displayed strain was zero. The weighted centres gave <strong>+0.394</strong>. The pattern in the glass is irregular. Relief, soft edges, colour and cropping all enter the photograph. The calculation does not isolate their individual contributions. This is a test of one reader, with much of the geometry supplied.</p>
+<p>In Chromium the first five passed. All four remaining photographs failed. At 27½ seconds the glass was at zero strain and the patches gave +0.155. An error of just half a stone unit in the gap is enough to fail this test.</p>
 
+<details id="second-rose">
+<summary>The second rose · the earlier view and its measurements</summary>
+<p>Before we moved close to the sill, a visitor noticed another rose at the lower right. The following calculations belong to the <a href="https://github.com/Protonk/ordinary/blob/1477022a5f302eed905fc26e0ad69114568ae45a/studies/roses.html">earlier instrument</a>. Its assisted reader found red within twelve pixels of each ideal centre rounded to the nearest eight pixels. Five of nine photographs passed. At 21½ seconds it read +0.394 at zero strain.</p>
 <h2>What the rays say</h2>
-<p>Use the ideal texture coordinates in the <a href="../window.glsl">shader</a>. The first centre is at height 458. The texture repeats vertically at pitch 544 scaled by <i>s</i> = 1 + 0.088<i>e</i>. The floor is flat and the incident beam parallel. A point of height <i>h</i> lands at depth <i>Dh</i>, where the positive slope <i>D</i> is unknown. Thus</p>
+<p>Use the ideal texture coordinates in the <a href="https://github.com/Protonk/ordinary/blob/1477022a5f302eed905fc26e0ad69114568ae45a/window.glsl">shader</a>. The first centre is at height 458. The texture repeats vertically at pitch 544 scaled by <i>s</i> = 1 + 0.088<i>e</i>. The floor is flat and the incident beam parallel. A point of height <i>h</i> lands at depth <i>Dh</i>, where the positive slope <i>D</i> is unknown. Thus</p>
 <blockquote>d₂ / d₁ = (458 + 544s) / 458.</blockquote>
 <p>A reader needs the plane of the glass as depth origin and a common scale, which cancels. The visible foot of the masonry projects 121 units into the room. Screen y is generally useless on its own. Take the marks simultaneously. The repeat pitch, identity and anchored height of the pattern must be trusted.</p>
 <p>A whole rose is extravagant. If the second mark has known signed vertical offset <i>z</i> from the first centre in the unscaled pattern, replace 544 by <i>z</i>. The pale eye in the lower petal of the second rose has nominal offset 418. The same eye in the first rose gives −126. Even a single correctly identified point in addition to the first centre suffices when <i>z</i> is nonzero. An unidentified spot supplies only the product <i>zs</i>.</p>
@@ -73,7 +73,7 @@
 <p>For this light the maximum slope is 1.13 and the course pitch is 217, so the interval has length at most (458 × 1.13 / 217)(1.088 / 0.912 − 1) &lt; 0.47. The real integer belongs to it in the ideal model. The reader can check uniqueness directly from the observed gap without knowing either slope or pitch.</p>
 <details>
   <summary>How the plate does this, and what rounding costs</summary>
-  <p>The plate supplies exact nominal lines. Each comes as two image points. Write the three line equations as <i>p</i>, <i>m</i> and <i>q</i>, each defined up to nonzero scale. Solve <i>m</i> = <i>Ap</i> + <i>Bq</i>. The row at coordinate <i>r</i> has equation (2 − <i>r</i>)<i>Ap</i> + <i>rBq</i> = 0. This holds on the floor before projection and survives the inverse transpose that transports lines. Evaluate at a mark and solve for <i>r</i>. This also works when a transversal meets an extended joint at infinity.</p>
+  <p>The earlier plate supplied exact nominal lines. Each comes as two image points. Write the three line equations as <i>p</i>, <i>m</i> and <i>q</i>, each defined up to nonzero scale. Solve <i>m</i> = <i>Ap</i> + <i>Bq</i>. The row at coordinate <i>r</i> has equation (2 − <i>r</i>)<i>Ap</i> + <i>rBq</i> = 0. This holds on the floor before projection and survives the inverse transpose that transports lines. Evaluate at a mark and solve for <i>r</i>. This also works when a transversal meets an extended joint at infinity.</p>
   <p>The pixel interval grants numbered joints and only the enclosing pixel for each ideal point. Projective depth has extrema at pixel corners since its denominator has fixed sign. Take the smallest and largest strain over all sixteen corner pairs, allowing the two depth errors independently. This is an outer interval before using strain bounds, solar timing or the settled lattice. It excludes joint error. The near eye is almost always easier to see. For equal error in the depth ratio it costs 544 / 126 times as much strain error as the second centre.</p>
 </details>
 <details>
@@ -92,7 +92,7 @@
   <li>The first centre describes an ellipse on the floor because the two light slopes vary as a sine and a cosine. Opposite points share a midpoint. So the four first centres are the corners of a parallelogram, provided the two original positions are distinct and not opposite.</li>
   <li>Undo the perspective by taking this quadrilateral back to <em>any</em> parallelogram with the specified opposite corners. The unique projectivity between two parallelograms so matched is affine, since an affine map on three vertices already takes the fourth to the right place. The ratio of distances from <i>O</i> along a ray survives. This is the depth ratio.</li>
 </ol>
-<p>The plate pairs the selected time with second 24, or 26 in the first second of each half cycle. It uses the same mark for both pairs. With perfect points the answer agrees with the joints. Put every mark at the centre of its enclosing pixel instead. At 21½ the four pictures give −0.349. At 22½ they give <strong>+10.603</strong>. A nearly flat quadrilateral makes a very poor ruler.</p>
+<p>The earlier plate paired the selected time with second 24, or 26 in the first second of each half cycle. It used the same mark for both pairs. With perfect points the answer agrees with the joints. Put every mark at the centre of its enclosing pixel instead. At 21½ the four pictures give −0.349. At 22½ they give <strong>+10.603</strong>. A nearly flat quadrilateral makes a very poor ruler.</p>
 <details>
   <summary>Why even three pairs can fail</summary>
   <p>Allow arbitrary real strain in the display range. Give the reader the ellipse in physical floor coordinates and the time gaps, withholding the image of the complete curve and leaving the initial phase unknown. Choose three generic instants at zero strain. Shift all three phases slightly. The old three first centres and <i>O</i> go to the new three and <i>O</i> by a unique projectivity, since no three of these four points are collinear. Undo that map in the new camera.</p>
@@ -100,7 +100,10 @@
   <p>For example, use seconds 0, 12, 24 with all three strains zero. A 0.01 second phase shift admits indistinguishable pairs with strains approximately −0.030, −0.283, +0.035. Only the centre coordinates are reported. The camera is free and the light and strain are set independently of the seeded material run.</p>
 </details>
 
+</details>
+
 <h2>Let the glass deform locally</h2>
+<p>For the diamonds, stretching one half of the interval and shortening the other by the same amount leaves the gap unchanged. To study what more marks could tell us, return to the vertical pair from the earlier experiment, two rose centres one repeat apart.</p>
 <p>Replace uniform strain by a field <i>f</i>(<i>z</i>) along the vertical strip above the first centre. Keep that centre fixed. Each little interval stretches by 1 + 0.088<i>f</i>. For a mark at positive offset <i>z</i>, the left side below is observable.</p>
 <blockquote>(458(d<sub>z</sub> / d₁ − 1) − z) / 0.088 = ∫₀<sup>z</sup> f(v) dv.</blockquote>
 <p>The second centre measures the <em>mean</em> over one repeat after division by 544. Piecewise extensions of +½ and −½ on equal halves give the same reading as unstrained glass. Horizontal motion alone is also invisible to this depth test. If the first centre can move vertically, multiplying all heights by a common factor and dividing <i>D</i> by it defeats the scale measurement itself.</p>
@@ -137,10 +140,10 @@
 <p>One mode, the ramp <i>j</i>/<i>k</i>, is stationary. The other modes have entries sin(π<i>qj</i>/<i>k</i>) for 1 ≤ <i>q</i> &lt; <i>k</i>. By the sine addition rule each step multiplies one such mode by 1 − 2ρ + 2ρ cos(π<i>q</i>/<i>k</i>). These <i>k</i> multipliers including 1 are distinct, so the modes form a basis.</p>
 <p>At each observed mark, steps zero through <i>k</i> − 1 separate the contributions of the modes. The matrix of successive powers has Vandermonde determinant, a product of nonzero differences. A hidden mode must therefore vanish at every mark. The ramp never does. For a sine we need <i>k</i> to divide <i>qj</i> for every observed <i>j</i>. Equivalently <i>q</i> must be a multiple of <i>k</i> divided by the stated gcd, by Bézout’s identity. Counting gives the result. These differences can be scaled down to stay within the strain bounds near zero. With just one coprime mark, fewer than <i>k</i> scalar readings cannot determine <i>k</i> real initial strains.</p>
 <h2>Check the calculation</h2>
-<p>In the repository, <code>deno run experiments/roses.mjs</code> traces the rays back through the nominal shader equations, changes cameras and constructs both ambiguous readings. Exact integer elimination at ρ = ¼ checks every nonempty set of marks up to nine pieces and the fastest layouts through 24 pieces. The photographic test above uses WebGL 2 and can vary with the renderer.</p>
+<p>In the repository, <code>deno run experiments/sill.mjs</code> checks the close view and the two diamonds. <code>deno run experiments/roses.mjs</code> traces the earlier rays back through the original shader equations, changes cameras and constructs both ambiguous readings. Exact integer elimination at ρ = ¼ checks every nonempty set of marks up to nine pieces and the fastest layouts through 24 pieces. The photographic test above uses WebGL 2 and can vary with the renderer.</p>
 <p><a href="proofs/Roses.lean"><code>lean site/studies/proofs/Roses.lean</code></a> checks the first recovery time for a consecutive prefix and the sufficiency of the evenly spaced layout for all sizes. It uses only a shared anchor and a nearest-neighbour update in prefix coordinates that is injective in the right input. The sine mode calculation and the dimension lower bound use the specific linear law and are separate.</p>
-<footer><a href="roses.js">Geometry</a><a href="roses-read.js">Colour reader</a><a href="expedition.html">Expedition</a></footer>
+<footer><a href="roses.js">Earlier geometry</a><a href="roses-read.js">Colour reader</a><a href="expedition.html">Expedition</a></footer>
 </main>
 <canvas class="negative" id="camera"></canvas>
-<script type="module" src="./roses-plate.js"></script>
+<script type="module" src="./roses-plate.js?sill"></script>
 </html>

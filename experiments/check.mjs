@@ -156,7 +156,8 @@ for (const [t, site] of [7, 9, 5].entries()) {
   }
 }
 
-// Pale blue eye of the lower lobe. Nominal joint in the second course,
+// First sitting, before the close view. Pale blue eye of the lower lobe.
+// Nominal joint in the second course,
 // before the surface relief and optical spread. Detect sign changes at
 // 0.001 viewing second intervals, retaining all of them.
 const scan = sitting(), crossings = [];
@@ -169,7 +170,7 @@ for (let i = 0; i <= 2000 * period; i++) {
   if (lastX * x < 0 && d >= 217 && d < 434) crossings.push({ t, d });
   lastX = x;
 }
-console.log('Crossings', crossings);
+console.log('First sitting, blue crossings', crossings);
 assert.equal(crossings.length, 4);
 
 const sample = specimen(initial, seed);

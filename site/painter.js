@@ -1,3 +1,5 @@
+import { joint, seat } from './sill.js';
+
 const vertex = `#version 300 es
 void main() {
   vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
@@ -27,7 +29,7 @@ export async function painter(canvas, fixed = false) {
     gl.attachShader(program, sh);
   }
   const [source] = await Promise.all([
-    fetch(new URL('window.glsl', import.meta.url)).then((r) => r.text()),
+    fetch(new URL('window.glsl?sill', import.meta.url)).then((r) => r.text()),
     texture(gl, 0, 'rose'),
     texture(gl, 1, 'lime'),
   ]);
@@ -38,19 +40,28 @@ export async function painter(canvas, fixed = false) {
   gl.useProgram(program);
   const loc = (key) => gl.getUniformLocation(program, key);
   const size = loc('size'), light = loc('sun'), dilation = loc('strain');
+  const camera = loc('camera'), projection = loc('projection');
+  const stone = loc('stone');
+  gl.uniform1f(loc('joint'), joint);
   gl.uniform1i(loc('rose'), 0);
   gl.uniform1i(loc('lime'), 1);
+  let width, height;
   return ({ sun, strain }) => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     const scale = fixed
       ? 1
       : Math.min(devicePixelRatio, Math.sqrt(2400000 / (w * h)), 3500 / Math.max(w, h));
-    if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
-      canvas.width = Math.round(w * scale);
-      canvas.height = Math.round(h * scale);
-      gl.viewport(0, 0, canvas.width, canvas.height);
+    const x = Math.max(1, Math.round(w * scale)), y = Math.max(1, Math.round(h * scale));
+    if (x !== width || y !== height) {
+      canvas.width = width = x;
+      canvas.height = height = y;
+      gl.viewport(0, 0, x, y);
+      const pose = seat(x, y);
+      gl.uniform4fv(stone, pose.stone);
+      gl.uniform4fv(camera, pose.camera);
+      gl.uniform3fv(projection, pose.projection);
+      gl.uniform2f(size, x, y);
     }
-    gl.uniform2f(size, canvas.width, canvas.height);
     gl.uniform3fv(light, sun);
     gl.uniform1f(dilation, strain);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

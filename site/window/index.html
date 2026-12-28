@@ -7,11 +7,15 @@
 <style>
   * { margin: 0 }
   body { background: #16131b }
-  .still { background: #16131b url(../opening.jpg) center / cover no-repeat }
-  @media (orientation:portrait) { .still { background-image:url(../portrait.jpg) } }
-  canvas { width:100vw; height:100dvh; display:block }
+  img, canvas { position:fixed; inset:0; width:100vw; height:100dvh; display:block }
+  img { object-position: 82% 47%; object-fit:cover }
+  canvas { visibility:hidden }
 </style>
-<canvas aria-label="Sunlight falls through a glass rose onto worn stone."></canvas>
-<noscript><style>body {background: #16131b url(../opening.jpg) center / cover no-repeat}</style></noscript>
-<script type="module" src="../window.js"></script>
+<picture>
+  <source media="(max-aspect-ratio: 3/5)" srcset="../portrait.jpg?sill">
+  <source media="(max-aspect-ratio: 6/5)" srcset="../plate.jpg?sill">
+  <img src="../opening.jpg?sill" alt="Sunlight through a corner of stained glass falls on a worn stone sill.">
+</picture>
+<canvas aria-hidden="true"></canvas>
+<script type="module" src="../window.js?sill"></script>
 </html>

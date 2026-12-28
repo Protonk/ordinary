@@ -1,20 +1,11 @@
 import { sitting } from '../light.js';
-import { painter } from '../painter.js';
-import {
-  antipodes,
-  diffuse,
-  floorAt,
-  hidden,
-  interval,
-  layout,
-  line,
-  origins,
-  pixelCentre,
-  ruler,
-  seat,
-  visible,
-} from './roses.js';
-import { photometry } from './roses-read.js';
+import { painter } from '../painter.js?sill';
+import { diffuse, hidden, layout } from './roses.js';
+import { estimate, ray, reader } from './roses-read.js?sill';
+import { depth, joint, seat } from '../sill.js';
+
+const wideReader = reader(640, 400);
+const readers = new Map([[640, wideReader]]);
 
 const get = (id) => document.getElementById(id);
 const canvas = get('view'), image = canvas.getContext('2d'), raw = get('camera');
@@ -58,13 +49,12 @@ function controls() {
 for (const id of ['count', 'reach']) get(id).oninput = controls;
 controls();
 
-function capture(w, h, data, readPixels = true) {
+function capture(w, h, data) {
   raw.style.width = w + 'px';
   raw.style.height = h + 'px';
   paint(data);
   const gl = raw.getContext('webgl2');
   if (gl.drawingBufferWidth !== w || gl.drawingBufferHeight !== h) throw Error('Wrong plate size');
-  if (!readPixels) return null;
   const frame = new Uint8Array(4 * w * h);
   gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, frame);
   return frame;
@@ -78,15 +68,12 @@ function stroke(colour, thickness = 1.5) {
   image.strokeStyle = colour;
   image.stroke();
 }
-function guides(joints, points, red) {
+function guides(project, points, red) {
   image.setLineDash([6, 5]);
-  for (const j of joints) {
-    const [a, b, c] = line(j);
-    image.beginPath();
-    image.moveTo(0, -c / b);
-    image.lineTo(canvas.width, -(a * canvas.width + c) / b);
-    stroke('#fff7e7bb', 1);
-  }
+  image.beginPath();
+  image.moveTo(...project.image(joint, 0));
+  image.lineTo(...project.image(joint, depth));
+  stroke('#fff7e7bb', 1);
   image.setLineDash([]);
   for (const [x, y] of points) {
     image.beginPath();
@@ -94,7 +81,7 @@ function guides(joints, points, red) {
     stroke('white');
   }
   if (red) {
-    for (const [x, y] of [red.A, red.B]) {
+    for (const { x, y } of [red.a, red.b]) {
       image.beginPath();
       image.moveTo(x - 5, y);
       image.lineTo(x + 5, y);
@@ -106,51 +93,27 @@ function guides(joints, points, red) {
 }
 
 function update() {
-  const i = +get('phase').value, data = samples[i], off = +get('mark').value;
+  const i = +get('phase').value, data = samples[i];
   const [w, h] = get('seat').value.split(',').map(Number);
   get('second').textContent = (i / 32).toFixed(5).replace(/0{1,2}$/, '');
   canvas.width = w;
   canvas.height = h;
   const project = seat(w, h);
-  const joints = [217, 434, 651].map((d) => [[0, d], [500, d]].map(project));
-  const pair = (t) => [0, off].map((z) => project(floorAt(samples[t], z)));
-  const [A, B] = pair(i);
-  const seen = visible(A, w, h) && visible(B, w, h);
+  const points = [0, 1].map((j) => project.image(...ray(data, j)));
+  const [a, b] = points.map((p) => project.sill(...p)[0]);
   let measured = null;
   if (paint) {
-    const frame = capture(w, h, data, seen && w === 640 && off === 544);
+    const frame = capture(w, h, data);
     image.drawImage(raw, 0, 0);
-    if (frame) measured = photometry(frame, data);
+    if (!readers.has(w)) readers.set(w, reader(w, h));
+    measured = readers.get(w).pair(frame);
   }
-  if (get('guides').checked || !paint) guides(joints, [A, B], measured);
-  const results = ['Displayed strain <strong>' + fmt(data.strain) + '</strong>'];
-  if (seen) {
-    const read = ruler(joints);
-    const [solution] = origins(read(A), read(B), off);
-    results.push('From joints ' + fmt(solution.e));
-    const j = i % 768 < 32 ? 26 * 32 : 24 * 32;
-    const opposite = (t) => pair((t + 768) % 1536)[0];
-    const time = antipodes([A, B], pair(j), opposite(i), opposite(j), off);
-    const [lo, hi] = interval(read, pixelCentre(A), pixelCentre(B), off);
-    results.push(
-      'Pixel interval [' + fmt(Math.floor(lo * 1000) / 1000) + ', ' + fmt(Math.ceil(hi * 1000) / 1000) +
-        ']',
-    );
-    results.push('From four views ' + fmt(time));
-    try {
-      const rounded = antipodes(
-        pair(i).map(pixelCentre),
-        pair(j).map(pixelCentre),
-        pixelCentre(opposite(i)),
-        pixelCentre(opposite(j)),
-        off,
-      );
-      results.push('With rounding ' + (Number.isFinite(rounded) ? fmt(rounded) : 'undefined'));
-    } catch {
-      results.push('Rounding lost the rays.');
-    }
-    if (measured) results.push('From red ' + fmt(measured.e));
-  } else results.push('Second mark out of frame.');
+  if (get('guides').checked || !paint) guides(project, points, measured);
+  const results = [
+    'Displayed strain <strong>' + fmt(data.strain) + '</strong>',
+    'From the rays ' + fmt(estimate(a, b)),
+    measured ? 'From red ' + fmt(measured.e) : 'No colour reading.',
+  ];
   if (!paint) results.push('Ideal geometry only. The photograph needs WebGL 2.');
   get('results').innerHTML = results.map((p) => '<span>' + p + '</span>').join('');
 }
@@ -158,7 +121,6 @@ function update() {
 function selectTrial(t) {
   get('phase').value = t * 32;
   get('seat').selectedIndex = 0;
-  get('mark').selectedIndex = 0;
   get('guides').checked = true;
   update();
 }
@@ -171,7 +133,7 @@ function test() {
   let passed = 0;
   for (let t = 19.5; t <= 27.5; t++) {
     const data = samples[32 * t];
-    const measured = photometry(capture(640, 400, data), data);
+    const measured = wideReader.pair(capture(640, 400, data));
     const pass = measured && Math.abs(measured.e - data.strain) < 1 / 12;
     if (pass) passed++;
     const row = body.insertRow();
@@ -187,7 +149,7 @@ function test() {
   selectTrial(21.5);
 }
 
-for (const id of ['phase', 'seat', 'mark', 'guides']) get(id).oninput = update;
+for (const id of ['phase', 'seat', 'guides']) get(id).oninput = update;
 try {
   paint = await painter(raw, true);
   get('test').onclick = test;

@@ -1,3 +1,4 @@
+// Original geometry of the two roses, preserved at gh-pages 1477022.
 // A nominal optical experiment. No readback of material flags or site identities.
 export const pitch = 217;
 export const height = 458;
@@ -20,9 +21,9 @@ export function seat(w, h) {
   const scale = h / Math.max(940, Math.min(1300, 1370 / ratio));
   const centre = 429 + 348 * wide;
   const side = .105 + .695 * wide;
-  return ([u, d]) => {
+  return ([u, d, elevation = 0]) => {
     const x = u + side * d;
-    const a = x - centre, b = 666 - .4 * x + .86 * d - 437;
+    const a = x - centre, b = 666 - .4 * x + .86 * d - elevation - 437;
     const q = scale / (1 - .0001 * b + .00015 * a);
     return [w / 2 + q * a, h / 2 + q * b];
   };

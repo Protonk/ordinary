@@ -2,41 +2,34 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ordinary · The red centre</title>
+<title>ordinary · Red at the joint</title>
 <link rel="stylesheet" href="style.css">
 <header><a href="../">ordinary</a><nav><a href="./">Sitting</a><a href="meter.html" aria-current="page">Light</a><a href="strip.html">Material</a><a href="histories.html">Histories</a><a href="sources.html">Reading</a></nav></header>
 <main>
-<h1>The red centre</h1>
-<p>Does it trace the same circuit twice? Keep the joint fixed. Compare 48 pairs of photographs, then make the same comparison with the glass held at its opening size.</p>
+<h1>Red at the joint</h1>
+<p>Find the red patch straddling the joint in the sill. When the sun comes back, is the patch on the same side of the joint? Is it in the same place?</p>
 <canvas class="negative" id="plate"></canvas>
 <figure>
-<canvas class="meter" id="trace" width="640" height="400" aria-label="Opening view with the tracked centre around the mortar joint"></canvas>
-<figcaption>The cross marks the nominal T. Each point on the line measures red in one photograph. The two traces are very close together.</figcaption>
+<canvas class="meter" id="trace" width="640" height="400" aria-label="The opening view with the joint marked on the sill and two paths of the red light"></canvas>
+<figcaption>The broken line marks the nominal joint. The dark trace follows the centre of red once a second for the first passage, the pale trace for the second.</figcaption>
 </figure>
 <div class="controls"><button id="run" disabled>Measure two passages</button><small aria-live="polite" id="progress">Preparing the plate…</small></div>
 <div id="report"></div>
-<h2>Could the observer be wrong?</h2>
-<p>The red could go round a different stone or turn back before closing a circuit. Even if it went round the same corner, its path could change. I made the corner the origin and added up the signed changes of angle from each frame to the next, including the short chord back to the first. The answer was −1 turn twice, counting positive angles toward increasing screen y from the right.</p>
-<p>At matched phases the ideal central ray missed by zero. The red centroid on the floor differed by 0.049 pixel root mean square, reaching 0.117 at the largest miss. In the window the corresponding figures were 0.102 and 0.179. Both controls gave zero. These are Chromium readings from one seat. A subpixel estimate can move as weights shift among fixed pixels. That alone does not show that the centre moved in the glass.</p>
+<h2>Along the joint</h2>
+<p>On arrival and 48 seconds later the two centres lie within a quarter of a stone unit of the joint. Follow the joint out towards the rounded edge. The first centre lies 36.9 units out from the glass, the second 29.7. A witness watching only for a crossing could easily miss the change.</p>
+<p>In Chromium at 640 × 400, only the readings at seconds 23 and 71 fell on opposite sides in 48 comparisons. The largest distance between paired readings was 18.27 pixels. Hold the glass at its opening size and repeat the light. Both the sill and the glass now give zero displacement. Other renderers can shift a reading near the joint.</p>
 <h2>What the meter gets</h2>
-<p>Each second for 96 viewing seconds it reads the 640 × 400 RGB plate, eight bits per channel. A 32-unit radius in the undeformed window selects the central ruby and the corresponding patch on the floor by inverse projection. Each pixel centre gets weight max(0, red − max(green, blue) − 24). Compare weighted centres 48 seconds apart. This is a local test with the geometry supplied. A red mark lost outside its aperture would defeat it.</p>
-<p>The separate <a href="histories.html">history comparison</a> takes four instantaneous pictures at light times 0 through 3, one after each state including preparation. It compares all 256,000 pixels of each pair. It checks every possible population from 5 − t through 5 + t against every other population at that phase. Distinct photographs let an observer with calibrated templates recover the counts used at the desk. This assumes noise-free delivery.</p>
+<p>Use <i>u</i> along the sill, <i>d</i> out from the glass and <i>h</i> for height. The joint is at <i>u</i> = 425 and the top of the sill at <i>h</i> = 186. Read the eight-bit RGB photographs once each viewing second. Give each pixel centre weight max(0, red − max(green, blue) − 24). Take the weighted mean in image coordinates and use the <a href="../sill.js">camera</a> to put it back on the stone or glass.</p>
+<p>The fixed apertures on the sill cover 396 ≤ <i>u</i> &lt; 456 and 7 ≤ <i>d</i> &lt; 47. In the glass use 377 ≤ <i>u</i> &lt; 435 and 196 ≤ <i>h</i> &lt; 232. A chipped edge, another patch or a partial view can bias a reading. The table gives the root mean square and largest distances between paired image points, 48 seconds apart.</p>
 <h2>The light’s other visit</h2>
-<p>Use <i>u</i> along the wall, <i>d</i> out along the floor and <i>h</i> for height. A ray from (u,h) strikes (u + Lh, Dh) before the small roughness correction. L and D are the two incident slopes. The T lies at (534,434). The rose expands about (272,458), so the central ray never moves at fixed illumination. The lower blue eye has height 458 − 126(1 + 0.088e), where e is the displayed strain.</p>
-<p>At a repeated sun angle with D positive the ideal floor map is invertible. For that blue point to return exactly, its height and horizontal coordinate must return. Here that takes equal displayed strain. Equal counts suffice at settled states. Equal counts can hide exchanged sites, entire slips and different orders of events. Equal colours in one pixel demand much less.</p>
-<table>
-<thead><tr><th>Crossing of u = 534</th><th>Viewing second</th><th>Depth d</th></tr></thead>
-<tbody>
-<tr><td>First outward</td><td>3.328</td><td>364.58</td></tr>
-<tr><td>First back</td><td>14.896</td><td>290.56</td></tr>
-<tr><td>Next outward</td><td>51.467</td><td>361.92</td></tr>
-<tr><td>Next back</td><td>63.095</td><td>291.81</td></tr>
-</tbody></table>
-<small>First sample across the nominal joint in a 0.001-second scan of the underlying continuous interpolation. The visible picture has fewer exposures. The edge on the stone is chipped.</small>
+<p>Write <i>s</i> = 1 + 0.088<i>e</i> for dilation at displayed strain <i>e</i>. The nominal centre of this diamond is at (272 + 136<i>s</i>, 458 − 246<i>s</i>). With the two incident slopes <i>L</i> and <i>D</i>, its ray meets the sill at</p>
+<blockquote>(u + L(h − 186), D(h − 186)).</blockquote>
+<p>Since <i>D</i> is positive, the ray returns to that point at the same sun angle exactly when the displayed strain returns, provided it clears the frame. Equal counts suffice at settled states. Equal counts can hide exchanged sites, entire slips and different orders of events. A <a href="roses.html">second diamond</a> makes a single exposure worth trying.</p>
+<p>The separate <a href="histories.html">history comparison</a> takes four instantaneous pictures at light times 0 through 3, one after each state including preparation. It compares all 256,000 pixels of each pair. It checks every possible population from 5 − t through 5 + t against every other population at that phase. Distinct photographs let an observer with calibrated templates recover the counts used at the desk. This assumes noise-free delivery.</p>
 <h2>From material to eye</h2>
 <p>Relax the twelve rest lengths. Smooth the preceding and current mean strains with weight 3f² − 2f³ at fractional model step f. Dilate a procedural pattern behind a fixed opening. The coefficient 0.088 exaggerates the change. One strain stands for the whole pattern, a severe loss of spatial information.</p>
 <p>The sun follows an invented closed path. At angle a = 2π(t mod 48)/48 + 0.35 the slopes are L = 0.54 + 0.34 sin a and D = 0.98 + 0.15 cos a. Beam strength is 1 + 0.12 sin(a − 0.8) + 0.06 cos(3a). This is a repeatable interrogation of the strip. No calendar or latitude is implied.</p>
-<p>The <a href="../window.glsl">shader</a> traces back through the reveal, broadens the transmitted pattern with distance, approximates uneven glass and stone, and applies a fixed exposure. The pot colours, grain, shadow, camera and stray light are artistic choices. The approximation omits spectral refraction and does not solve a radiation balance.</p>
+<p>The <a href="../window.glsl">shader</a> traces the light on the sill back to the pane, broadens the transmitted pattern with distance, approximates uneven glass and stone, and applies a fixed exposure. The pot colours, grain, shadow, camera and stray light are artistic choices. The approximation omits spectral refraction and does not solve a radiation balance.</p>
 </main>
-<script type="module" src="trace.js"></script>
+<script type="module" src="trace.js?sill"></script>
 </html>

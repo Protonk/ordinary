@@ -2,7 +2,7 @@
 
 > Puddle or crystal, and how would we know the difference?
 
-[![Light from a glass rose on worn stone](site/opening.jpg)](https://protonk.github.io/ordinary/)
+[![A corner of stained glass and light on the sill](site/opening.jpg)](https://protonk.github.io/ordinary/)
 
 [ordinary](https://protonk.github.io/ordinary/) · [Full view](https://protonk.github.io/ordinary/window/) ·
 [First sitting](https://protonk.github.io/ordinary/studies/) ·
@@ -11,6 +11,8 @@
 [Two histories](https://protonk.github.io/ordinary/studies/histories.html)
 
 The light takes 48 seconds to come round again. The glass keeps going.
+Watch the patch of red at the joint in the sill. The [camera](site/sill.js)
+keeps to the lower right corner in both portrait and landscape.
 
 ## [The first mathematical expedition](https://protonk.github.io/ordinary/studies/expedition.html)
 
@@ -34,13 +36,17 @@ model choices. No result here dates a real piece of glass.
 | [The neighbour’s turn](site/studies/crossing.html) | One section reading restores all net currents given the two occupancy endpoints. Even identical unwrapped returns can hide exponentially many paths. | `crossing.mjs` |
 | [The cost of waiting](site/studies/clock.html) | A small table of inequalities certifies first-hit order probabilities after a trillion attempts. | `clock.mjs`, `certificate.py` |
 | [A weak spring](site/studies/matter.html) | The cost of detecting stiffness λ in bath units scales as λ⁻²ᐟ³ with a pull and λ⁻¹ passively. Order at entry is much less persistent than at a random sighting. | `matter.mjs`, `matter-cert.mjs`, `activity.py` |
-| [The second rose](site/studies/roses.html) | Two identified points and three nominal courses suffice in the ideal geometry. The assisted colour reader passed five of nine trials here. | `roses.mjs` and **Read the nine photographs** |
+| [Two diamonds](site/studies/roses.html) | The gap on the sill between ideal rays from two marks at equal height is independent of the incident slopes. | `sill.mjs` and **Read the nine photographs** |
+| [The second rose](site/studies/roses.html#second-rose) | In the wider view, two identified points and three nominal courses suffice in the ideal geometry. | `roses.mjs` |
 | [Reading room](site/studies/reading.html) | One exact forecast announced in advance can cost m bits of streaming memory after 8m attempts. | `reading.mjs` |
 
 [Interruptions and independent checks](studies/expedition.md) ·
 [Furnace prediction before opening the figures](studies/reading-prediction.md)
 
 ## A first sitting
+
+The [earlier composition](https://github.com/Protonk/ordinary/tree/1477022a5f302eed905fc26e0ad69114568ae45a)
+and its instruments are preserved together. The live studies now use the sill.
 
 A fresh AI observer watching the first build (0245354)
 kept coming back to the red centre on the floor. It seemed to go round
@@ -51,7 +57,7 @@ In two runs of the light the ideal central ray retraced its path. The
 red centroid in the pictures missed by as much as 0.12 pixel at 640 × 400.
 Holding the glass still removed the discrepancy. The lower blue eye
 crossed the same nominal joint about 2.7 stone units away on its second
-outward trip. [Account](site/studies/index.html) · [Measurement](site/studies/meter.js)
+outward trip. [Account](site/studies/index.html) · [Earlier measurement](https://github.com/Protonk/ordinary/blob/1477022a5f302eed905fc26e0ad69114568ae45a/studies/meter.js)
 
 ## A small counterexample
 
@@ -107,7 +113,9 @@ node experiments/check.mjs
 The [original experiment](experiments/check.mjs) checks all 4,096 states,
 reverse transitions, the heat ledger, the returning excursion, the
 opposite orders, delayed reports, minimal probes, the repeating light,
-blue crossings and the first 160 attempts from the visitor’s seat.
+the earlier blue crossings and the first 160 attempts from the visitor’s seat.
+The [sill experiment](experiments/sill.mjs) checks the crop, the projected
+diamonds and the recovery of strain from the ideal rays.
 To check the actual photographs, use **Measure two passages** in
 [Light](http://127.0.0.1:8010/studies/meter.html).
 Expected differing-pixel counts are 0, 0, 0, 0. Centroids can vary
