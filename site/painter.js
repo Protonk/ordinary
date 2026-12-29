@@ -37,7 +37,7 @@ export async function painter(canvas, fixed = false, controls = false) {
   ]);
   compile(gl.VERTEX_SHADER, vertex);
   // Even with zero bend the extra arithmetic can change the last bit
-  // on WebKit. Keep the ordinary shader and the trial separate.
+  // on WebKit. Keep the earlier plates and the responsive window separate.
   const ruby = canvas.hasAttribute('data-ruby');
   compile(
     gl.FRAGMENT_SHADER,

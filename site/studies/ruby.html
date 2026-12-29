@@ -31,11 +31,11 @@ summary { color: var(--blue); cursor: pointer }
   .visit figcaption { font-size: .72rem }
 }
 </style>
-<header><a href="../">ordinary</a><nav><a href="ruby-window.html">Trial window</a><a href="../window/">Original</a><a href="strip.html">Strip</a></nav></header>
+<header><a href="../">ordinary</a><nav><a href="../window/">Window</a><a href="fixed-ruby.html">Fixed ruby</a><a href="strip.html">Strip</a></nav></header>
 <main>
 <h1>The fifth site</h1>
 <small><a href="#quiet">Skip to the moment when the ruby does nothing</a></small>
-<p>Watch the red light cross the joint. The <a href="ruby-window.html">trial window</a> gives the ruby with two bubbles a slight power to bend the light. The other diamonds keep their old behaviour.</p>
+<p>Watch the red light cross the joint. In the <a href="../window/">window</a> the ruby with two bubbles can bend the light a little. The other diamonds keep their old behaviour.</p>
 <p>Here are two visits, 816 seconds apart. At the beginning of each, four sites in the glass are large. Over the next passage of the sun a fifth grows.</p>
 <blockquote>Before it grew, was an entire outside row small?</blockquote>
 <div class="controls">
@@ -72,7 +72,7 @@ summary { color: var(--blue); cursor: pointer }
 <p>The heat column asks a different question. With no applied load, net heat into the strip equals the change in energy. Compare the lowest energy allowed by one endpoint with the highest allowed by the other. A dash means this test cannot decide. Try it with all five middle photographs gone.</p>
 
 <h2>What the new site touched</h2>
-<p>Count equal sizes on the twenty horizontal and vertical contacts. Call that count H. The diagonal springs still contribute to energy. The trial makes the sideways slope of light through one ruby depend on H. In the <a href="../window/">original window</a> the light sees only the mean strain.</p>
+<p>Count equal sizes on the twenty horizontal and vertical contacts. Call that count H. The diagonal springs still contribute to energy. The sideways slope of light through one ruby depends on H. In the <a href="fixed-ruby.html">fixed version</a> the light sees only the mean strain.</p>
 <p>The first pictures give four large sites and six equal pairs. Twelve arrangements fit. Four have an all-small outside row. Eight have a large site in each outside row.</p>
 <p>Suppose a site with <i>d</i> neighbours grows. If <i>k</i> of them were large, the new site gains <i>k</i> agreements and loses <i>d − k</i>. The change in H is <strong>2<i>k</i> − <i>d</i></strong>. An odd change locates the event in an outside row. There it tells us exactly how many large neighbours the site had before it grew.</p>
 <p>Here the changes are −1 and +1. One large neighbour in the first visit, two in the second. The final row populations are the same. The two new sites have measured different pasts.</p>
@@ -84,7 +84,7 @@ summary { color: var(--blue); cursor: pointer }
     <thead><tr><th>New H</th><th>Edges</th><th>Starts</th><th>Exact</th><th>Red</th><th>Plate</th></tr></thead>
     <tbody id="outcomes"></tbody>
   </table>
-  <small>Suppose the starting counts and a single growth are known. Exact uses the new H to answer the outside row question. Red gives the offset from the joint for that H at phase 20. Plate uses that offset and the tolerances below. This table always uses the trial optics.</small>
+  <small>Suppose the starting counts and a single growth are known. Exact uses the new H to answer the outside row question. Red gives the offset from the joint for that H at phase 20. Plate uses that offset and the tolerances below. This table always uses the responsive ruby.</small>
   <p>These are counts of possibilities. Thermal weights favour some edges over others. For each of the twelve preparations the first growth answers the question with weight greater than three quarters, given exact readings. That guarantee concerns the model law over possible continuations. These two visits were found in the recorded opening.</p>
   <p>Eight equal pairs leave a genuine ambiguity. The routes 90 → 122 → 634 and 600 → 632 → 634 give the same populations, contacts, energy, heat and open gates. They meet in the same state, without a slip. Later observations of the material under the same law cannot settle which outside rows were small.</p>
 </details>
@@ -93,7 +93,7 @@ summary { color: var(--blue); cursor: pointer }
   <p>The <a href="roses-read.js">existing red reader</a> gets the camera, calibration and phase schedule. It has no access to the identities of the states, elapsed waiting time before the visit or the list of moves. Calibration renders known counts through the same WebGL apparatus.</p>
   <p>Use the height of the centre of red on the pane for every photograph, and its position along the sill at the two ends. Retain all candidate intervals that overlap the measured intervals. Allow ±0.1 stone unit in height and ±0.5 along the sill on each side of the comparison. These are chosen tolerances. The result can depend on the renderer.</p>
   <p>The first and last light are at phase 20. The five intervening phases are 28, 36, 44, 4 and 12 seconds. They all fall at settled boundaries of the public eight-second clock. The search runs backwards through every permitted size transition at each step, even when a photograph is missing. It doesn't assign a sign to a slip.</p>
-  <p>In the trial, x = H − 6 gives a change of lateral slope x / (4√(9 + x²)). The <a href="../window.glsl">shader</a> tapers the effect around the ruby and adjusts ray density. The six and the opening dilation set the reference. The count comes from the whole strip. Its effect on one ruby is a proposal with an exaggerated gain and no physical calibration. No part of the light changes a material transition.</p>
+  <p>In Figure 1, x = H − 6 gives a change of lateral slope x / (4√(9 + x²)). The <a href="../window.glsl">shader</a> tapers the effect around the ruby and adjusts ray density. The six and the opening dilation set the reference. The count comes from the whole strip. Its effect on one ruby is a proposal with an exaggerated gain and no physical calibration. No part of the light changes a material transition.</p>
 </details>
 
 <h2 id="quiet">When the ruby does nothing</h2>
@@ -115,7 +115,7 @@ summary { color: var(--blue); cursor: pointer }
 <small>Starts and ends count possible arrangements at the first and last retained exposures. Order measures the absolute difference between agreements and disagreements with a checkerboard. The strip calls eight or more ordered.</small>
 <p>Suppose you inherited one of these two instruments and lost the label. Would an earlier picture tell you which one you have?</p>
 <div class="controls">
-  <label><input type="checkbox" id="earlier" disabled>Keep the trial exposure at 68 s</label>
+  <label><input type="checkbox" id="earlier" disabled>Keep the window’s exposure at 68 s</label>
   <output id="combined" for="earlier" class="label"></output>
 </div>
 <small><span id="reference"></span> Only the choice of instrument travels forward from that earlier exposure. Each row above still shows what the quiet passage alone would tell us given that instrument. The camera, gain and sun phases are known throughout.</small>
@@ -136,7 +136,7 @@ summary { color: var(--blue); cursor: pointer }
   <p>Only one site grew. The unchanged count of equal pairs places it in the middle, with two large neighbours. Its horizontal neighbours are both small, so both vertical neighbours are large. That leaves just one column where either outside row can put a small site. Both must use it.</p>
   <p>The <a href="proofs/Ruby.lean">four possible moves</a> all take the score from six to eight. The response that makes this reconstruction possible is the one that could have happened and didn't.</p>
 </details>
-<footer><a href="ruby-window.html">Trial window</a><a href="meter.html">Red at the joint</a><a href="ruby.js">Calculation</a></footer>
+<footer><a href="expedition.html">Expedition</a><a href="meter.html">Red at the joint</a><a href="ruby.js">Calculation</a></footer>
 </main>
 <canvas class="negative" id="plate"></canvas>
 <script type="module" src="./ruby-desk.js"></script>

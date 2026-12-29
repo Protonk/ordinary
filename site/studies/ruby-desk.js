@@ -55,7 +55,7 @@ function compare({ shots, different }, ref, earlier) {
   const buttons = get('keep').querySelectorAll('button');
   const calibration = get('earlier');
   const fits = [false, true].map((ruby) => reading(ref, earlier, 20, ruby).length > 0);
-  get('reference').textContent = 'At 68 s the trial reads ' + fmt(earlier.u - joint) +
+  get('reference').textContent = 'At 68 s the window reads ' + fmt(earlier.u - joint) +
     ' from the joint. The fixed ruby at five large sites predicts ' + fmt(ref(20, 5).u - joint) + '.';
   function keep(mode) {
     for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.keep === mode));
@@ -90,9 +90,9 @@ function compare({ shots, different }, ref, earlier) {
 
 async function run() {
   const { record, ref, quiet } = await plate(get('plate'));
-  const trial = record(true);
-  const original = record(false);
-  compare(quiet(), ref, trial[0].shots.at(-1));
+  const responsive = record(true);
+  const fixed = record(false);
+  compare(quiet(), ref, responsive[0].shots.at(-1));
   const outcomes = census().map((row) => ({ ...row, u: ref(20, 5, row.h).u }));
   for (const { h, old, edges, u } of outcomes) {
     const row = get('outcomes').insertRow();
@@ -105,7 +105,7 @@ async function run() {
   const panels = document.querySelectorAll('.visit');
   function update() {
     const later = after.getAttribute('aria-pressed') === 'true';
-    const rows = ruby.checked ? trial : original;
+    const rows = ruby.checked ? responsive : fixed;
     rows.forEach(({ start, shots, readings }, i) => {
       const panel = panels[i];
       const k = later ? 6 : 0, { u, image } = shots[k];

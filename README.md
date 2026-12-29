@@ -8,7 +8,8 @@
 [First sitting](https://protonk.github.io/ordinary/studies/) ·
 [Light](https://protonk.github.io/ordinary/studies/meter.html) ·
 [Material](https://protonk.github.io/ordinary/studies/strip.html) ·
-[Two histories](https://protonk.github.io/ordinary/studies/histories.html)
+[Two histories](https://protonk.github.io/ordinary/studies/histories.html) ·
+[The fifth site](https://protonk.github.io/ordinary/studies/ruby.html)
 
 The light takes 48 seconds to come round again. The glass keeps going.
 Watch the patch of red at the joint in the sill. The [camera](site/sill.js)
@@ -16,12 +17,13 @@ keeps to the lower right corner in both portrait and landscape.
 
 ## [When the ruby does nothing](studies/ruby.md)
 
-In the [trial window](http://127.0.0.1:8010/studies/ruby-window.html) one
-ruby can bend the light a little. For one passage the bend stays exactly
-zero. Its seven photographs admit 792 starting arrangements if the ruby
-was fixed, four if it could respond. [Try the same pictures with both
-instruments](http://127.0.0.1:8010/studies/ruby.html#quiet) or run
-`deno run experiments/ruby.mjs`. The trial leaves Figure 1 alone.
+In Figure 1 the ruby with two bubbles can bend the light a little as the
+number of equal neighbours changes. From 540 to 588 seconds the bend stays
+exactly zero. Seven photographs admit 792 starting arrangements with the
+[fixed ruby](https://protonk.github.io/ordinary/studies/fixed-ruby.html),
+four with the responsive one. [Try the same pictures with both
+instruments](https://protonk.github.io/ordinary/studies/ruby.html#quiet)
+or run `deno run experiments/ruby.mjs`.
 
 ## [Five opportunities](site/studies/current.html)
 
@@ -127,10 +129,12 @@ real window.
 | 122 → 250 → 762 → 730 | 1 | 3 | 5, 6, 7, 6 |
 | 122 → 634 → 762 → 730 | 2 | 1 | 5, 6, 7, 6 |
 
-The free strain depends only on the count. The camera gets that strain and
-the incident light. All four pictures match pixel for pixel. The histories
-even rejoin. Sample site 7 after the first attempt and carry that one bit
-out. With just this pair promised, it tells which came first.
+The free strain depends only on the count. The original measuring plate gets
+that strain and the incident light. All four pictures match pixel for pixel.
+The histories even rejoin. Sample site 7 after the first attempt and carry
+that one bit out. With just this pair promised, it tells which came first.
+The responsive ruby can distinguish the two routes. [Astra Dot’s six
+moves](site/studies/returns.html#astra) keep the bend identical too.
 
 Admit all 1,369 three-step spin histories from 122 and 223 fit the film.
 The [observer’s desk](site/studies/histories.html) computes the survivors
@@ -180,7 +184,7 @@ displacement update, separation of the forecast recurrence and
 recovery from partial observations in the local exchange experiment. The general
 statistical proofs are in the linked studies.
 
-Figure 1, the full window and the ruby trial take eight visible seconds per model attempt.
+Figure 1, the full window and the ruby study take eight visible seconds per model attempt.
 The earlier optical studies keep one attempt per second. Both clocks start 9½ attempts in
 and repeat the same 48 seconds of sunlight. The window shows one sixth of
 the change from the opening strain on the measuring plate. Physical time

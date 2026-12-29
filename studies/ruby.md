@@ -1,7 +1,8 @@
 # When the ruby does nothing
 
-[Trial window](http://127.0.0.1:8010/studies/ruby-window.html) ·
-[Photographs](http://127.0.0.1:8010/studies/ruby.html#quiet) ·
+[Window](https://protonk.github.io/ordinary/window/) ·
+[Fixed ruby](https://protonk.github.io/ordinary/studies/fixed-ruby.html) ·
+[Photographs](https://protonk.github.io/ordinary/studies/ruby.html#quiet) ·
 [Calculation](../experiments/ruby.mjs) · [Lean](../site/studies/proofs/Ruby.lean)
 
 Keep the strip, the sun, the camera and the [recorded opening](../site/opening.js)
@@ -11,7 +12,7 @@ sun, camera, optical law and eight viewing seconds per attempt. Withhold the
 age of the specimen, the recording, the numerical accounts and the initial
 state. Allow all material paths of positive weight. No physical clock is implied.
 
-## One more thing the light could do
+## One more thing the light can do
 
 The old light sees the population N of large sites through strain. Give
 the ruby with two bubbles a response to H, the number of equal pairs on
@@ -33,7 +34,7 @@ values over an attempt. No change reaches the pane or the material rules.
 
 At 540, 548, …, 588 seconds the established [red reader](../site/studies/roses-read.js)
 gives populations 7, 7, 7, 8, 8, 8, 8 after calibration. The two endpoints
-give H = 6 in the trial. The bend stays zero through all 1,537 scheduled
+give H = 6 in Figure 1. The bend stays zero through all 1,537 scheduled
 exposures including both ends. The pictures change with the sun and the glass.
 Each one has the same inputs with the response available or disabled.
 
@@ -63,7 +64,7 @@ preserve the tie breaking of the numerical showing.
 Keep just 556 and 564 seconds and read H at both. These adjacent pictures
 suffice for the same reconstruction at the change. They say nothing on
 their own about intervening events back to 540. If the choice of instrument
-was lost, the seven pictures alone allow both. An earlier trial exposure at
+was lost, the seven pictures alone allow both. An earlier exposure at
 68 seconds gives N = 5 and places red about 2.49 stone units away from the
 fixed reading. Between these two specified laws one bit can travel forward
 from that exposure. No material history from it is needed.
@@ -132,8 +133,10 @@ the reader agreed on the two row verdicts, the four shifts and the earlier
 calibration. The seven quiet pairs matched pixel for pixel on each plate.
 Compare both settings through the same compiled shader. Changing the
 program can move a few colour values by one level in WebKit even at zero
-bend. The public path retains its own shader. Its pixels matched the base
-build at all 22 sampled times in each of the eight tests.
+bend. The [original trial](https://github.com/Protonk/ordinary/tree/97795ab37fb5de0788073f7d5805a9683b6594ae)
+kept the earlier shader for the fixed window. Its pixels matched the base
+build at all 22 sampled times in each of the eight tests. Figure 1 and the
+full view now use the responsive shader. The fixed version remains in the studies.
 
 Run `deno run experiments/ruby.mjs` for the finite material and erasure
 checks, `lean site/studies/proofs/Ruby.lean` for the four transitions and

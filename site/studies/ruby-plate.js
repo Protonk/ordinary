@@ -48,11 +48,11 @@ export async function plate(canvas) {
   // Give both readers the very same photographs. Independently check
   // whether the zero-bend control would actually have produced them.
   function quiet() {
-    const trial = windowSitting({ ruby: true }), control = windowSitting();
+    const responsive = windowSitting(), control = windowSitting({ ruby: false });
     let different = 0;
     const shots = quietPhases.map((_, i) => {
       const seconds = 540 + 8 * i;
-      const reading = photograph(trial(seconds));
+      const reading = photograph(responsive(seconds));
       const image = crop(), printed = bytes.slice();
       photograph(control(seconds));
       for (let j = 0; j < bytes.length; j += 4) {

@@ -14,7 +14,7 @@ export function sunlight(seconds) {
   ];
 }
 
-// Trial only. A bounded lateral change of slope through one worked ruby.
+// A bounded lateral change of slope through one worked ruby.
 // Reference the six equal orthogonal contacts at the opening of the window.
 export function deflection(contacts) {
   const x = contacts - 6;
@@ -43,7 +43,7 @@ function materialPath(ruby = false) {
   };
 }
 
-// The instruments keep their original clock and full strain scale.
+// The earlier instruments keep their original optics, clock and strain scale.
 export function sitting() {
   const sample = materialPath();
   return (seconds) => ({ sun: sunlight(seconds), ...sample(seconds) });
@@ -51,7 +51,7 @@ export function sitting() {
 
 // Figure 1 and the full window. Preserve the opening even when a slow
 // display misses the first frame. Only the illumination repeats.
-export function windowSitting({ ruby = false } = {}) {
+export function windowSitting({ ruby = true } = {}) {
   const sample = materialPath(ruby);
   const opening = sample(0).strain;
   return (seconds) => {

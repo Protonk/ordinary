@@ -100,9 +100,10 @@ If we stipulate the endpoint −2 the square is of course four.
 The [opening](../site/opening.js) is a fixed preparation. Its 160 entries
 encode changed sites and repetitions. Attempt 161 continues from state
 1649. The [rule](../site/showing.js) below constructs one sequence of
-configurations. The input to the painter is still the smoothed mean strain
-and the light. The sun, camera, exposure schedule, magnification and clock
-are unchanged. The shipping window has no access to a selected signed path.
+configurations. The painter receives smoothed mean strain, sunlight and
+the [bend through one ruby](ruby.md) computed from equal neighbouring sizes.
+The sun, camera, exposure schedule, magnification and clock are unchanged.
+The window has no access to a selected signed path.
 
 **Claim.** The frequency in this sequence of every fixed finite word
 of sizes tends to its probability in active thermal equilibrium. The

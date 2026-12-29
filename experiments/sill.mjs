@@ -29,8 +29,8 @@ const frames = Array.from({ length: 2 * period * 32 }, (_, i) => sample(i / 32))
 // Match each instrument exposure to the same point on the slower path.
 // The material clock stretches by eight, the sun keeps all 1536 phases.
 const watch = windowSitting(), opening = frames[0];
-assert.deepEqual(watch(0), opening);
-let previous = opening;
+let previous = watch(0);
+assert.deepEqual(previous, { ...opening, bend: 0 });
 for (let i = 1; i < frames.length * 8; i++) {
   const view = watch(i / 32);
   assert.deepEqual(view.sun, frames[i % (period * 32)].sun);
@@ -42,6 +42,9 @@ for (let i = 1; i < frames.length * 8; i++) {
   }
   // At most one flip per attempt. The cubic ramp has slope at most 3/2.
   assert.ok(Math.abs(view.strain - previous.strain) <= 1.5 / (36 * 256));
+  // A flip changes at most four contacts. The largest slope change is
+  // between H = 4 and H = 8. Use the same eight-second ramp as the pane.
+  assert.ok(Math.abs(view.bend - previous.bend) <= 1.5 / (Math.sqrt(13) * 256));
   previous = view;
 }
 // A late first draw must still use the original opening as its reference.

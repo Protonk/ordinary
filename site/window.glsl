@@ -48,7 +48,7 @@ vec3 beam(vec2 s, vec3 grain) {
   float height = s.y/sun.y;
   vec2 p = vec2(s.x-height*sun.x,stone.y+height);
 #ifdef RUBY
-  // The trial bends only the beam through the ruby with two bubbles.
+  // Bend only the beam through the ruby with two bubbles.
   // Trace back along u. Its derivative gives the change in ray density.
   float density = 1.;
   if (bend != 0.) {
