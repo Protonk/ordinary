@@ -11,7 +11,7 @@ const table = output.trim().split('\n').map((line) => {
   if (!line.startsWith('[')) throw Error(output || 'Missing Lean output');
   return JSON.parse(line);
 });
-assert.equal(table.length, states.length + 8 + 4 + 8);
+assert.equal(table.length, states.length + 8 + 4 + 8 + 8);
 let flips = 0;
 for (const [s, state] of states.entries()) {
   const [index, n, h, a, b, d, order, two, three, five, seven, ...rest] = table[s];
@@ -31,7 +31,7 @@ for (const [s, state] of states.entries()) {
 const paths = table.slice(states.length);
 assert.deepEqual(paths.slice(0, 8).sort(), experiment('astra', 'optical').paths.sort());
 assert.deepEqual(paths.slice(8, 12).sort(), experiment('astra', 'rows+bonds').paths.sort());
-const trips = paths.slice(12);
+const trips = paths.slice(12, 20);
 for (const [n, start, ...p] of trips) {
   assert(Number.isSafeInteger(n));
   assert.equal(start, 347);
@@ -54,4 +54,13 @@ assert.deepEqual(trips.map((row) => row[0]), [
   56149183,
   169863458540863,
 ]);
-console.log(`Lean and JS agree on ${states.length} states, ${flips} flips and both sets of returns.`);
+const fossils = paths.slice(20).sort();
+assert.deepEqual(fossils, experiment('fossil', 'optical').paths.sort());
+assert.deepEqual(fossils, experiment('fossil', 'rows+bonds').paths.sort());
+assert.deepEqual(
+  fossils.filter((p) => p[1] === 346 && p[5] === 346),
+  experiment('fossil', 'gates').paths.sort(),
+);
+console.log(
+  `Lean and JS agree on ${states.length} states, ${flips} flips, the earlier returns and all eight fossil circuits.`,
+);
