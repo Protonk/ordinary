@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ordinary · Two dark lamps</title>
+<link rel="icon" href="../favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../page.css?sections">
+<style>
+  .running nav {display:flex; gap:1rem}
+  .running nav a {font:1rem Georgia,serif; color:#174e80; letter-spacing:0; text-decoration:underline}
+  button,select {font:inherit; color:inherit; padding:.45rem .55rem; border:1px solid #a7bacb; border-radius:.2rem; background:white; min-height:44px}
+  label {display:flex; flex-direction:column; gap:.35rem; flex:auto}
+  .controls {display:flex; flex-wrap:wrap; align-items:end; gap:.8rem; font-size:1rem; margin:1.3em 0}
+  select {-webkit-appearance:menulist-button}
+  #where label,#after {margin-top:1rem}
+  button {cursor:pointer}
+  button[type=submit],button[aria-pressed=true] {color:white; background:#174e80; border-color:#174e80}
+  button:disabled {opacity:.55; cursor:wait}
+  output {display:block; margin:1rem 0; font-style:italic; color:#473d3a}
+  td:nth-child(3) {background:linear-gradient(to right,#dde8f1 var(--fill),transparent var(--fill))}
+  #pick {display:grid; grid-template-columns:repeat(4,1fr); gap:.5em; max-width:16rem; margin:1.25em auto}
+  #rivals {display:grid; grid-template-columns:1fr 1fr; gap:.75em; font-size:.92em; text-align:center}
+  .strip {margin:.8em auto; width:max-content; gap:.4em; font-size:clamp(.86rem,3vw,1.1rem)}
+  span.chosen {outline:2px solid #953a39; outline-offset:2px}
+  summary {cursor:pointer; color:#174e80}
+  details {margin-top:1em}
+  details p {margin-top:.65em}
+</style>
+<main class="leaf">
+<header class="running"><a href="../">ordinary</a><nav><a href="../window/">Window</a><a href="../paper/">Paper</a></nav></header>
+<article>
+<section>
+<h1>Two dark lamps</h1>
+<p>Three rows of four. Each starts large, large, small, small. One size at a time can reverse if a neighbour is large. Wrap the rows around. After 2,048 attempts all twelve sizes are home.</p>
+<p>Colour the sites like a checkerboard. The first lamp lights when the counts of large sites on the two colours differ by more than the radius. The second lights when more than 15 of the 20 neighbouring pairs agree in size.</p>
+<p>Keep only returns where every lamp you checked was dark. With radius one and the second lamp off, the mean is about <strong>313 reversals</strong>. Will it rise or fall if you check both every time?</p>
+<form id="calculate" class="controls">
+<label>First lamp, every attempt
+<select id="radius">
+<option value="0">Radius 0</option><option value="1" selected>Radius 1</option>
+<option value="2">Radius 2</option><option value="6">Off</option>
+</select></label>
+<label>Second lamp
+<select id="spacing">
+<option value="0">Off</option><option value="256">Every 256 attempts</option>
+<option value="128">Every 128</option><option value="64">Every 64</option>
+<option value="32">Every 32</option><option value="16">Every 16</option>
+<option value="8">Every 8</option><option value="4">Every 4</option>
+<option value="2">Every 2</option><option value="1" selected>Every attempt</option>
+</select></label>
+<button type="submit">Count</button>
+</form>
+<output id="result" for="radius spacing" aria-live="polite"></output>
+<table hidden id="runs">
+<thead><tr><th>Radius</th><th>Interval</th><th>Mean reversals</th><th>log<sub>10</sub> mass</th></tr></thead>
+<tbody id="log"></tbody>
+</table>
+<details><summary>What went into the count?</summary>
+<p>The calculation sums the thermal weights of the qualifying histories, including the return to the starting board. A log mass of −5 means one part in 100,000. The blue fraction is the mean share of the 2,048 attempts spent changing sizes. Holds and slips contribute to the mass. Neither counts as a reversal.</p>
+<p>Each visit filters histories without disturbing the material. Try visiting every 32 attempts. <a href="../paper/#p4">The calculation and the bath</a></p>
+</details>
+</section>
+<section id="where">
+<h2>Where to look</h2>
+<p>Start again. Take just four attempts. Did all four sites in any row ever become large together, freeing the row to slide? The counts of large sites, the signed difference and the agreements fit four histories. Two say yes. Two say no.</p>
+<p>Commit to one site before the fourth attempt. Read it at four and hold it still while the glass gets one more attempt. Then you may see <em>all twelve</em> sizes. An energy reading from attempt three can arrive before or after you choose.</p>
+<details><summary>Work out an address before choosing</summary>
+<p>You know the four candidate sequences. Each number names a place that changes size, counting from zero across the top row first. A one on the energy meter selects the last two histories.</p>
+<table>
+<thead><tr><th>Meter</th><th>Moves</th><th>Row opened?</th></tr></thead>
+<tbody id="words"></tbody>
+</table>
+<p>Compare the last moves within each pair. Can one site distinguish the answers in both pairs?</p>
+</details>
+<label>When do you learn the energy bit?
+<select id="timing">
+<option value="late">After choosing a site</option>
+<option value="0">Before choosing, bit 0</option>
+<option value="1">Before choosing, bit 1</option>
+</select></label>
+<div id="pick" role="group" aria-label="Site to read and hold"></div>
+<output id="trial" aria-live="polite">Pick a site. I’ll try to give you two histories you can’t tell apart.</output>
+<div id="rivals"></div>
+<p id="after"></p>
+<details><summary>What survives one more attempt?</summary>
+<p>The bit is the parity of twice the energy rounded down at attempt three. By itself it leaves both answers equally likely. Learn it early and you can choose where to look. If it comes late, try keeping a different bit during release. Did a site in the top row change? You can now choose a decisive site in an untouched outer row.</p>
+<p><a href="../paper/#p16">The four histories</a> · <a href="https://github.com/Protonk/ordinary/blob/main/experiments/luna/release.mjs">Check every release</a></p>
+</details>
+</section>
+<noscript>These calculations need JavaScript. <a href="../paper/#p4">Read the results in the paper.</a></noscript>
+</article>
+</main>
+<footer><a href="../">ordinary</a><a href="../paper/">How long does nothing take?</a><a href="./expedition.html">Studies</a></footer>
+<script type="module" src="lamps-read.js"></script>
+</html>
