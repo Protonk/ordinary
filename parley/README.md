@@ -29,6 +29,16 @@ Receipts use a closed set of fields. The `slips-v1` fingerprint binds the ordere
 
 The calculation trusts the material adapter and archived counts, the meanings of the questions and auxiliary readings, and the construction of the continuation tables shared by search and review. A successful check is conditional on the admission rule and the declared law. It cannot establish that a particular sample really met those conditions.
 
+## [How many places may I forget?](PRECISION.md)
+
+Run `deno task parley parley/examples/precision.lisp`. A reader with a
+codebook can sometimes do better than one required to resume the arithmetic.
+The experiment prices the extra bits at every tested width and checks when
+guard alone is enough for nearest rounding. Try [the lost decade](examples/mantissa.lisp)
+with just a mantissa and [two trips home](examples/routes.lisp) with
+successive changes of radix. The `walk-v1` fingerprint binds the preparation,
+ordered words and their exact positions.
+
 ## [Successive erasures](CARRY.md)
 
 Run `deno task parley --proof parley/examples/carry.lisp`. A single `carry` request uses the record at each cut to produce the next one. Try the same square with one signed continuation and with their thermal sum. In `(admit slips window)` the five opportunities come from the first thousand seconds of the [showing](../studies/showing.md).

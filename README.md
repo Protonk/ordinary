@@ -32,6 +32,15 @@ Try `deno task parley --proof parley/examples/carry.lisp`.
 The [successive erasures](parley/CARRY.md) test checks whether each calculation
 can use just the new input and what survived the previous one.
 
+## [How many places may I forget?](parley/PRECISION.md)
+
+Subtract one and tell me the first nonzero decimal digit. Our two numbers
+differ at seven significant binary digits, coincide at eight and separate
+again at nine. It takes ten to get both digits right by subtraction from storage.
+Run `deno task parley parley/examples/precision.lisp`
+to price both promises on the walk and on the window's five opportunities.
+The [mantissa experiment](parley/examples/mantissa.lisp) withholds sign and decade.
+
 ## [Histories for futures](parley/FUTURES.md)
 
 Try the [one-bit desk](site/studies/parley.html) at `/studies/parley.html` on the local server, or run `deno task parley parley/examples/futures.lisp`. Let the glass return home. With one bit left, which questions can you still answer on which histories? Each negotiation produces a code, an exact price and, if necessary, alternative promises.
