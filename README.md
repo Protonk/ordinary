@@ -16,7 +16,7 @@ keeps to the lower right corner in both portrait and landscape.
 
 ## [Histories for futures](parley/FUTURES.md)
 
-Run `deno task parley parley/examples/futures.lisp`. Let the glass return home. With one bit left, which questions can you still answer on which histories? Each negotiation produces a code, an exact price and, if necessary, alternative promises.
+Try the [one-bit desk](site/studies/parley.html) at `/studies/parley.html` on the local server, or run `deno task parley parley/examples/futures.lisp`. Let the glass return home. With one bit left, which questions can you still answer on which histories? Each negotiation produces a code, an exact price and, if necessary, alternative promises.
 
 ### [What may I forget?](parley/README.md)
 
@@ -92,7 +92,7 @@ Admit all 1,369 three-step spin histories from 122 and 223 fit the film.
 The [observer’s desk](site/studies/histories.html) computes the survivors
 at each delivery and proves a minimum for fixed-site readings on these
 two trials. The [seeded window](site/light.js) is a different, much longer
-replay with one fixed generator state. The thermal law assigns weights separately. It never plays a scripted witness.
+replay with one fixed initial generator state. The thermal law assigns weights separately.
 
 ## Repeat
 

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ordinary · Histories for futures</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main {max-width:43rem;margin:auto}
+  .plate {margin:1.6rem 0;border-block:1px solid var(--rule);padding:1rem 0}
+  table {text-align:center}
+  td, th {padding:.45rem .15rem}
+  .plate button {min-height:2.3rem;padding:.36rem .6rem}
+  .plate button:disabled {opacity:1;cursor:default}
+  .omit {color:#968d82;background:#f4f0e8}
+  .omit .tape {opacity:.38}
+  .code, #book code {font: .93rem ui-monospace,monospace;color:var(--rust)}
+  .tape {display:inline-grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;width:min(22vw,10rem)}
+  .tape i {height:1rem;border-radius:1px;background:#dad3c7}
+  .tape .lit {background:var(--rust)}
+  .balance {display:flex;flex-wrap:wrap;align-items:center;gap:.3rem 1rem;justify-content:space-between;margin-block:1rem}
+  #price {font-size:1.23rem}
+  #trade {display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+  #book {display:flex;list-style:none;flex-wrap:wrap;gap:.5rem 1.8rem;padding:0;margin:.65rem 0}
+  #book code {padding-right:.3rem}
+  #book li {font-size:.9rem}
+  @media(max-width:580px){
+    .plate button {font-size:.75rem;padding:.4rem .28rem}
+    td,th {font-size:.81rem;padding:.35rem .04rem}
+    .code {font-size:.8rem}
+    #outcome {display:block}
+    #price {font-size:1.08rem}
+    .tape {gap:2px;width:18vw}
+    #trade {grid-template-columns:repeat(2,1fr)}
+    #trade button {font-size:.77rem;padding:.4rem .2rem}
+  }
+</style>
+<header><a href="../">ordinary</a><nav><a href="returns.html#astra">Six moves home</a><a href="expedition.html">Expedition</a></nav></header>
+<main>
+<h1>Histories for futures</h1>
+<p>The glass has come home. You may keep <strong>one bit</strong> of its history. Only afterwards will someone ask whether the strip was ordered at the first attempt, at the fifth, or ever.</p>
+<p>Which pasts will you admit? Which questions will you promise to answer? Select the row and column headings to change the bargain.</p>
+<div class="plate">
+<table aria-label="Admitted histories and promised questions">
+<thead><tr><th scope="col">Past</th><th scope="col">0 through 6</th><th scope="col"><button id="q0">At 1</button></th><th scope="col"><button id="q1">At 5</button></th><th scope="col"><button id="q2">Ever</button></th><th scope="col">Mark</th></tr></thead>
+<tbody id="routes"></tbody></table>
+<small>Red records the strip’s order threshold. The letters select the beginning and ending of <a href="returns.html#astra">Astra Dot’s return</a>. Every route finishes in state 122.</small>
+<div class="balance"><div aria-live="polite"><span id="price"></span> &nbsp; <strong id="outcome"></strong></div><button id="restore">Restore all</button></div>
+<small>Reader’s table for <span id="future"></span></small>
+<ul id="book"></ul>
+</div>
+<h2>Six offers</h2>
+<p>Choose a set of future questions. Each offer keeps as many pasts as one bit allows. Ties show one possible choice.</p>
+<div id="trade"></div>
+<p>Two pasts may share a mark exactly when their retained answers agree. A single disagreement would leave the reader helpless if that question arrived. The mark ∅ means the reader already knows enough.</p>
+<h2>One future short</h2>
+<p>Now stop after the fourth attempt. The beginnings have met in state 1658. If the ending passes through 634, the answer to “ever ordered?” will be yes. If it passes through 1146, you need the past.</p>
+<p>Repeat the return half a million times on each side of a cut. Only one past and one future together give a negative answer. With no bit to carry, you can admit every past if you give up that one future. Or keep every future and surrender one past.</p>
+<details><summary>Run the arithmetic</summary>
+<p>The desk tries every nonempty choice of rows and columns. The <a href="https://github.com/Protonk/ordinary/blob/main/parley/FUTURES.md">arithmetic experiments</a> compute what can survive a cut by grouping identical replies. The checks compare both methods.</p>
+<pre>deno task parley parley/examples/futures.lisp
+deno task parley parley/examples/million.lisp</pre>
+</details>
+<footer><a href="../">Figure 1</a><a href="returns.html">Six moves home</a><a href="proofs/Returns.lean">Lean proof</a></footer>
+</main>
+<script type="module" src="parley.js"></script>

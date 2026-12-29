@@ -2,6 +2,8 @@
 from copy import deepcopy
 from itertools import combinations, product
 from pathlib import Path
+import json
+import subprocess
 import unittest
 
 from parley.__main__ import run
@@ -57,6 +59,15 @@ class Futures(unittest.TestCase):
                             self.assertEqual(decode(tab,plan["code"],tag,c),tab.columns[c][k])
         self.assertEqual(sorted((len(p["columns"]),4-p["code"].count(-1)) for p in plans),
                          [(1,4)]*3+[(2,3)]*2+[(3,2)])
+
+    def test_reader_in_browser(self):
+        source = Path("parley/examples/futures.lisp").read_text()
+        report, ok = run(parse(source), quiet=True)
+        self.assertTrue(ok)
+        menu = report[0]["requests"][-1]["evidence"]["blocks"][0]["offers"]
+        expected = sorted([n, sum(1 << j for j in js)] for js,n in summary(menu))
+        web = json.loads(subprocess.check_output(["deno", "run", "site/studies/parley.js"]))
+        self.assertEqual(sorted(web), expected)
 
     def test_arbitrary_columns(self):
         for a,b in product(range(8), repeat=2):
