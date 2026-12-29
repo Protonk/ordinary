@@ -1,7 +1,7 @@
 {
   "tasks": {
     "parley": "python3 -m parley",
-    "check": "python3 -m unittest discover -s tests && deno run experiments/check.mjs && deno run experiments/current.mjs && deno run experiments/returns.mjs && deno run experiments/width.mjs && deno run experiments/crossing.mjs && deno run experiments/clock.mjs && python3 experiments/certificate.py && deno run experiments/matter.mjs && python3 experiments/activity.py && deno run experiments/sill.mjs && deno run experiments/roses.mjs && deno run experiments/reading.mjs",
+    "check": "python3 -m unittest discover -s tests && python3 -m experiments.rulers && deno run experiments/check.mjs && deno run experiments/current.mjs && deno run experiments/returns.mjs && deno run experiments/width.mjs && deno run experiments/crossing.mjs && deno run experiments/clock.mjs && python3 experiments/certificate.py && deno run experiments/matter.mjs && python3 experiments/activity.py && deno run experiments/sill.mjs && deno run experiments/roses.mjs && deno run experiments/reading.mjs",
     "proofs": "lean site/studies/proofs/Returns.lean && lean site/studies/proofs/Current.lean && lean site/studies/proofs/Carry.lean && lean site/studies/proofs/Precision.lean && lean site/studies/proofs/Rulers.lean && lean site/studies/proofs/Reading.lean && lean site/studies/proofs/Roses.lean",
     "serve": "python3 -m http.server 8010 --bind 127.0.0.1 --directory site",
     "build": "python3 -c \"import shutil; shutil.copytree('site', 'dist', dirs_exist_ok=True)\""

@@ -60,6 +60,15 @@ def experiment(data, req):
     # One column promises that entire instrument, with no choice of label yet.
     if req.questions == (("any",),):
         targets = tuple((r.keys,) for r in rulers)
+    elif req.questions[0][0] == "within":
+        # Every pair is exactly 1/p apart in sup norm. The first and last
+        # laps give the two envelopes at every cut. Pooling gives the midpoint.
+        p = len(rulers[0].keys)
+        if len(rulers) > 1 and Fraction(req.questions[0][1]) >= Fraction(1, 2*p):
+            midpoint = tuple(sorted(rulers[0].keys + rulers[-1].keys))
+            targets = ((midpoint,),)*len(rulers)
+        else:
+            targets = tuple((r.keys,) for r in rulers)
     elif req.questions == (("extend",),):
         targets = tuple((r.append(sum(p)).keys,) for p,r in zip(paths, rulers, strict=True))
     else:

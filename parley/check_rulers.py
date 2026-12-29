@@ -1,9 +1,30 @@
 """Check the tags on every admitted ruler, without choosing new ones."""
+from collections import Counter
+from fractions import Fraction
 from itertools import combinations
 
 from .calibration import budget, damaged, experiment, ledger
 from .precision import tables
 from .review import array, ensure, fields, integers, review_code
+
+
+def check_error(trial, tolerance):
+    """Test every change of either step function, including multiplicities."""
+    p = trial.length
+    for actual, (curve,) in zip(trial.rulers, trial.targets, strict=True):
+        a, b = Counter(actual.keys), Counter(curve)
+        i = j = 0
+        for tick in sorted(a.keys() | b.keys()):
+            i += a[tick]
+            j += b[tick]
+            ensure(abs(i*len(curve)-j*p) <= tolerance*p*len(curve),
+                   "a later label exceeds the promised error")
+    # Distinct minima witness a gap of at least 1/p just past the
+    # earlier minimum. Below half that gap, no two may share an answer.
+    m = len(trial.rulers)
+    ensure(len({r.keys[0] for r in trial.rulers}) == m, "indistinct lap minima")
+    ensure(len(set(trial.targets)) == (m if 2*tolerance*p < 1 else 1),
+           "wrong number of approximate answers")
 
 
 def review_damage(trial, result):
@@ -54,6 +75,8 @@ def review_damage(trial, result):
 
 def check(data, req, result):
     trial = experiment(data, req)
+    if req.questions[0][0] == "within":
+        check_error(trial, Fraction(req.questions[0][1]))
     limit = budget(req)
     if damaged(req.operation[1]):
         fields(result, "kind", "cost", "bits", "code", "bound")

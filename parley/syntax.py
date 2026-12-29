@@ -267,7 +267,11 @@ def ruler(form, family, weights):
                     raise ValueError(f"unknown surviving record {show(survivor)}")
         case _:
             raise ValueError("a ruler must be supplied, retained or rebuilt")
-    if questions == (("extend",),):
+    if q[0:1] == ("within",):
+        if (more or len(q) != 2 or source != ("rebuild", "film") or family != "laps"
+                or not isinstance(eps := parse_label(q[1]), Fraction) or eps < 0):
+            raise ValueError("use one nonnegative rational tolerance on the native film")
+    elif questions == (("extend",),):
         if family != "slips" or not isinstance(source, tuple):
             raise ValueError("extend requires a rebuilt slip ruler")
     elif questions != (("any",),):

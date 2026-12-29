@@ -8,13 +8,13 @@ from .calibration import damaged
 from .rulers import Ruler, parse_label, successor
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Survivor:
     index: int
     count: int
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Bands:
     counts: tuple
 
@@ -24,7 +24,7 @@ class Bands:
         return Survivor(index, self.counts[index])
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Readings:
     answers: tuple
 
@@ -36,14 +36,28 @@ class Readings:
         raise ValueError("label outside the ruler agreement")
 
 
+@dataclass(frozen=True, slots=True)
+class Estimate:
+    """A numerical promise only. No update or claim of an actual lap."""
+    _curve: Ruler
+
+    def read(self, label):
+        return self._curve.read(label)
+
+    def read_cut(self, tick):
+        return self._curve.read_cut(tick)
+
+
 def instrument(scale, length, questions, target, columns):
+    if questions[0][0] == "within":
+        return Estimate(Ruler(scale, target[0]))
     if questions[0][0] in ("any", "extend"):
         return Ruler(scale, target[0])
     return Readings(tuple((parse_label(questions[j][1]), Fraction(target[j], length))
                           for j in columns))
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Reader:
     scale: int
     length: int

@@ -3,7 +3,7 @@ from bisect import bisect_left
 from dataclasses import dataclass
 from fractions import Fraction
 from hashlib import sha256
-from itertools import accumulate, product
+from itertools import accumulate, pairwise, product
 import json
 from math import ceil, isqrt
 import re
@@ -69,7 +69,7 @@ def film(n, path):
 
 
 def parse_label(label):
-    if label == "sqrt2":
+    if type(label) is str and label == "sqrt2":
         return label
     if type(label) in (Fraction, int) or (type(label) is str
             and re.fullmatch(r"-?[0-9]+(?:/[1-9][0-9]*)?", label)):
@@ -85,16 +85,16 @@ def boundary(label, scale):
     return ceil(value*scale)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Ruler:
     """A multiset of integer marks in units of 1/scale. History order is gone."""
     scale: int
     keys: tuple
 
     def __post_init__(self):
-        if (type(self.scale) is not int or self.scale <= 0 or not self.keys
+        if (type(self.scale) is not int or self.scale <= 0 or type(self.keys) is not tuple or not self.keys
                 or any(type(k) is not int for k in self.keys)
-                or self.keys != tuple(sorted(self.keys))):
+                or any(x > y for x,y in pairwise(self.keys))):
             raise ValueError("expected a positive scale and sorted integer departures")
 
     def count(self, label):
@@ -102,6 +102,12 @@ class Ruler:
 
     def read(self, label):
         return Fraction(self.count(label), len(self.keys))
+
+    def read_cut(self, tick):
+        """An external comparator supplies ceil(scale*x) for another exact x."""
+        if type(tick) is not int:
+            raise ValueError("expected an integer grid cut")
+        return Fraction(bisect_left(self.keys, tick), len(self.keys))
 
     def append(self, key):
         """One further departure, in the same units and with the same weight."""

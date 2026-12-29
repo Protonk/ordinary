@@ -309,6 +309,9 @@ def describe_ruler(data, req, result, verbose):
         yield f'At most {cost["query_comparisons"]} key comparisons per later label.'
     if req.questions == (("extend",),):
         yield f'A further departure gives {trial.length+1} marks.'
+    if req.questions[0][0] == "within":
+        threshold = Fraction(1, 2*trial.length) if cost["rulers"] > 1 else 0
+        yield f'Minimum uniform error without a tag {threshold}. Only readings are promised.'
     if req.questions[0][0] == "below":
         counts = sorted(set(trial.targets))
         if len(counts) <= 8:

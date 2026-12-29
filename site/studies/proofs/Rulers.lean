@@ -448,4 +448,56 @@ theorem captureChecks :
     (∀ i : Fin 142, captured 142 row142 32 (142+i.val) = true) ∧
     (∀ i : Fin 152, captured 152 row152 32 (152+i.val) = true) := by decide
 
+/-- Peel off the first rounded step. Its remainder contributes at
+most three times the unused power of three. No invariant-grid
+assumption is needed for this estimate. -/
+theorem scaledWalk (N x t : Nat) :
+    ∃ D R : Nat, 3^t * x = D * advance N t x + R ∧
+      R + 3*3^t ≤ 3*4^t ∧ (0 < t → D % 2 = 0) := by
+  induction t generalizing x with
+  | zero => exact ⟨1,0,by simp [advance]⟩
+  | succ t ih =>
+    obtain ⟨D,R,e,b,_⟩ := ih (step N x)
+    have one : ∃ d r : Nat, 3*x = d * step N x + r ∧
+        (d = 2 ∨ d = 4) ∧ r ≤ 3 := by
+      unfold step
+      split
+      · exact ⟨4,3*x%4,(Nat.div_add_mod _ _).symm,Or.inr rfl,by omega⟩
+      exact ⟨2,3*x%2,(Nat.div_add_mod _ _).symm,Or.inl rfl,by omega⟩
+    obtain ⟨d,r,h,hd,hr⟩ := one
+    refine ⟨d*D,d*R + 3^t*r,?_,?_,?_⟩
+    · rw [advance,Nat.pow_succ,Nat.mul_assoc,h,Nat.mul_add,
+        Nat.mul_left_comm (3^t) d,e,Nat.mul_add,Nat.mul_assoc d D,Nat.add_assoc]
+    · have small := Nat.mul_le_mul_left (3^t) hr
+      rw [Nat.pow_succ,Nat.pow_succ]
+      rcases hd with rfl | rfl <;> omega
+    · intro _
+      rcases hd with rfl | rfl <;> omega
+
+theorem gridBound {N x p : Nat} (start : N ≤ x) (positive : 0 < p)
+    (lap : advance N p x = x) : N ≤ 3*4^p := by
+  obtain ⟨D,R,e,b,even⟩ := scaledWalk N x p
+  rw [lap] at e
+  have odd : 3^p % 2 = 1 := by
+    rw [Nat.pow_mod,show 3%2 = 1 by decide,Nat.one_pow]
+  have := even positive
+  by_cases h : D < 3^p
+  · have le := Nat.mul_le_mul_right x h
+    rw [Nat.succ_mul] at le
+    omega
+  by_cases z : x = 0
+  · omega
+  have := Nat.mul_lt_mul_of_pos_right (show 3^p < D by omega) (show 0 < x by omega)
+  omega
+
+/-- A single grid threshold excludes every period up to P, regardless
+of the lap selected or where its observation began. -/
+theorem longLaps {N x p P : Nat} (large : 3*4^P < N)
+    (start : N ≤ x) (positive : 0 < p) (lap : advance N p x = x) : P < p := by
+  have bound := gridBound start positive lap
+  by_cases h : p ≤ P
+  · have := Nat.mul_le_mul_left 3 (Nat.pow_le_pow_right (by decide : 0 < 4) h)
+    omega
+  omega
+
 end Ordinary.Rulers
