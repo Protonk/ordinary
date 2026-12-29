@@ -70,14 +70,18 @@ export const moves = states.map((_, s) => {
   return [...out];
 });
 
+// A proposal and its acceptance consume two words even at a blocked gate.
+// The initial-state census uses precisely this transition and binning.
+export const nextWord = (word) => (Math.imul(word, 1664525) + 1013904223) >>> 0;
+export const proposal = (word) => Math.floor(choices * word / 4294967296);
+
 export function specimen(s, seed) {
   const shear = [0, 0, 0];
-  function draw() {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  }
   return () => {
-    const code = Math.floor(choices * draw()), u = draw();
+    seed = nextWord(seed);
+    const code = proposal(seed);
+    seed = nextWord(seed);
+    const u = seed / 4294967296;
     const { to, cost, acceptance, slip } = offer(s, code);
     const accepted = u < acceptance;
     if (accepted) {

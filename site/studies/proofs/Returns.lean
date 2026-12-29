@@ -131,3 +131,75 @@ theorem late {R : Type} (save : List Letter → R)
   rw [← rightAnswer u, ← rightAnswer v, sameTape, sameTape, n, e]
 
 end Ordinary
+
+
+/-!
+Use the definitions of legality and order from ordinary. This theorem
+covers every finite concatenation of the four words. It does not need
+an assumption on the weights. The Python search for the weaker promise
+and the seed census are separate computations.
+-/
+namespace Ordinary.Astra
+
+-- a says the early fork ordered. b says the late fork ordered.
+def fork (x : Bool) := if x then 634 else 1146
+def six (x : Letter) :=
+  [fork x.1, fork x.1 + 128, fork x.1, 1658, fork x.2, 122]
+def contact (s : Nat) : Bool := cell s 9 == 1 && cell s 10 == 0
+def view (s : Nat) := ((record s).1, (record s).2.1, (record s).2.2.1, (record s).2.2.2.1)
+def path (w : List Letter) := 122 :: w.flatMap six
+
+-- In particular, the two instantaneous tests need not agree at step two.
+theorem tape (x : Letter) :
+    legal 122 (six x) = true ∧ (six x).getLast? = some 122 ∧
+    (six x).map view = (six (false,false)).map view ∧
+    (six x).map ordered = [x.1,false,x.1,false,x.2,false] ∧
+    (six x).map contact = [x.1,x.1,x.1,false,x.2,false] := by
+  rcases x with ⟨a,b⟩
+  cases a <;> cases b <;> decide +kernel
+
+def latch (seen : Bool) : List Bool → List Bool
+  | [] => []
+  | x::xs => (seen || x) :: latch (seen || x) xs
+
+theorem agree (w : List Letter) (seen : Bool) :
+    latch seen ((w.flatMap six).map contact) =
+    latch seen ((w.flatMap six).map ordered) := by
+  induction w generalizing seen with
+  | nil => rfl
+  | cons x w ih =>
+    simp only [List.flatMap_cons, List.map_append, (tape x).2.2.2.2,
+      (tape x).2.2.2.1, List.cons_append, List.nil_append, latch]
+    rcases x with ⟨a,b⟩
+    cases a <;> cases b <;> cases seen <;> simp [ih]
+
+-- Equality after every attempt, including the initial preparation.
+theorem everyReading (w : List Letter) :
+    latch false ((path w).map contact) = latch false ((path w).map ordered) := by
+  change false :: latch false ((w.flatMap six).map contact) =
+         false :: latch false ((w.flatMap six).map ordered)
+  rw [agree]
+
+-- The equal-time pairs agree even with complete anonymous snapshots.
+def framePair (x y : Letter) :=
+  (List.zip (six x) (six y)).map fun (s,t) => (min s t, max s t)
+def visits (x : Letter) := ((six x).filter ordered).length
+def ever (x : Letter) : Nat := if (six x).any ordered then 1 else 0
+
+theorem swap :
+    framePair (false,true) (true,false) = framePair (false,false) (true,true) ∧
+    visits (false,true) + visits (true,false) = 3 ∧
+    visits (false,false) + visits (true,true) = 3 ∧
+    ever (false,true) + ever (true,false) = 2 ∧
+    ever (false,false) + ever (true,true) = 1 := by
+  decide +kernel
+
+-- Distinguish a first arrival (634) from two prefixes of the AA
+-- trajectory before its first arrival (initial 122 and fourth 1658).
+theorem forceTwo (i : Nat) (hi : i < 12) :
+    cell 634 i = cell 122 i ∨ cell 634 i = cell 1658 i := by
+  have h : ∀ j : Fin 12, cell 634 j.val = cell 122 j.val ∨
+      cell 634 j.val = cell 1658 j.val := by decide +kernel
+  exact h ⟨i,hi⟩
+
+end Ordinary.Astra

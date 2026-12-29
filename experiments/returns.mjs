@@ -1,3 +1,4 @@
+import { experiment } from '../parley/strip.mjs';
 import assert from 'node:assert/strict';
 import { moves, offer, states } from '../site/material.js';
 import {
@@ -132,3 +133,16 @@ for (let k = 1; k <= 12; k++) {
   assert.equal(bridges(path, 'energy'), 4n * 6n ** BigInt(k - 1));
 }
 console.log('Astra Dot • the intermediate boundary states are', rankOne.starts);
+
+// Astra's early ordered state recurs after the excursion. First-hit
+// agreement alone would miss the difference between two and three visits.
+const four = experiment('astra', 'rows+bonds');
+assert.deepEqual(four.paths.map((p) => p.flatMap((s, t) => states[s].crystal ? [t] : [])), [
+  [1, 3],
+  [1, 3, 5],
+  [],
+  [5],
+]);
+assert.ok(four.paths.every((p) => p[4] === 1658));
+assert.equal(experiment('astra', 'strain').paths.length, 973);
+assert.equal(experiment('home', 'gates').paths.length, 4);
