@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ordinary · Five opportunities</title>
+<link rel="stylesheet" href="style.css">
+<style>
+main{max-width:42rem;margin:auto}
+#visits,.readings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.55rem;text-align:center}
+#visits .board{gap:2px}
+#visits .board span{font-size:0}
+#visits .board span:nth-child(-n+4){background:var(--rust)}
+#visits small{font-size:.78rem}
+#visits output{font-size:1.25rem;display:block}
+#visits output.active{color:var(--rust)}
+#trace{display:block;width:100%;height:auto;overflow:visible}
+#trace text{font:12px system-ui,sans-serif;fill:var(--ink)}
+#trace path{fill:none}
+#outcome{margin:.5rem 0}
+#summary{font-variant-numeric:tabular-nums;color:var(--rust)}
+#rank{width:100%}
+#browse{display:flex;align-items:center;gap:.65rem}
+#browse button:disabled{cursor:default}
+#select{display:flex;align-items:baseline;flex-wrap:wrap;gap:.5rem;justify-content:space-between}
+#finish{margin-left:.4rem}
+#dist td:last-child{width:37%}
+#dist span{display:inline-block;height:.7em;background:var(--blue)}
+#dist .picked{color:var(--rust)}
+#dist .picked span{background:var(--rust)}
+#dist button{min-width:3.4rem;padding:.23rem .5rem}
+@media(max-width:530px){
+  #visits{gap:.4rem}
+  #visits small{font-size:.72rem}
+  #visit{font-size:.82rem}
+  #dist td:last-child{width:20%}
+  #dist th,#dist td {font-size:.84rem}
+}
+</style>
+<header><a href="../">ordinary</a><nav><a href="../window/">Window</a><a href="strip.html">Material</a><a href="parley.html">Parley</a></nav></header>
+<main>
+<h1>Five opportunities</h1>
+<p>Give us the size of every site at every attempt in the first thousand seconds of the window. We know much more than we could have seen. Has a layer slipped?</p>
+<p>These are the five occasions when all twelve sizes stayed put and a row was free. Read the attempt numbers across the top. The row in red could go left, go right or stay put. A step carries it one full repeat.</p>
+<figure class="panel">
+  <div id="visits"></div>
+  <svg viewBox="0 0 500 162" id="trace" role="img" aria-label="Position in repeats after each of the five opportunities"></svg>
+  <div id="select">
+    <label>Final position<select id="finish"><option value="all">Any</option></select></label>
+    <label id="visit" for="rank">History <output id="number"></output></label>
+  </div>
+  <div id="browse">
+    <button id="back" aria-label="Previous history">←</button>
+    <input type="range" id="rank" min="1" value="1">
+    <button id="next" aria-label="Next history">→</button>
+  </div>
+  <p id="outcome" aria-live="polite"></p>
+  <figcaption>Each history gives exactly the same pictures, energies and heat exchanges. The line traces the layer from zero through the five opportunities in order, omitting intervening attempts. Select an ending and try to change the time of the first slip.</figcaption>
+</figure>
+<p>The earlier showing recorded a minus at 128 and another at 133. It ended at −2. Compare <button id="old">the earlier path</button> with <button id="later">a later first slip</button>. Even a mark giving the final displacement still leaves thirty accounts.</p>
+<h2>How much goes home?</h2>
+<p>Give each permitted material change its <a href="strip.html">thermal weight</a>. A hold gathers the whole weight of blocked and declined proposals. Count it once. Now condition on just the sizes. On these five occasions a hold has more weight than either slip.</p>
+<table id="dist">
+<thead><tr><th>Position</th><th>Histories</th><th>Weight</th><th aria-label="Relative weight"></th></tr></thead>
+<tbody></tbody></table>
+<small>The weights here always refer to all the histories with the given sizes. Select a position to inspect its histories above.</small>
+<p id="summary"></p>
+<p>For a single open row two signed changes have weight 1/18 each. Write <i>P</i> for the total weight of keeping the same sizes on this attempt. Conditional on this match the mean change is zero and its mean square is 1/(9<i>P</i>).</p>
+<p>Nothing in the size law consults the displacement. At fixed sizes the changes at the five opportunities therefore have product weights after conditioning on the whole size record. All the cross terms vanish. Add five contributions to obtain the mean square in the table. A load, a spring or a condition on the final position could change that calculation.</p>
+<details>
+<summary>Keep the entire distribution</summary>
+<p>Put a letter <i>u</i> on a positive slip and its inverse on a negative slip. Write <i>H</i> for the weight of the hold in units of one signed slip. At an opportunity here, the contribution to the calculation is</p>
+<blockquote>(H + u + u⁻¹) / (H + 2).</blockquote>
+<p>Multiply the five expressions. The coefficient of <i>u</i> to the power <i>x</i> gives the conditional weight at position <i>x</i>. For counts replace each numerator by 1 + <i>u</i> + <i>u</i>⁻¹ and drop the denominators. If several rows are open at once, give each its own letter and add their pairs to the same numerator. Only one row can move per attempt.</p>
+<p>The calculation uses integer powers of <i>z</i> = exp(−1/18) for the thermal factors. The table rounds the results for display. Keeping just the number of each kind of factor is enough to recover the final distribution. Permuting the factors can change the first opportunity to slip.</p>
+</details>
+<h2 id="carry">What survives the next attempt?</h2>
+<p>Open the middle row by growing site 7 in 122. Require two slips, then shrink 7 again. After the first slip the square of the displacement is one. Erase the sign. A further positive slip could give a square of four or zero.</p>
+<p>Give both continuations their thermal weights instead. For every possible starting displacement <i>x</i>,</p>
+<blockquote>((x + 1)² + (x − 1)²) / 2 = x² + 1.</blockquote>
+<p>The old square suffices. Alternating directions would have brought the row home for certain and erased the growth of the mean square.</p>
+<p>There is a limit to the bargain. Stop just before attempt 134. Take eight layers at −4 and seven at −1, or fifteen at −3. Either population fits the sizes. Both give a total square of 135. Give each the same last operation. Only the first population has any way of reaching zero.</p>
+<p><a href="parley.html">Parley</a> can now check the calculations at successive cuts. Try the <a href="https://github.com/Protonk/ordinary/blob/main/parley/examples/carry.lisp">study</a> with <code>deno task parley --proof parley/examples/carry.lisp</code>.</p>
+<h2 id="showing">Where does the rest of the picture come from?</h2>
+<p>The window keeps the <a href="../opening.js">first 160 size changes and repetitions</a> of the <a href="https://github.com/Protonk/ordinary/tree/16b0fefa557801fbca9ea8d7aa7e3dd47d4e92eb">previous showing</a>. It continues from the last configuration, 1649. There is no interruption to the material or the sun.</p>
+<p>For each configuration, keep accounts for all the possible next sizes. On arrival, credit each account its share of a step. Take the largest balance and deduct one step from it. After 65,536 such departures start keeping separate accounts for the last <em>two</em> configurations. Later use three, and so on. The <a href="../showing.js">rule</a> never asks whether the layer moved.</p>
+<p>In the limit the frequency of each fixed, finite word of sizes agrees with the active equilibrium law. That leaves a lot of freedom on a short visit. Here are the conditional mean squares per attempt for the million attempts immediately following the opening, and the limiting rates. Each row starts this calculation at displacement zero.</p>
+<table>
+<thead><tr><th>Row</th><th>Million attempts</th><th>Limit</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0.0011853</td><td>0.0016380</td></tr>
+<tr><td>1</td><td>0.0013589</td><td>0.0014830</td></tr>
+<tr><td>2</td><td>0.0016441</td><td>0.0016380</td></tr>
+</tbody>
+</table>
+<p>The outside rows have equal limiting rates. In this run one is still about 28% short. The <a href="https://github.com/Protonk/ordinary/blob/main/studies/showing.md">argument and limitations</a> concern word frequencies at fixed length. They give no deadline for a particular reading.</p>
+<footer><a href="expedition.html">Expedition</a><a href="../material.js">Weights</a><a href="../current.js">Displacement</a><a href="proofs/Carry.lean">Lean</a></footer>
+</main>
+<script type="module" src="current-desk.js"></script>
+</html>

@@ -5,32 +5,60 @@
 <title>ordinary · Where did the change happen?</title>
 <link rel="stylesheet" href="style.css">
 <style>
-#sample {font-variant-numeric:tabular-nums}
-#sample td:last-child {text-align:right}
-#sites{overflow-wrap:anywhere}
+.panel{font-variant-numeric:tabular-nums}
+#rank{background:transparent;border:1px solid #958e85;padding:.55rem;width:100%;color:var(--ink)}
+#choose label{flex:1 1 8rem;min-width:0}
+#choose{align-items:end;gap:.5rem}
+#choose button{padding:.52rem .62rem}
+#choose span{display:flex;gap:.5rem}
+#bits{white-space:nowrap}
+#limit{display:block;max-height:6rem;overflow:auto}
+#error{color:var(--rust)}
+#error:empty{display:none}
+#count,#bits{font-size:1.15rem;color:var(--rust)}
+#reading{min-height:2.9em}
+#step{flex:auto;min-width:5rem}
+.row{display:flex;gap:2px;margin:.4rem 0 1.1rem}
+.row i{flex:1;height:clamp(.85rem,3vw,1.6rem);background:#e6dfd2}
+.row .large{background:var(--blue)}
+.row .latest{background:#f4d4be;box-shadow:inset 0 0 0 2px var(--rust)}
+button:disabled{cursor:default}
 </style>
 <header><a href="../">ordinary</a><nav><a href="expedition.html">Expedition</a><a href="returns.html">Six moves home</a><a href="matter.html#width">Wider strips</a></nav></header>
 <main>
 <h1>Where did the change happen?</h1>
 <p>Watch a wide strip through a very good instrument. One site has just shrunk. We know which row, what it did to the energy and even which neighbours could now change. How many bits would it take to tell us where the site was?</p>
 <blockquote>In a long thermal run, the missing information per reversal that leaves the gates unchanged can average almost the entire address.</blockquote>
-<p>The <a href="returns.html">short returns</a> give a worst case and a numerical rate on the original twelve sites. Here is a size law for typical histories. Nobody has to wait for a strip to return to a special preparation.</p>
-
-<h2>Try exchanging the sites</h2>
-<p>Take a row of several thousand sites. Separate it into bins of b consecutive sites. The instrument gets each bin count, all three bond totals, signed checkerboard score and every signed slide in every row. Give it the full configuration at the beginning and end. Optionally read every gate after each attempt as well.</p>
+<h2>Eight changes in one row</h2>
+<p>Make three rows of <code>1110</code> repeated, with 1 for a large site. In the middle row shrink the centre of every triplet of ones. At width 32 there are eight such sites. Who went first?</p>
+<p>The instrument has both endpoints. At every attempt it reads the number of large sites in each bin of each row, three bond counts, the signed checkerboard score, every gate and every signed slide. Keep the same record and try another history.</p>
 <div class="panel">
 <div class="controls">
-<label>Width<select id="width"><option>512</option><option selected>4096</option><option>16384</option><option>65536</option></select></label>
-<label>Sites per bin<select id="bin"><option value="all">Whole row</option><option>512</option><option>128</option><option>16</option><option>1</option></select></label>
-<label><input id="mask" type="checkbox" checked>Read gates</label>
-<button id="again">Next trial</button>
+<label>Width<select id="width"><option>16</option><option selected>32</option><option>512</option><option>4096</option><option>16384</option><option>65536</option></select></label>
+<label>Sites per bin<select id="bin"><option value="all">Whole row</option><option>512</option><option>128</option><option>16</option><option>8</option><option>4</option><option>1</option></select></label>
 </div>
-<table id="sample"><tbody id="stats"></tbody></table>
-<p id="sites"></p>
+<p><span id="count"></span> <span id="noun">compatible histories</span> · <span id="bits"></span> to identify one</p>
+<form class="controls" id="choose">
+<label>Rank<input id="rank" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"></label>
+<button type="submit">Go</button><span><button type="button" id="back">Previous</button><button type="button" id="next">Next</button><button type="button" id="last">Last</button></span>
+</form>
+<small role="alert" id="error"></small>
+<details><summary>Which ranks can I use?</summary>
+<p>Order the histories by the column of the first change, then the second, and so on. The bins go from left to right. Ranks start at zero. The last rank is</p><code id="limit"></code></details>
+<div class="controls"><label for="step">Attempt <output id="time" for="step"></output></label><input type="range" min="0" id="step"></div>
+<small>Rank zero · <span id="first-caption"></span></small>
+<div id="first" class="row" role="img"></div>
+<small>Selected rank · <span id="selected-caption"></span></small>
+<div id="selected" class="row" role="img"></div>
+<small>Blue sites are large. The outline marks the last change. Columns and bins start at zero. On wide strips each view follows its own change.</small>
+<p id="reading"></p>
 <p id="agreement" aria-live="polite"></p>
-<small>Three rows, bath energy 1.5. Each trial uses a reproducible pseudorandom preparation and one block of proposals. Bits below are log₂ of a count, rounded. The experiment certifies a subset of paths, with no estimate of equilibrium from the sample. The probability theorem uses fresh draws.</small>
 </div>
-<p>The two calculations start from the same sites and use the same acceptance draws. The second reverses the order of the addresses in every exchangeable group. It replays all the attempts from scratch. Each changed entry describes a real material reversal.</p>
+<h3>Why the count is exact</h3>
+<p>The endpoints differ at exactly as many sites as there are attempts. Each must reverse once. A hold, a slip or a return would leave too little time.</p>
+<p>The chosen sites are four columns apart. At each one all four orthogonal neighbours and both diagonal contacts stay large. The gate is open and each neighbour retains another facilitator. Shrinking loses 4½ units of bond energy. The elastic term can rise by less than one. Every order therefore goes downhill at every step. All changes have the same checkerboard parity. The record reveals only which bin changed.</p>
+<p>For width W and one bin per row the count is (W/4)!. Divide a row into bins of b sites, with b a multiple of four. Each bin contributes (b/4)! orders independently, giving ((b/4)!)<sup>W/b</sup>. With individual sites there is only one. The smallest fixed-length tag has as many bits as the last rank, with zero bits for one history.</p>
+<p>For the ideal uniform proposal law each route has weight (3W + 6)<sup>−W/4</sup>. The instrument visits routes by integer rank. This particular preparation establishes a count. The next result asks about typical records under a thermal measure.</p>
 
 <h2>The size law</h2>
 <p>Use the original rules on m = HW sites, even W ≥ 4 and H ≥ 2, at fixed positive temperature. Let b divide W. Supply the readings just described after every attempt. For n attempts let M be the number of possible material paths with this record and these endpoints. Let h be the limiting conditional entropy per attempt of the path given that information. Logs in this study are base two.</p>
@@ -61,7 +89,7 @@
 <p>Here e is Euler’s number. The entropy uses the proportions j/J among eligible slots. Count an empty block as zero. A label needs at most log(500m/b) bits of entropy for the class within an interval. Specify the interval by ℓ ones, a zero and ℓ branch bits. This costs 2ℓ + 1. Mean prefix code length bounds entropy from above, by applying Jensen to the code weights 2<sup>−length</sup> divided by their probabilities.</p>
 <p>Finally J log J ≥ J log L − L/(e ln 2) and L ≥ m/2. Divide by L and take stationary expectations. The loss from p log b is at most</p>
 <blockquote>1/(e ln 2) + log(1000e) + 1 + 2 × 7 &lt; 28.</blockquote>
-<p>Complete blocks can be changed independently because the endpoints agree. Their average charges converge almost surely and in mean to their equilibrium values. Indeed the nonempty spin chain is finite, irreducible and aperiodic, and so is its L-step sampling. Each block uses fresh randomness given its initial state. A bounded leftover makes no difference. These observations give both lower bounds.</p>
+<p>Complete blocks can be changed independently because the endpoints agree. Their average charges converge almost surely and in mean to their equilibrium values. Indeed the nonempty spin chain is finite, irreducible and aperiodic, and so is its L-step sampling. Given the entering spin, the measure of a block is the product of its successive transition weights. A bounded leftover makes no difference. These observations give both lower bounds.</p>
 <details><summary>Why both limits exist even for a fixed start</summary>
 <p>Cut a record between two attempts. Concatenating paths with the actual middle spin gives a subset of all compatible paths. Thus log M is superadditive over consecutive intervals along the realised trajectory.</p>
 <p>The same holds for the negative log conditional probability of the actual path given the tape and spin endpoints. For each reading y, let K<sub>y</sub>(s,t) be the joint probability of that reading and next spin t given s. For the whole path divide the endpoint entry of the product of the K matrices by the product of their individual entries along the path. This is the reciprocal conditional probability. Cutting the matrix product and retaining just the actual middle spin can only reduce the numerator, while the denominator factors exactly.</p>
@@ -73,7 +101,7 @@
 <p>One extra scalar closes that gap. Report the total chance of a hold at every site configuration visited. Then the weight of any whole path can be multiplied out from the tape alone. Each reversal has its energy increment and a proposal factor 1/Q, each signed slide has weight 1/Q, and all holds have their reported probabilities. All survivors now have the same weight.</p>
 </details>
 <p>For a fixed number of rows, even giving away everything except the within-row addresses leaves a leading log W bits per accepted reversal when gates are withheld. With only the single exact population, replacing W by HW in the elementary upper bound costs at most log H more per reversal. With slides hidden as well, charge up to log(2H + 1) for every step without a reversal. Both charges stay bounded for fixed height. The <a href="roses.html">two marks on the sill</a> can help read that population. They cannot restore the addresses.</p>
-<footer><a href="shuffle.js">Exchange calculation</a><a href="returns.html">Twelve-site bounds</a><a href="expedition.html">Expedition</a></footer>
+<footer><a href="orders.js">Ranked histories</a><a href="shuffle.js">Exchange calculation</a><a href="returns.html">Twelve-site bounds</a><a href="expedition.html">Expedition</a></footer>
 </main>
-<script type="module" src="width.js"></script>
+<script type="module" src="width.js?orders"></script>
 </html>

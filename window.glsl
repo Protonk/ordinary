@@ -2,7 +2,10 @@
 precision highp float;
 uniform vec2 size;
 uniform vec3 sun;
-uniform float strain, joint;
+uniform float strain, joint, relief;
+#ifdef RUBY
+uniform float bend;
+#endif
 uniform sampler2D rose, lime;
 uniform vec4 camera;       // corner on screen, stone units per pixel, rise
 uniform vec3 projection;   // displacement along the sill, perspective tilt
@@ -10,12 +13,7 @@ uniform vec4 stone;        // width, sill height, depth, projected drop
 out vec4 color;
 
 float sq(float x) {return x*x;}
-float hash(vec2 p) {
-  vec3 a = fract(p.xyx*vec3(.1031,.103,.0973));
-  a += dot(a, a.yzx+33.33);
-  return fract((a.x+a.y)*a.z);
-}
-vec3 rock(vec2 p) {return textureLod(lime,p/664.,0.).rgb-.5;}
+vec3 rock(vec2 p) {return relief*(textureLod(lime,p/664.,0.).rgb-.5);}
 
 vec2 pane(vec2 p) {
   return .5 + (p-vec2(272.,458.))/(544.*(1.+.088*strain));
@@ -49,6 +47,20 @@ vec3 windowLight(vec2 p, float rim) {
 vec3 beam(vec2 s, vec3 grain) {
   float height = s.y/sun.y;
   vec2 p = vec2(s.x-height*sun.x,stone.y+height);
+#ifdef RUBY
+  // Bend only the beam through the ruby with two bubbles.
+  // Trace back along u. Its derivative gives the change in ray density.
+  float density = 1.;
+  if (bend != 0.) {
+    float scale = 1. + .088*strain;
+    vec2 r = p - vec2(272. + 136.*scale, 458. - 246.*scale);
+    float w = 1. - smoothstep(7.,24.,abs(r.y));
+    float t = clamp((abs(r.x)-8.)/28.,0.,1.);
+    float a = height*bend*w;
+    p.x -= a*(1.-t*t*(3.-2.*t));
+    density += a*sign(r.x)*6.*t*(1.-t)/28.;
+  }
+#endif
   vec3 cord = rock(1.86*p);
   float aperture = min(height,stone.x-p.x)-18.;
   vec2 uv = pane(p + grain.rb*vec2(3.,5.) + cord.rg*3.);
@@ -58,7 +70,11 @@ vec3 beam(vec2 s, vec3 grain) {
   vec3 haze = glass(uv,lod+2.1);
   return (2.44*c*c*smoothstep(-width,width,aperture)
      + .29*haze*haze*smoothstep(-width*4.,width*4.,aperture))
-     * sun.z * max(.16,1.+.84*cord.g+.65*cord.r);
+     * sun.z * max(.16,1.+.84*cord.g+.65*cord.r)
+#ifdef RUBY
+     * density
+#endif
+     ;
 }
 
 // One block joint crosses the sill and continues down the rounded nose.
@@ -134,6 +150,5 @@ void main() {
   light += .022*exp(-dot(offset,offset))*vec3(.7,.78,1.)+vec3(.0011,.0011,.0025);
   light *= 1.-1.03*dot(uv-.5,uv-.5);
   vec3 rgb=pow(1.-exp(-light*1.22),vec3(.50));
-  rgb += .024*(hash(gl_FragCoord.xy)-.5);
   color=vec4(rgb,1.);
 }

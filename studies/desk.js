@@ -1,8 +1,8 @@
 import { bit, states } from '../material.js';
-import { sunlight } from '../light.js';
+import { sunlight } from '../light.js?accounts';
 import { all, compatible, first, knowledge, pair, verdict } from './histories.js';
 import { board } from './board.js';
-import { camera } from './meter.js?sill';
+import { camera } from './meter.js?accounts';
 const get = (id) => document.getElementById(id);
 const labels = ['Flow first', 'Crystal first', 'Flow only', 'Crystal only', 'Together', 'Neither'];
 function update() {

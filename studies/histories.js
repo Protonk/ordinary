@@ -1,7 +1,7 @@
 // Enumerate the support, without weighting more probable paths more heavily.
 // Slip and hold have identical effects on all readings in this experiment.
 import { bit, moves, states } from '../material.js';
-import { initial } from '../light.js';
+import { initial } from '../opening.js';
 
 export const horizon = 3;
 export function histories(start = initial, length = horizon) {

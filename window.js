@@ -1,5 +1,5 @@
-import { windowSitting } from './light.js?slow';
-import { painter } from './painter.js?sill';
+import { windowSitting } from './light.js?ruby';
+import { painter } from './painter.js?ruby';
 
 const canvas = document.querySelector('canvas');
 let draw;
@@ -13,14 +13,14 @@ async function prepare() {
     canvas.style.visibility = 'hidden';
   }
 }
-const sample = windowSitting();
+const sample = windowSitting({ ruby: canvas.hasAttribute('data-ruby') });
 let seconds = 0, stamp, previous = -1;
 function frame(now) {
   if (!draw) return;
   if (stamp !== undefined) seconds += (now - stamp) / 1000;
   stamp = now;
   // 1536 exactly representable phases. A slow display may miss exposures.
-  // The sampler still performs every intervening material attempt.
+  // The showing advances through every intervening size transition.
   const exposure = Math.floor(seconds * 32);
   if (exposure !== previous) {
     draw(sample(exposure / 32));

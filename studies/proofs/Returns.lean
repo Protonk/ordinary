@@ -131,3 +131,130 @@ theorem late {R : Type} (save : List Letter → R)
   rw [← rightAnswer u, ← rightAnswer v, sameTape, sameTape, n, e]
 
 end Ordinary
+
+
+/-!
+Use the definitions of legality and order from ordinary. This theorem
+covers every finite concatenation of the four words. It does not need
+an assumption on the weights. The Python search for the weaker promise
+and the seed census are separate computations.
+-/
+namespace Ordinary.Astra
+
+-- a says the early fork ordered. b says the late fork ordered.
+def fork (x : Bool) := if x then 634 else 1146
+def six (x : Letter) :=
+  [fork x.1, fork x.1 + 128, fork x.1, 1658, fork x.2, 122]
+def contact (s : Nat) : Bool := cell s 9 == 1 && cell s 10 == 0
+def view (s : Nat) := ((record s).1, (record s).2.1, (record s).2.2.1, (record s).2.2.2.1)
+def path (w : List Letter) := 122 :: w.flatMap six
+
+-- In particular, the two instantaneous tests need not agree at step two.
+theorem tape (x : Letter) :
+    legal 122 (six x) = true ∧ (six x).getLast? = some 122 ∧
+    (six x).map view = (six (false,false)).map view ∧
+    (six x).map ordered = [x.1,false,x.1,false,x.2,false] ∧
+    (six x).map contact = [x.1,x.1,x.1,false,x.2,false] := by
+  rcases x with ⟨a,b⟩
+  cases a <;> cases b <;> decide +kernel
+
+def latch (seen : Bool) : List Bool → List Bool
+  | [] => []
+  | x::xs => (seen || x) :: latch (seen || x) xs
+
+theorem agree (w : List Letter) (seen : Bool) :
+    latch seen ((w.flatMap six).map contact) =
+    latch seen ((w.flatMap six).map ordered) := by
+  induction w generalizing seen with
+  | nil => rfl
+  | cons x w ih =>
+    simp only [List.flatMap_cons, List.map_append, (tape x).2.2.2.2,
+      (tape x).2.2.2.1, List.cons_append, List.nil_append, latch]
+    rcases x with ⟨a,b⟩
+    cases a <;> cases b <;> cases seen <;> simp [ih]
+
+-- Equality after every attempt, including the initial preparation.
+theorem everyReading (w : List Letter) :
+    latch false ((path w).map contact) = latch false ((path w).map ordered) := by
+  change false :: latch false ((w.flatMap six).map contact) =
+         false :: latch false ((w.flatMap six).map ordered)
+  rw [agree]
+
+-- The equal-time pairs agree even with complete anonymous snapshots.
+def framePair (x y : Letter) :=
+  (List.zip (six x) (six y)).map fun (s,t) => (min s t, max s t)
+def visits (x : Letter) := ((six x).filter ordered).length
+def ever (x : Letter) : Nat := if (six x).any ordered then 1 else 0
+
+theorem swap :
+    framePair (false,true) (true,false) = framePair (false,false) (true,true) ∧
+    visits (false,true) + visits (true,false) = 3 ∧
+    visits (false,false) + visits (true,true) = 3 ∧
+    ever (false,true) + ever (true,false) = 2 ∧
+    ever (false,false) + ever (true,true) = 1 := by
+  decide +kernel
+
+-- Distinguish a first arrival (634) from two prefixes of the AA
+-- trajectory before its first arrival (initial 122 and fourth 1658).
+theorem forceTwo (i : Nat) (hi : i < 12) :
+    cell 634 i = cell 122 i ∨ cell 634 i = cell 1658 i := by
+  have h : ∀ j : Fin 12, cell 634 j.val = cell 122 j.val ∨
+      cell 634 j.val = cell 1658 j.val := by decide +kernel
+  exact h ⟨i,hi⟩
+
+-- Count a visit in either part of the actual material word.
+def seen (w : List Letter) : Bool := (w.flatMap six).any ordered
+
+theorem joinSeen (past future : List Letter) :
+    seen (past ++ future) = (seen past || seen future) := by
+  simp [seen]
+
+theorem silent (w : List Letter) :
+    seen w = false ↔ w = List.replicate w.length (false,false) := by
+  induction w with
+  | nil => decide
+  | cons x w ih =>
+    have localTest : (six x).any ordered = (x.1 || x.2) := by
+      rcases x with ⟨a,b⟩
+      cases a <;> cases b <;> decide +kernel
+    have h : seen (x :: w) = ((six x).any ordered || seen w) := by simp [seen]
+    rw [h, localTest]
+    rcases x with ⟨a,b⟩
+    cases a <;> cases b <;> simp [ih, List.replicate_succ]
+
+-- If a single clear continuation remains possible, any correct mark must
+-- separate pasts on the two sides of the threshold.
+theorem distinguish {Tag : Type} (save : List Letter → Tag) (read : Tag → List Letter → Bool)
+    (admit promise : List Letter → Prop)
+    (correct : ∀ p f, admit p → promise f → read (save p) f = seen (p ++ f))
+    {p q f : List Letter} (hp : admit p) (hq : admit q)
+    (hf : promise f) (clear : seen f = false) (diff : seen p ≠ seen q) :
+    save p ≠ save q := by
+  intro same
+  have h := correct p f hp hf
+  rw [same, correct q f hq hf, joinSeen, joinSeen, clear] at h
+  exact diff (by simpa using h.symm)
+
+-- Exact zero-bit bargain on arbitrary sets of pasts and continuations.
+-- If all promised futures order, always say yes. Otherwise all admitted
+-- pasts must already agree about order.
+theorem withoutTag (admit promise : List Letter → Prop) :
+    (∃ read : List Letter → Bool, ∀ p f, admit p → promise f → read f = seen (p ++ f)) ↔
+    (∀ f, promise f → seen f = true) ∨ (∃ v, ∀ p, admit p → seen p = v) := by
+  constructor
+  · rintro ⟨read, h⟩
+    by_cases hf : ∃ f, promise f ∧ seen f = false
+    · obtain ⟨f, ok, clear⟩ := hf
+      right
+      refine ⟨read f, fun p hp => ?_⟩
+      simpa [joinSeen, clear] using (h p f hp ok).symm
+    · left
+      intro f ok
+      cases hcase : seen f with
+      | true => rfl
+      | false => exact (hf ⟨f,ok,hcase⟩).elim
+  · rintro (all | ⟨v,h⟩)
+    · exact ⟨fun _ => true, fun p f _ hf => by simp [joinSeen, all f hf]⟩
+    · exact ⟨fun f => v || seen f, fun p f hp _ => by rw [joinSeen, h p hp]⟩
+
+end Ordinary.Astra
