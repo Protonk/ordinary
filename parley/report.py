@@ -191,7 +191,13 @@ def describe(data, req, result, verbose):
                 yield f"Clear return {show(data.paths[i])}"
 
 
-def wire(word, fields):
+def wire(word, fields, fmt):
+    if fmt[0] == "mantissa":
+        if len(word) == 1:
+            return f"bin {word[0]}"
+        from .radix import Number
+        a, b, c, d = word
+        return f"normalized magnitude {Number(Fraction(a,b), Fraction(c,d))}"
     n, d, *flags = word
     return " ".join([str(Fraction(n, d)), *(f"{k}={v}" for k,v in zip(fields, flags, strict=True))])
 
@@ -206,15 +212,23 @@ def describe_precision(data, req, result, verbose):
     sweep = len(trials) > 1
     fmts = list(formats(spec))
     if sweep or result["beyond"]:
-        widths = [int(next(s[2] for s, t in zip(f[1:], spec[1:]) if len(t) == 4))
-                  if spec[0] == "via" else int(f[2]) for f in fmts]
+        bins = spec[0] == "mantissa"
+        if spec[0] == "via":
+            axis = next(i for i, f in enumerate(spec[1:], 1) if len(f) == 4)
+            widths = [int(f[axis][2]) for f in fmts]
+        else:
+            widths = [int(f[1 if bins else 2]) for f in fmts]
         works = [w for w,t in zip(widths, trials)
                  if (not t["wrong"] if reader == "resume" else t["bits"] <= int(reader[1]))]
-        yield f"{count}. Successful precisions in the sweep · {ranges(works) or 'none'}."
+        unit = "bin count" if bins else "precision"
+        yield f"{count}. Successful {unit}s in the sweep · {ranges(works) or 'none'}."
         if result["beyond"]:
             start = 1 + max((w for w in widths if w not in works), default=widths[0]-1)
-            yield f"Every precision from {start} onward works."
-            if verbose:
+            yield f"Every {unit} from {start} onward works."
+            if verbose and bins:
+                yield f"  Nonzero normalized magnitudes have log gaps ≥ 1/{widths[-1]}."
+                yield "  Increasing order · " + ", ".join(result["beyond"])
+            elif verbose:
                 for x, (a,b) in zip(values, result["beyond"]):
                     yield f"  {x} stays in [{a}, {b}] at every precision ≥ {widths[-1]}."
         if not verbose:
@@ -238,25 +252,27 @@ def describe_precision(data, req, result, verbose):
             yield "Tail fields sent · " + (", ".join(sent) or "none") + "."
             if "sticky" in (fmt[2:] or FLAGS) and "sticky" not in sent:
                 yield "Reconstruct sticky as 1. Every input has a nonzero √2 coefficient."
+                if reader == "resume":
+                    yield "A tie is impossible. Guard alone decides nearest rounding."
         if reader == "resume":
             if trial["wrong"]:
                 i, j = trial["wrong"]
                 got = answer(resume(words[i], fmt), req.questions[j])
-                yield (f"{values[i]} → {wire(words[i], sent)}. {show(req.questions[j])} "
+                yield (f"{values[i]} → {wire(words[i], sent, fmt)}. {show(req.questions[j])} "
                        f"gives {got} instead of {targets[i][j]}.")
             else:
                 yield f"Arithmetic agrees on {count}."
             if verbose:
                 for x, w, row in zip(values, words, targets):
                     got = tuple(answer(resume(w, fmt), q) for q in req.questions)
-                    yield f"  {x} → {wire(w, sent)} → {show(got)}. Exact {show(row)}."
+                    yield f"  {x} → {wire(w, sent, fmt)} → {show(got)}. Exact {show(row)}."
             continue
         n = trial["bits"]
         yield f"Minimum {n} extra bit{'s' if n != 1 else ''} for {count}."
         for table, block in zip(tables(words, targets), trial["blocks"], strict=True):
             if "offers" not in block and not verbose:
                 continue
-            yield f"  Read {wire(table.state, sent)}."
+            yield f"  Read {wire(table.state, sent, fmt)}."
             for i, tag in zip(table.past, block["code"]):
                 yield f"    {values[i]} needs {show(targets[i])} · full mark {tag}"
             for j, offer in enumerate(block.get("offers", [])):

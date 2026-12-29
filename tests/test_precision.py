@@ -18,6 +18,7 @@ from parley.syntax import parse
 
 EXAMPLE = Path("parley/examples/precision.lisp").read_text()
 ROUTES = Path("parley/examples/routes.lisp").read_text()
+MANTISSA = Path("parley/examples/mantissa.lisp").read_text()
 
 
 def trials(record, i):
@@ -82,11 +83,17 @@ class Precision(unittest.TestCase):
     def test_sticky_is_an_input_promise(self):
         write, read = self.instruments(0, 5)
         q = ("value", ("nearest","2","7"))
-        for h, word, result in [(8,(1,1,0,1),1), (7,(1,1,1,0),F(65,64))]:
+        for h, word, result in [(8,(1,1,0),1), (7,(1,1,1),F(65,64))]:
             self.assertEqual(write(Number(1, F(1, 1 << h))), (word, 0))
             self.assertEqual(read(word, 0, q), Number(result))
             with self.assertRaises(ValueError):
                 read((*word, 1), 0, q)  # no extra slot
+        # At six bits only R distinguishes the two digit answers.
+        self.assertEqual(trials(self.records[0], 7)[0]["bits"], 1)
+        write, read = self.instruments(0, 8)
+        for h, r, result in [(8,0,5), (7,1,1)]:
+            self.assertEqual(write(Number(1, F(1,1 << h))), ((1,1,0,r),0))
+            self.assertEqual(read((1,1,0,r), 0, ("digit","dec")), result)
         # Same G and R. S must return when a rational precursor is possible.
         self.assertEqual(trials(self.records[3], 0)[0]["bits"], 1)
         write, read = self.instruments(3, 1)
@@ -116,7 +123,8 @@ class Precision(unittest.TestCase):
 
     def test_proof_rendering_and_replay(self):
         records = json.loads(json.dumps(self.records))
-        with patch("parley.precision.plan", side_effect=AssertionError("review called solver")):
+        with patch("parley.precision.plan", side_effect=AssertionError("review called solver")), \
+             patch("parley.precision.beyond", side_effect=AssertionError("review searched for endpoints")):
             out = StringIO()
             with redirect_stdout(out):
                 self.assertTrue(run(self.studies, records, verbose=True)[1])
@@ -174,6 +182,58 @@ class Precision(unittest.TestCase):
         self.assertTrue(ok)
         self.assertEqual(data.size, 2)
         self.assertEqual(positions(data), (ROOT,))
+
+    def test_mantissa_boundaries(self):
+        study, other = parse(MANTISSA)
+        data, rec, ok = examine(study)
+        self.assertTrue(ok)
+        self.assertEqual([i for i,t in enumerate(trials(rec, 2), 1) if t["bits"]],
+                         [*range(1, 210), 418, 419])
+        for n, bins in [(200,[0]), (210,[0,1]), (417,[0,1]), (418,[1]), (419,[1]), (420,[1,2])]:
+            self.assertEqual([b["state"][0] for b in trials(rec, 2)[n-1]["blocks"]], bins)
+        self.assertEqual(rec["requests"][2]["evidence"]["beyond"], list(map(str, positions(data))))
+        # At 420 the observations differ but the log gap bound still fails.
+        shorter = parse(MANTISSA.replace("1 421", "420 420"))[0]
+        _, short_record, ok = examine(shorter)
+        self.assertTrue(ok)
+        scope = short_record["requests"][2]["evidence"]
+        self.assertEqual(scope["beyond"], [])
+        scope["beyond"] = list(map(str, positions(data)))
+        with self.assertRaisesRegex(ValueError, "insufficient mantissa gap"):
+            examine(shorter, short_record)
+        write, read = agree_precision(study, rec, 0)
+        for x in positions(data):
+            self.assertEqual(read(*write(x), ("value",)), x)
+        # One bin index is the entire observation.
+        write, read = agree_precision(study, rec, 2, trial=419)
+        for x, b, digit in zip(positions(data), [1,2], [5,1]):
+            self.assertEqual(write(x), ((b,),0))
+            self.assertEqual(read((b,), 0, ("digit","dec")), digit)
+        rec["requests"][2]["evidence"]["beyond"].reverse()
+        with self.assertRaises(ValueError):
+            examine(study, rec)
+        _, other_rec, _ = examine(other)
+        write, read = agree_precision(other, other_rec, 1)
+        self.assertEqual(write(1)[0], write(10)[0])
+        self.assertEqual(read(*write(10), ("value",)), Number(10))
+        for bad in ["resume (mantissa)", "(decode 0) (mantissa 0)", "(decode 0) (mantissa 1 4)"]:
+            with self.assertRaises(ValueError):
+                parse(MANTISSA.replace("(decode 0) (mantissa)", bad))
+
+    def test_no_free_sign_decade_or_negative_zero(self):
+        study = parse("""(study magnitudes (admit walk 0 () (inc) (dec) (inc double double inc double))
+          (weigh any) (apparatus exact)
+          (require (precision (decode 2) (mantissa)) (value))
+          (require (precision (decode 2) (mantissa 200)) (value))
+          (design (precision (decode 2) (mantissa 1 4)) (value)))""")[0]
+        _, rec, ok = examine(study)
+        self.assertTrue(ok)
+        for i in (0,1):
+            write, read = agree_precision(study, rec, i)
+            self.assertEqual(len({write(x)[0] for x in [1,-1,10]}), 1)
+            self.assertNotEqual(write(0)[0], write(1)[0])
+            self.assertEqual(read(*write(-1), ("value",)), Number(-1))
+        self.assertEqual(rec["requests"][2]["evidence"]["beyond"], [])
 
     def test_reject_ambiguous_contracts(self):
         for before, after in [

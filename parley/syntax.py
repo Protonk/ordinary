@@ -187,6 +187,11 @@ def precision(form, weights):
         case _:
             raise ValueError("use (decode bits) or resume")
     match fmt:
+        case ("mantissa", *bins):
+            if (reader == "resume" or len(bins) > (2 if mode == "design" else 1)
+                    or any(not natural(k) for k in bins)
+                    or (len(bins) == 2 and int(bins[0]) > int(bins[1]))):
+                raise ValueError("decode an exact mantissa or use positive increasing bin counts")
         case ("grs", p, *flags):
             from .radix import FLAGS
             if (not natural(p) or flags != [f for f in FLAGS if f in flags]

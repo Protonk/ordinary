@@ -89,6 +89,15 @@ def split(x, base, p):
     return x.scale(1/unit), unit
 
 
+def normalized(x):
+    """Exact coordinate for equality of base-ten log mantissas. Zero is separate."""
+    sign = x.sign()
+    if not sign:
+        return x
+    y = x.scale(sign)
+    return y.scale(Fraction(10)**-place(y, 10))
+
+
 def rounded(x, mode, base, p):
     """Round the magnitude once, then restore the sign. At a tie choose
     the even multiple of the local spacing, including at a radix power.
@@ -112,18 +121,21 @@ def rounded(x, mode, base, p):
 FLAGS = ("guard", "round", "sticky")
 
 
-def tail(x, p, *, sticky=True):
-    """Read the prefix and the next two bits. Optionally test the rest."""
+def tail(x, p, *, depth=3):
+    """Read the prefix and the first depth fields of G, R, S."""
+    if not 0 <= depth <= 3:
+        raise ValueError("unknown tail depth")
     sign = x.sign()
     if not sign:
-        return Fraction(0), (0, 0, 0) if sticky else (0, 0)
+        return Fraction(0), (0,)*depth
     y, unit = split(x.scale(sign), 2, p)
-    four = y.scale(4)
-    m = four.floor()
-    flags = ((m >> 1) & 1, m & 1)
-    if sticky:
-        flags += (int(four != Number(m)),)
-    return sign*(m // 4)*unit, flags
+    places = min(depth, 2)
+    extended = y.scale(1 << places)
+    m = extended.floor()
+    flags = tuple((m >> j) & 1 for j in reversed(range(places)))
+    if depth == 3:
+        flags += (int(extended != Number(m)),)
+    return sign*(m >> places)*unit, flags
 
 
 def finish(prefix, p, g, r, s):

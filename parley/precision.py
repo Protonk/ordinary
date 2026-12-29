@@ -6,7 +6,7 @@ import json
 
 from .carry import Slips
 from .futures import Table, encode
-from .radix import FLAGS, ROOT, Number, advance, answer, finish, tail
+from .radix import FLAGS, ROOT, Number, advance, answer, finish, normalized, tail
 from .syntax import show
 
 
@@ -39,6 +39,10 @@ def positions(data):
 
 def formats(spec):
     """Expand the one allowed finite sweep, including inside a route."""
+    if spec[0] == "mantissa" and len(spec) == 3:
+        for n in range(int(spec[1]), int(spec[2])+1):
+            yield ("mantissa", str(n))
+        return
     route = spec[1:] if spec[0] == "via" else (spec,)
     for i, step in enumerate(route):
         if step[0] != "grs" and len(step) == 4:
@@ -49,21 +53,29 @@ def formats(spec):
     yield spec
 
 
-def fields_sent(fmt, values):
+def fields_sent(fmt, values, reader):
     if fmt[0] != "grs":
         return ()
     fields = fmt[2:] or FLAGS
     # Every nonzero coefficient of √2 precludes *every* finite binary
     # expansion. A rounded step in the past can invalidate the premise.
     if fields[-1] == "sticky" and all(x.b for x in values):
-        return fields[:-1]
+        # Nearest rounding cannot encounter a tie. A decoder may still
+        # have a question that uses R, so keep it when requested there.
+        return ("guard",) if reader == "resume" else fields[:-1]
     return fields
 
 
 def transmit(x, fmt, sent):
-    """Canonical rational wire representation followed by the paid flags."""
+    """Only the agreed observation crosses the cut. Use canonical coordinates."""
+    if fmt[0] == "mantissa":
+        if len(fmt) == 2:
+            return (answer(x, ("bin", fmt[1])),)
+        y = normalized(x)
+        return (y.a.numerator, y.a.denominator, y.b.numerator, y.b.denominator)
     if fmt[0] == "grs":
-        value, bits = tail(x, int(fmt[1]), sticky="sticky" in sent)
+        depth = FLAGS.index(sent[-1])+1 if sent else 0
+        value, bits = tail(x, int(fmt[1]), depth=depth)
         flags = tuple(bits[FLAGS.index(name)] for name in sent)
     else:
         value = advance(x, fmt[1:] if fmt[0] == "via" else (fmt,)).a
@@ -75,9 +87,9 @@ def resume(word, fmt):
     n, d, *flags = word
     value = Fraction(n, d)
     if fmt[0] == "grs":
-        # Only full GRS requests can resume. A missing S is certified one.
-        if len(flags) == 2:
-            flags.append(1)
+        # Only full GRS requests can resume. With S proved one, R is unused.
+        if len(flags) == 1:
+            flags.extend([0, 1])
         return finish(value, int(fmt[1]), *flags)
     return Number(value)
 
@@ -103,7 +115,7 @@ def plan(data, req):
     _, reader, spec = req.operation
     trials = []
     for fmt in formats(spec):
-        sent = fields_sent(fmt, values)
+        sent = fields_sent(fmt, values, reader)
         words = [transmit(x, fmt, sent) for x in values]
         trial = {"format": show(fmt), "sent": list(sent)}
         if reader == "resume":
@@ -125,7 +137,18 @@ def beyond(values, req):
     """A sufficient test for all greater precisions, additional to the sweep."""
     from .radix import cell, enclosure
     _, reader, fmt = req.operation
-    if req.mode != "design" or fmt[0] != "nearest" or len(fmt) != 4:
+    if req.mode != "design":
+        return []
+    if fmt[0] == "mantissa" and len(fmt) == 3:
+        # A log gap of at least 1/n separates every finer pair of bins.
+        # Zero, when present, is always in its own cell.
+        n = int(fmt[2])
+        order = sorted(map(normalized, values), key=lambda x: answer(x, ("bin", n)))
+        powers = [x.power(n) for x in order]
+        if any(Number(b.a-10*a.a, b.b-10*a.b).sign() < 0 for a,b in zip(powers, powers[1:])):
+            return []
+        return list(map(str, order))
+    if fmt[0] != "nearest" or len(fmt) != 4:
         return []
     boxes = [enclosure(x, int(fmt[1]), int(fmt[3])) for x in values]
     if reader == "resume":

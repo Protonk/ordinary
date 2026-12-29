@@ -11,7 +11,10 @@
   (require (precision (decode 1) (nearest 2 8)) (bin 200) (digit dec))
   (require (precision (decode 0) (grs 7 guard)) (digit dec))
   (require (precision resume (grs 7)) (value (nearest 2 7)))
-  (ask     (precision resume (odd 2 10)) (digit dec)))
+  (ask     (precision resume (odd 2 10)) (digit dec))
+  ; At six bits R matters to the digit question, even though S is known.
+  (ask     (precision (decode 0) (grs 6 guard)) (digit dec))
+  (require (precision (decode 0) (grs 6)) (digit dec)))
 
 ; A different preparation moves the two prices apart.
 (study three-more-halves
