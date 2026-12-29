@@ -30,7 +30,7 @@ export async function painter(canvas, fixed = false, controls = false) {
     gl.attachShader(program, sh);
   }
   const [source] = await Promise.all([
-    fetch(new URL('window.glsl?ruby', import.meta.url)).then((r) => r.text()),
+    fetch(new URL('window.glsl?lead', import.meta.url)).then((r) => r.text()),
     texture(gl, 0, 'rose'),
     texture(gl, 1, 'lime'),
     controls && texture(gl, 2, 'plain'),
@@ -39,9 +39,11 @@ export async function painter(canvas, fixed = false, controls = false) {
   // Even with zero bend the extra arithmetic can change the last bit
   // on WebKit. Keep the earlier plates and the responsive window separate.
   const ruby = canvas.hasAttribute('data-ruby');
+  const lead = canvas.hasAttribute('data-lead');
+  const flags = (ruby ? '\n#define RUBY' : '') + (lead ? '\n#define LEAD' : '');
   compile(
     gl.FRAGMENT_SHADER,
-    ruby ? source.replace('#version 300 es', '#version 300 es\n#define RUBY') : source,
+    source.replace('#version 300 es', '#version 300 es' + flags),
   );
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
@@ -52,9 +54,10 @@ export async function painter(canvas, fixed = false, controls = false) {
   const stone = loc('stone');
   gl.uniform1f(loc('joint'), joint);
   const rose = loc('rose'), relief = loc('relief'), angle = loc('bend');
+  const shift = loc('bow');
   gl.uniform1i(loc('lime'), 1);
   let width, height;
-  return ({ sun, strain, bend = 0 }, { plain = false, smooth = false } = {}) => {
+  return ({ sun, strain, bend = 0, bow = 0 }, { plain = false, smooth = false } = {}) => {
     if (!controls && (plain || smooth)) throw Error('Surface controls unavailable');
     gl.uniform1i(rose, plain ? 2 : 0);
     gl.uniform1f(relief, smooth ? 0 : 1);
@@ -77,6 +80,8 @@ export async function painter(canvas, fixed = false, controls = false) {
     gl.uniform1f(dilation, strain);
     if (ruby) gl.uniform1f(angle, bend);
     else if (bend !== 0) throw Error('Use the ruby plate to bend the light');
+    if (lead) gl.uniform1f(shift, bow);
+    else if (bow !== 0) throw Error('Use the moving lead to turn the mounting');
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }

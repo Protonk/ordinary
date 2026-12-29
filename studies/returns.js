@@ -28,7 +28,7 @@ export const trace = (word) => [start, ...word.flatMap(([f, l]) => block(f, l))]
 
 export function observe(s, channel) {
   const a = states[s];
-  // The earlier strain-only study and the two inputs to Figure 1.
+  // The earlier strain-only study and the two counts of the held-lead study.
   if (channel === 'light') return a.large;
   if (channel === 'optical') return a.large + ':' + a.contacts;
   if (channel === 'energy') return a.large + ':' + a.bonds;
