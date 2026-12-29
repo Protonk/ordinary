@@ -14,6 +14,15 @@ The light takes 48 seconds to come round again. The glass keeps going.
 Watch the patch of red at the joint in the sill. The [camera](site/sill.js)
 keeps to the lower right corner in both portrait and landscape.
 
+## [When the ruby does nothing](studies/ruby.md)
+
+In the [trial window](http://127.0.0.1:8010/studies/ruby-window.html) one
+ruby can bend the light a little. For one passage the bend stays exactly
+zero. Its seven photographs admit 792 starting arrangements if the ruby
+was fixed, four if it could respond. [Try the same pictures with both
+instruments](http://127.0.0.1:8010/studies/ruby.html#quiet) or run
+`deno run experiments/ruby.mjs`. The trial leaves Figure 1 alone.
+
 ## [Five opportunities](site/studies/current.html)
 
 At 1,000 viewing seconds, 243 material histories agree on every one of the
@@ -171,8 +180,8 @@ displacement update, separation of the forecast recurrence and
 recovery from partial observations in the local exchange experiment. The general
 statistical proofs are in the linked studies.
 
-Figure 1 and the full window take eight visible seconds per model attempt.
-The optical studies keep one attempt per second. Both start 9½ attempts in
+Figure 1, the full window and the ruby trial take eight visible seconds per model attempt.
+The earlier optical studies keep one attempt per second. Both clocks start 9½ attempts in
 and repeat the same 48 seconds of sunlight. The window shows one sixth of
 the change from the opening strain on the measuring plate. Physical time
 is uncalibrated.

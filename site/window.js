@@ -1,5 +1,5 @@
-import { windowSitting } from './light.js?accounts';
-import { painter } from './painter.js?waves';
+import { windowSitting } from './light.js?ruby';
+import { painter } from './painter.js?ruby';
 
 const canvas = document.querySelector('canvas');
 let draw;
@@ -13,7 +13,7 @@ async function prepare() {
     canvas.style.visibility = 'hidden';
   }
 }
-const sample = windowSitting();
+const sample = windowSitting({ ruby: canvas.hasAttribute('data-ruby') });
 let seconds = 0, stamp, previous = -1;
 function frame(now) {
   if (!draw) return;

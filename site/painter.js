@@ -30,13 +30,19 @@ export async function painter(canvas, fixed = false, controls = false) {
     gl.attachShader(program, sh);
   }
   const [source] = await Promise.all([
-    fetch(new URL('window.glsl?waves', import.meta.url)).then((r) => r.text()),
+    fetch(new URL('window.glsl?ruby', import.meta.url)).then((r) => r.text()),
     texture(gl, 0, 'rose'),
     texture(gl, 1, 'lime'),
     controls && texture(gl, 2, 'plain'),
   ]);
   compile(gl.VERTEX_SHADER, vertex);
-  compile(gl.FRAGMENT_SHADER, source);
+  // Even with zero bend the extra arithmetic can change the last bit
+  // on WebKit. Keep the ordinary shader and the trial separate.
+  const ruby = canvas.hasAttribute('data-ruby');
+  compile(
+    gl.FRAGMENT_SHADER,
+    ruby ? source.replace('#version 300 es', '#version 300 es\n#define RUBY') : source,
+  );
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
@@ -45,10 +51,10 @@ export async function painter(canvas, fixed = false, controls = false) {
   const camera = loc('camera'), projection = loc('projection');
   const stone = loc('stone');
   gl.uniform1f(loc('joint'), joint);
-  const rose = loc('rose'), relief = loc('relief');
+  const rose = loc('rose'), relief = loc('relief'), angle = loc('bend');
   gl.uniform1i(loc('lime'), 1);
   let width, height;
-  return ({ sun, strain }, { plain = false, smooth = false } = {}) => {
+  return ({ sun, strain, bend = 0 }, { plain = false, smooth = false } = {}) => {
     if (!controls && (plain || smooth)) throw Error('Surface controls unavailable');
     gl.uniform1i(rose, plain ? 2 : 0);
     gl.uniform1f(relief, smooth ? 0 : 1);
@@ -69,6 +75,8 @@ export async function painter(canvas, fixed = false, controls = false) {
     }
     gl.uniform3fv(light, sun);
     gl.uniform1f(dilation, strain);
+    if (ruby) gl.uniform1f(angle, bend);
+    else if (bend !== 0) throw Error('Use the ruby plate to bend the light');
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }

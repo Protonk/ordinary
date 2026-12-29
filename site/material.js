@@ -6,15 +6,15 @@ const right = (i) => i % 4 === 3 ? i - 3 : i + 1;
 const left = (i) => i % 4 === 0 ? i + 3 : i - 1;
 
 export function measure(s) {
-  let large = 0, bragg = 0, bonds = 0, bands = 0, mobile = 0;
+  let large = 0, bragg = 0, contacts = 0, diagonal = 0, bands = 0, mobile = 0;
   for (let i = 0; i < sites; ++i) {
     const b = bit(s, i);
     large += b;
     bragg += (2 * b - 1) * ((i + (i >> 2)) % 2 ? -1 : 1);
-    if (bit(s, right(i)) === b) bonds++;
+    if (bit(s, right(i)) === b) contacts++;
     if (i < 8) {
-      if (bit(s, i + 4) === b) bonds++;
-      if (bit(s, right(i) + 4) === b) bonds += .25;
+      if (bit(s, i + 4) === b) contacts++;
+      if (bit(s, right(i) + 4) === b) diagonal++;
     }
     // The facilitator does not include the site itself.
     if (
@@ -27,10 +27,12 @@ export function measure(s) {
   for (let j = 0; j < 3; j++) if (((s >> (4 * j)) & 15) === 15) bands |= 1 << j;
   const strain = (large - 6) / 6;
   const elastic = 3 * (1 - strain * strain);
+  const bonds = contacts + diagonal / 4;
   return {
     large,
     strain,
     elastic,
+    contacts,
     bonds,
     energy: elastic + bonds,
     energy12: 12 * bonds + large * (12 - large),

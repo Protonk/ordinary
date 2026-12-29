@@ -3,6 +3,9 @@ precision highp float;
 uniform vec2 size;
 uniform vec3 sun;
 uniform float strain, joint, relief;
+#ifdef RUBY
+uniform float bend;
+#endif
 uniform sampler2D rose, lime;
 uniform vec4 camera;       // corner on screen, stone units per pixel, rise
 uniform vec3 projection;   // displacement along the sill, perspective tilt
@@ -44,6 +47,20 @@ vec3 windowLight(vec2 p, float rim) {
 vec3 beam(vec2 s, vec3 grain) {
   float height = s.y/sun.y;
   vec2 p = vec2(s.x-height*sun.x,stone.y+height);
+#ifdef RUBY
+  // The trial bends only the beam through the ruby with two bubbles.
+  // Trace back along u. Its derivative gives the change in ray density.
+  float density = 1.;
+  if (bend != 0.) {
+    float scale = 1. + .088*strain;
+    vec2 r = p - vec2(272. + 136.*scale, 458. - 246.*scale);
+    float w = 1. - smoothstep(7.,24.,abs(r.y));
+    float t = clamp((abs(r.x)-8.)/28.,0.,1.);
+    float a = height*bend*w;
+    p.x -= a*(1.-t*t*(3.-2.*t));
+    density += a*sign(r.x)*6.*t*(1.-t)/28.;
+  }
+#endif
   vec3 cord = rock(1.86*p);
   float aperture = min(height,stone.x-p.x)-18.;
   vec2 uv = pane(p + grain.rb*vec2(3.,5.) + cord.rg*3.);
@@ -53,7 +70,11 @@ vec3 beam(vec2 s, vec3 grain) {
   vec3 haze = glass(uv,lod+2.1);
   return (2.44*c*c*smoothstep(-width,width,aperture)
      + .29*haze*haze*smoothstep(-width*4.,width*4.,aperture))
-     * sun.z * max(.16,1.+.84*cord.g+.65*cord.r);
+     * sun.z * max(.16,1.+.84*cord.g+.65*cord.r)
+#ifdef RUBY
+     * density
+#endif
+     ;
 }
 
 // One block joint crosses the sill and continues down the rounded nose.

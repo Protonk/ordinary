@@ -61,6 +61,19 @@ are preserved with their instruments. See [the studies and inventory](../site/st
   field respectively, so these contrasts alone cannot isolate any one bubble
   or scratch.
 
+## A silent ruby · 28 December 2026
+
+* We went looking for two visits when the same light would tell different
+  stories at the joint. The opening preserved at `cbca7b8` supplied them at
+  20 and 836 viewing seconds. The trial makes one ruby sensitive to the
+  number of equal neighbours on the strip. At the end of each passage a
+  site has grown. Both changes take the strip out of checkerboard order.
+* Looking for an acquisition of order sent us back to 540–588 seconds.
+  The bend is zero throughout this passage. Precisely the same photographs
+  permit a reconstruction if the ruby could have responded. An earlier
+  exposure at 68 seconds distinguishes the two proposed instruments.
+  These are selections from a known record. [Calculation and controls](ruby.md).
+
 ## Independent challenges
 
 Reviewers here were separate AI workers. There has been no external peer review.
