@@ -31,6 +31,10 @@ def examine(study, record=_NEW):
     if study.family == "walk":
         from .precision import walk
         data = walk(study)
+    elif study.family == "laps":
+        from .rulers import Laps, native_laps
+        n = int(study.record)
+        data = Laps(n, native_laps(n))
     else:
         data = load(study.family, study.record, study.apparatus).restrict(study.conditions)
     identity = data.identity()

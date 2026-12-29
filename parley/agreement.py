@@ -175,3 +175,50 @@ def agree_precision(study, record, request, trial=None, choices=None):
         return transmit(x, fmt, sent), tags[x]
 
     return write, read
+
+
+def agree_ruler(study, record, request, choices=None):
+    """Compile one checked agreement. Return a writer and a stand-alone reader.
+
+    write(path) -> word, tag. read(word, tag) -> instrument. The reader may
+    be sent away before a path is chosen. Its public tables are fixed then.
+    """
+    from .calibration import experiment
+    from .precision import tables
+    from .ruler_reader import Reader, instrument
+
+    if type(request) is not int or not 0 <= request < len(study.requests):
+        raise ValueError("unknown request")
+    req = study.requests[request]
+    if req.operation[0] != "ruler":
+        raise ValueError("expected a ruler request")
+    data, checked, _ = examine(study, record)
+    result = checked["requests"][request]["evidence"]
+    trial = experiment(data, req)
+    source = req.operation[1]
+    scale = trial.rulers[0].scale
+    blocks = {tuple(b["state"]): b for b in result["blocks"]}
+    selected = _selection(blocks, choices, _word)
+    marks, replies = {}, {}
+    for table in tables(trial.words, trial.targets):
+        word = table.state
+        deal = selected.get(word, blocks[word])
+        columns = deal.get("columns", range(len(req.questions)))
+        for i, tag in zip(table.past, deal["code"], strict=True):
+            if tag == -1:
+                continue
+            marks[trial.paths[i]] = word, tag
+            if isinstance(source, tuple) and source[1] != "key":
+                replies[word, tag] = instrument(scale, trial.length, req.questions,
+                                                trial.targets[i], columns)
+
+    def write(path):
+        key = _path(path)
+        if key not in marks:
+            raise ValueError("history outside the ruler agreement")
+        return marks[key]
+
+    reference = trial.rulers[0] if source == "supplied" else None
+    reader = Reader(scale, trial.length, req.questions, source, reference,
+                    frozenset(marks.values()), replies)
+    return write, reader

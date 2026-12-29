@@ -95,6 +95,9 @@ def review_mean(data, values, result):
 def review(data, req, result):
     ensure(isinstance(result, dict) and "kind" in result, "missing evidence kind")
     op = req.operation[0]
+    if op == "ruler":
+        from .check_rulers import check
+        return check(data, req, result)
     if op == "precision":
         from .check_precision import check
         return check(data, req, result)

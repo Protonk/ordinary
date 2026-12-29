@@ -214,8 +214,56 @@ def precision(form, weights):
     return Request(mode, op, questions, weights)
 
 
+def ruler(form, family, weights):
+    from .rulers import parse_label
+
+    match form:
+        case ("ask" | "require" | "design" as mode, ("ruler", source, *budget) as op, q, *more):
+            questions = (q, *more)
+        case _:
+            raise ValueError("expected a ruler request")
+    if weights != "any" or family not in ("laps", "slips"):
+        raise ValueError("departure rulers require laps or slips and any weights")
+    match source:
+        case "supplied" | "retained":
+            if budget or mode == "design":
+                raise ValueError("ask or require a fixed ruler without a tag")
+        case ("rebuild", survivor):
+            if len(budget) != int(mode != "design"):
+                raise ValueError("specify a tag budget unless designing")
+            if budget:
+                natural(budget[0])
+            position = "key" if family == "laps" else "net"
+            match survivor:
+                case "film":
+                    pass
+                case str(name) if name == position:
+                    pass
+                case (name, fmt) if name == position:
+                    conversion(fmt)
+                case ("readings", first, *others):
+                    labels = tuple(map(parse_label, (first, *others)))
+                    if len(set(labels)) != len(labels):
+                        raise ValueError("repeated surviving reading")
+                case _:
+                    raise ValueError(f"unknown surviving record {show(survivor)}")
+        case _:
+            raise ValueError("a ruler must be supplied, retained or rebuilt")
+    if questions != (("any",),):
+        labels = set()
+        for item in questions:
+            match item:
+                case ("below", label) if parse_label(label) not in labels:
+                    labels.add(parse_label(label))
+                case _:
+                    raise ValueError("promise distinct below questions or one (any)")
+    return Request(mode, op, questions, weights)
+
+
 def action_request(form, family, record, weights):
     op = form[1] if isinstance(form, tuple) and len(form) >= 2 else None
+    if family == "laps" or (isinstance(op, tuple) and op[:1] == ("ruler",)):
+        return ruler(form, family, weights)
     if family == "walk" or (family == "slips" and isinstance(op, tuple) and op[:1] == ("precision",)):
         return precision(form, weights)
     if family == "slips" or (isinstance(op, tuple) and op[:1] == ("carry",)):
@@ -239,9 +287,18 @@ def parse(text):
                         raise ValueError("start at sqrt2 or a reduced rational")
                     for path in conditions:
                         instructions(path)
+                elif family == "laps":
+                    if conditions or device != "exact" or not natural(record):
+                        raise ValueError("expected one positive native grid size")
                 elif family == "slips":
-                    if conditions or device != "exact" or (record != "window" and not natural(record)):
+                    if device != "exact" or (record != "window" and not natural(record)):
                         raise ValueError("expected an exact slip study of positive length")
+                    if conditions:
+                        match conditions:
+                            case [("net", str(x))] if re.fullmatch(r"0|-?[1-9][0-9]*", x):
+                                pass
+                            case _:
+                                raise ValueError("supply one integer final displacement")
                 elif family not in ("astra", "home") or record not in ("strain", "rows+bonds", "gates"):
                     raise ValueError(f"{name} has an unknown admission rule")
                 if (weights, device) not in (("any", "exact"), ("thermal", "exact"),
@@ -249,11 +306,13 @@ def parse(text):
                     raise ValueError(f"{name} has incompatible weights and apparatus")
                 if device == "recorded-census" and (family, record) != ("astra", "rows+bonds"):
                     raise ValueError("the seed census requires (admit astra rows+bonds)")
-                if family != "walk":
+                if family in ("astra", "home"):
                     for item in conditions:
                         if question(item)[0] != "at":
                             raise ValueError("admission conditions must be individual readings")
                 requests = tuple(action_request(a, family, record, weights) for a in (action, *rest))
+                if family == "slips" and conditions and any(r.operation[0] != "ruler" for r in requests):
+                    raise ValueError("only ruler requests admit a conditioned slip record")
                 if device == "recorded-census" and any(r.operation != ("mean",) for r in requests):
                     raise ValueError("a census cannot license independent continuations")
                 if device == "exact" and any(r.operation == ("mean",) and r.mode == "require"

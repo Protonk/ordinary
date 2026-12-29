@@ -66,7 +66,9 @@ def ranges(indices):
 
 def describe(data, req, result, verbose):
     kind = result["kind"]
-    if kind == "precision":
+    if kind == "ruler":
+        yield from describe_ruler(data, req, result, verbose)
+    elif kind == "precision":
         yield from describe_precision(data, req, result, verbose)
     elif kind == "carry":
         yield from describe_chain(data, req, result["steps"], verbose)
@@ -280,3 +282,35 @@ def describe_precision(data, req, result, verbose):
                                  for i, tag in zip(table.past, offer["code"]) if tag >= 0)
                 promised = " ".join(show(req.questions[k]) for k in offer["columns"])
                 yield f"    Offer {j} · {paid} for {promised}."
+
+
+def describe_ruler(data, req, result, verbose):
+    from .calibration import experiment
+    from .precision import tables
+
+    trial = experiment(data, req)
+    cost = result["cost"]
+    yield (f'Departures per history {cost["departures"]} · distinct rulers {cost["rulers"]} · '
+           f'marks per ruler {trial.length}.')
+    yield (f'Surviving integers {cost["fields"]} · possible records {cost["payloads"]} · '
+           f'bits if indexed {cost["payload_bits"]} · extra tag bits {result["bits"]}.')
+    if cost["reply_rows"]:
+        yield f'Public reply rows for the full agreement {cost["reply_rows"]}.'
+    if req.operation[1] == ("rebuild", "key"):
+        yield f'Replay {cost["replay_steps"]} steps from the key and sort.'
+    if cost["query_comparisons"]:
+        yield f'At most {cost["query_comparisons"]} key comparisons per later label.'
+    if req.questions != (("any",),):
+        counts = sorted(set(trial.targets))
+        if len(counts) <= 8:
+            yield f'Counts out of {trial.length} ' + " · ".join(map(show, counts))
+        else:
+            yield f'{len(counts)} distinct answer vectors.'
+    for table, block in zip(tables(trial.words, trial.targets), result["blocks"], strict=True):
+        for i, offer in enumerate(block.get("offers", [])):
+            promised = [show(req.questions[j]) for j in offer["columns"]]
+            yield (f'Offer {i} at {table.state} keeps {len(table.past)-offer["code"].count(-1)}'
+                   f' of {len(table.past)} histories for {" ".join(promised)}.')
+        if verbose:
+            for i, tag in zip(table.past, block["code"], strict=True):
+                yield f'{trial.paths[i]} → record {table.state}, tag {tag}, answer {trial.targets[i]}'
