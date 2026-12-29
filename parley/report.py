@@ -79,3 +79,25 @@ def describe(data, req, result, verbose):
             yield f"All seeds {observed}. Difference {observed-target}. Counts {data.seeds}."
             if verbose:
                 yield f"Signed change {result['difference']} / {sum(data.seeds)*len(values)}."
+    elif kind == "memory":
+        from .futures import tables
+        cut, bits = result["cut"], result["bits"]
+        yield f"After attempt {cut} keep {bits} extra bit{'s' if bits != 1 else ''}."
+        for table, block in zip(tables(data, req), result["blocks"]):
+            if "offers" not in block and not verbose:
+                continue
+            count = len(table.past)
+            yield f"State {table.state} · {count} pasts · {len(table.columns)} future demands"
+            if verbose:
+                for i, p in enumerate(table.past):
+                    yield f"  {show(p)} saves {block['code'][i]}"
+            for item in block.get("offers", []):
+                columns = item["columns"]
+                n = count - item["code"].count(-1)
+                yield f"  • Keep {n}/{count} pasts for {len(columns)}/{len(table.columns)} demands."
+                if verbose:
+                    yield "    Tags (−1 excludes the past) " + show(tuple(item["code"]))
+                if len(columns) <= 6 or verbose:
+                    for col in columns:
+                        suffix, q = table.futures[col]
+                        yield f"    {show(suffix)} → {show(req.questions[q])}"

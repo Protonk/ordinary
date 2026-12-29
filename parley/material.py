@@ -14,6 +14,17 @@ class Support:
     uphill: tuple[int, ...]
     seeds: tuple[int, ...]
 
+    def restrict(self, conditions):
+        if not conditions:
+            return self
+        keep = [i for i,p in enumerate(self.paths)
+                if all(self.test(event)(p[int(t)]) for _,t,event in conditions)]
+        if not keep:
+            raise ValueError("admission conditions exclude every path")
+        return Support(tuple(self.paths[i] for i in keep), self.ordered, self.opened,
+                       tuple(self.uphill[i] for i in keep), tuple(self.seeds[i] for i in keep)
+                       if self.seeds else ())
+
     def test(self, event):
         if event == "ordered":
             return self.ordered.__contains__

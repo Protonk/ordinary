@@ -1,6 +1,7 @@
 """Propose finite evidence. Neither CLI policy nor source text enters a calculation."""
 from collections import Counter
 from . import arithmetic as a
+from . import futures
 
 
 def latch_inputs(op):
@@ -49,6 +50,8 @@ def price(data, values):
 
 
 def solve(data, request):
+    if request.operation[0] == "keep":
+        return futures.plan(data, request)
     if request.operation[0] == "latch":
         return latch(data, request)
     values = data.scores(request.questions[0])

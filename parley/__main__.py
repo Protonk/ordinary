@@ -18,12 +18,12 @@ def run(studies, receipt=None, quiet=False, verbose=False):
     if receipt is not None:
         ensure(isinstance(receipt, list) and len(receipt) == len(studies), "different studies")
     for k, study in enumerate(studies):
-        binding = [study.name, study.family, study.record, study.weights, study.apparatus]
+        binding = [study.name, study.family, study.record, study.weights, study.apparatus, *map(show,study.conditions)]
         if receipt is not None:
             ensure(receipt[k]["study"] == binding, "study changed")
             prior = receipt[k]["requests"]
             ensure(len(prior) == len(study.requests), "request count changed")
-        data = load(study.family, study.record, study.apparatus)
+        data = load(study.family, study.record, study.apparatus).restrict(study.conditions)
         if not quiet:
             print(f"\n{' · '.join(binding)} · {len(data.paths)} histories")
         answers = []

@@ -1,0 +1,100 @@
+"""Exhaustive controls on past selection, requested futures and code books."""
+from copy import deepcopy
+from itertools import combinations, product
+from pathlib import Path
+import unittest
+
+from parley.__main__ import run
+from parley.futures import Table, decode, offers, tables
+from parley.material import load
+from parley.review import review
+from parley.semantics import solve
+from parley.syntax import parse
+
+
+def subsets(items):
+    for size in range(len(items)+1):
+        yield from combinations(items, size)
+
+
+def brute(table, budget):
+    # Try each restricted population with every possible assignment of tags.
+    possible = set()
+    for rows in subsets(range(len(table.past))):
+        for tags in product(range(2**budget), repeat=len(rows)):
+            testable = frozenset(j for j, col in enumerate(table.columns)
+                                 if all(x != y or col[i] == col[k]
+                                        for i,x in zip(rows,tags) for k,y in zip(rows,tags)))
+            possible.add((testable,len(rows)))
+    return {(cols,n) for cols,n in possible
+            if not any(cols <= more and n <= m and (cols,n) != (more,m) for more,m in possible)}
+
+
+def summary(plans):
+    return {(frozenset(p["columns"]), len(p["code"])-p["code"].count(-1)) for p in plans}
+
+
+def study(body, record="rows+bonds"):
+    return parse(f"(study test (admit astra {record}) (weigh any) (apparatus exact) {body})")[0]
+
+
+class Futures(unittest.TestCase):
+    def test_tradeoff(self):
+        studies = parse(Path("parley/examples/futures.lisp").read_text())
+        report, valid = run(studies, quiet=True)
+        self.assertTrue(valid)
+        self.assertEqual([r["evidence"]["bits"] for r in report[0]["requests"]], [1,0,1,2,2])
+        data = load("astra","rows+bonds","exact")
+        for i in (0,4):
+            req = studies[0].requests[i]
+            tab, = tables(data,req)
+            plans = report[0]["requests"][i]["evidence"]["blocks"][0]["offers"]
+            self.assertEqual(summary(plans),brute(tab,int(req.operation[2])))
+            for plan in plans:
+                for k,tag in enumerate(plan["code"]):
+                    if tag != -1:
+                        for c in plan["columns"]:
+                            self.assertEqual(decode(tab,plan["code"],tag,c),tab.columns[c][k])
+        self.assertEqual(sorted((len(p["columns"]),4-p["code"].count(-1)) for p in plans),
+                         [(1,4)]*3+[(2,3)]*2+[(3,2)])
+
+    def test_arbitrary_columns(self):
+        for a,b in product(range(8), repeat=2):
+            cols = tuple(tuple((x>>j)&1 for j in range(4)) for x in (a,b,5))
+            t = Table(0,tuple(range(4)),(),cols)
+            for budget in (0,1):
+                deals,_ = offers(t,budget)
+                self.assertEqual(summary(deals),brute(t,budget))
+
+    def test_receipt_does_not_trust_solver(self):
+        data = load("astra","rows+bonds","exact")
+        req = study("(ask (keep 6 1) (at 1 ordered) (at 5 ordered) (ever ordered))").requests[0]
+        result = solve(data,req)
+        for key in ("cover","offers","code"):
+            bad = deepcopy(result)
+            bad["blocks"][0][key].pop()
+            with self.assertRaises(ValueError):
+                review(data,req,bad)
+        bad = deepcopy(result)
+        bad["blocks"][0]["offers"][0]["code"] = [0]*4
+        with self.assertRaises(ValueError):
+            review(data,req,bad)
+
+    def test_all_cuts(self):
+        data = load("astra","strain","exact")
+        for cut in range(7):
+            req = study(f"(design (keep {cut}) (first ordered) (visits open))","strain").requests[0]
+            result = solve(data,req)
+            self.assertTrue(review(data,req,result))
+            for table, block in zip(tables(data,req), result["blocks"]):
+                for i,tag in enumerate(block["code"]):
+                    for j,col in enumerate(table.columns):
+                        self.assertEqual(decode(table,block["code"],tag,j), col[i])
+
+    def test_deny_lookahead_or_vacuity(self):
+        with self.assertRaises(ValueError):
+            study("(ask (keep 4 0) (when (at 1 ordered) (ever ordered)))")
+        for script in [study("(ask (keep 4 0) (when (at 6 ordered) (ever ordered)))"),
+                       study("(design (keep 3) (ever ordered))", "rows+bonds (at 6 ordered)")]:
+            with self.assertRaises(ValueError):
+                run([script], quiet=True)

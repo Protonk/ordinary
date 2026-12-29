@@ -18,6 +18,7 @@ class Study:
     weights: str
     apparatus: str
     requests: tuple[Request, ...]
+    conditions: tuple
 
 
 def forms(text):
@@ -67,6 +68,27 @@ def question(form):
 
 def request(form, weights):
     match form:
+        case ("ask" | "require" | "design" as mode, ("keep", cut, *budget) as op, q, *others):
+            t = number(cut, 6)
+            if weights != "any" or len(budget) != int(mode != "design"):
+                raise ValueError("keep needs any weights, a cut and a bit budget unless designing")
+            if budget:
+                token = budget[0]
+                if not (isinstance(token, str) and re.fullmatch(r"0|[1-9][0-9]*",token)):
+                    raise ValueError("expected a nonnegative bit budget")
+            questions = (q, *others)
+            if len(set(questions)) != len(questions):
+                raise ValueError("repeated future question")
+            for item in questions:
+                match item:
+                    case ("when", ("at", time, _) as guard, body):
+                        question(guard)
+                        if int(time) <= t:
+                            raise ValueError("a future guard must be strictly after the cut")
+                        question(body)
+                    case _:
+                        question(item)
+            return Request(mode, op, questions)
         case ("ask" | "require" | "design" as mode, tuple() as op, q):
             q = question(q)
         case _:
@@ -91,7 +113,7 @@ def parse(text):
     result = []
     for form in forms(text):
         match form:
-            case ("study", str(name), ("admit", family, record), ("weigh", weights),
+            case ("study", str(name), ("admit", family, record, *conditions), ("weigh", weights),
                   ("apparatus", device), action, *rest):
                 if family not in ("astra", "home") or record not in ("strain", "rows+bonds", "gates"):
                     raise ValueError(f"{name} has an unknown admission rule")
@@ -100,8 +122,11 @@ def parse(text):
                     raise ValueError(f"{name} has incompatible weights and apparatus")
                 if device == "all-seeds" and (family, record) != ("astra", "rows+bonds"):
                     raise ValueError("the seed census requires (admit astra rows+bonds)")
+                for item in conditions:
+                    if question(item)[0] != "at":
+                        raise ValueError("admission conditions must be individual readings")
                 requests = tuple(request(a, weights) for a in [action, *rest])
-                result.append(Study(name, family, record, weights, device, requests))
+                result.append(Study(name, family, record, weights, device, requests, tuple(conditions)))
             case _:
                 raise ValueError("expected a study with name, admission, weights, apparatus and query")
     return result

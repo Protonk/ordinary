@@ -23,6 +23,10 @@ python3 -m parley --verify /tmp/reunion.json
 
 The reader reloads the original admitted histories and checks the proposed evidence without solving for a new formula or searching for a new detector. Supply the same study files on both commands. A change from `ask` to `require` preserves the claim and changes its consequences. Changing the question, apparatus or record invalidates the receipt. The program trusts ordinary's material definitions and the named apparatus. Checking an all-seeds receipt involves the full census again.
 
+## [Histories for futures](FUTURES.md)
+
+Run `deno task parley --proof parley/examples/futures.lisp`. Give the machine a point at which to forget, a memory budget and questions that may be selected later. A failed contract returns the exact trade between retained histories and promised answers. Each offered contract has its own code for the past.
+
 ## A first study
 
 ```lisp

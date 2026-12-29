@@ -14,7 +14,11 @@ The light takes 48 seconds to come round again. The glass keeps going.
 Watch the patch of red at the joint in the sill. The [camera](site/sill.js)
 keeps to the lower right corner in both portrait and landscape.
 
-## [What may I forget?](parley/README.md)
+## [Histories for futures](parley/FUTURES.md)
+
+Run `deno task parley parley/examples/futures.lisp`. Let the glass return home. With one bit left, which questions can you still answer on which histories? Each negotiation produces a code, an exact price and, if necessary, alternative promises.
+
+### [What may I forget?](parley/README.md)
 
 Run `deno task parley` to examine identical photographs, design a detector and see what it costs to give up a clock. Each study names the permitted histories, weights, apparatus and questions. [The executable study](parley/examples/reunion.lisp) can also produce evidence for a separate check.
 
