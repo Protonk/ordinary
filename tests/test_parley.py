@@ -41,10 +41,12 @@ def support():
         return ([sum(sizes[i:i+4]) for i in (0,4,8)] +
                 [sum(sizes[i] == sizes[j] for i,j in contacts)
                  for contacts in (edges,vertical,diagonal)])
-    film = list(map(record, (122,1146,1274,1146,1658,634,122)))
+    reference = list(map(record, (122,1146,1274,1146,1658,634,122)))
     left, right = halves([6,7,6]), halves([6,7,6])
     all_paths = [a+b[-2::-1] for a in left for b in right if a[-1] == b[-1]]
-    return all_paths, [p for p in all_paths if list(map(record,p)) == film]
+    # The halves already fix N. Count H directly against the published table.
+    optical = [p for p in all_paths if [sum(record(s)[3:5]) for s in p] == [8,7,9,7,8,7,8]]
+    return all_paths, optical, [p for p in all_paths if list(map(record,p)) == reference]
 
 
 class Parley(unittest.TestCase):
@@ -61,17 +63,35 @@ class Parley(unittest.TestCase):
                          [{"mask": (1 << 9) | (1 << 10), "on": [[0, 1 << 9]]}])
 
     def test_material(self):
-        paths, four = support()
-        for expected, record in ((paths, "strain"), (four, "rows+bonds")):
+        paths, eight, four = support()
+        for expected, record in ((paths, "strain"), (eight, "optical"), (four, "rows+bonds")):
             data = load("astra", record, "exact")
             self.assertEqual(sorted(expected), sorted(map(list, data.paths)))
             for s in set(itertools.chain(*expected)):
                 self.assertEqual(s in data.ordered, (s ^ 1445).bit_count() in (0,1,2,10,11,12))
-        self.assertEqual([len(four),len(paths)], [4,973])
+        self.assertEqual([len(four),len(eight),len(paths)], [4,8,973])
         self.assertEqual(data.uphill, (39,)*4)
         self.assertEqual(load("astra","gates","exact").paths, (data.paths[3],))
         self.assertEqual(load("home","gates","exact").paths, load("home","rows+bonds","exact").paths)
         self.assertEqual(len(load("home","gates","exact").paths), 4)
+
+    def test_optical(self):
+        data = load("astra", "optical", "exact")
+        self.assertEqual(sorted(data.uphill), [33,39,39,39,39,39,45,51])
+        first = data.scores(("first", "ordered"))
+        self.assertEqual(sorted(first), [-1,-1,1,1,1,1,5,5])
+        for p, t in zip(data.paths, first):
+            self.assertEqual(t, next((i for i,s in enumerate(p) if (s >> 8) & 7 == 2), -1))
+            self.assertEqual(t, next((i for i,s in enumerate(p) if i%2 and (s >> 9) & 1), -1))
+        studies = parse((EXAMPLES/"optical.lisp").read_text())
+        report, passed = run(studies, quiet=True)
+        self.assertTrue(passed)
+        self.assertTrue(run(studies, json.loads(json.dumps(report)), quiet=True)[1])
+        before, after = [r["requests"] for r in report]
+        self.assertEqual([r["verdict"] for r in before], ["met","met"])
+        self.assertEqual([r["verdict"] for r in after], ["unmet","met","met","met","met"])
+        self.assertEqual([after[i]["evidence"]["plans"][0]["mask"] for i in (1,3,4)],
+                         [7 << 8, 1 << 9, 1 << 9])
 
     def test_every_boolean_score(self):
         paths = load("astra","rows+bonds","exact").paths

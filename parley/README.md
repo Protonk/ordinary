@@ -75,7 +75,7 @@ For a browser experiment run `deno task serve` and open [Histories for futures](
 
 Change one word. Replace `ask` with `require` and the calculation fails with a witness. Change `rows+bonds` to `strain` and the last requirement fails too. Replace the fixed latch with `(latch odd 0 2 5 7 8 10)` and it passes on the weaker promise.
 
-- **admit** fixes the specimens. Both promises require state 122 at both ends of six attempts. The exact strain record fixes the counts of large sites to 5, 6, 7, 6, 7, 6, 5. The stronger promise includes each row population and the horizontal, vertical and diagonal counts of equal bonds. All 6 attempts change the population. Every move is an accepted flip and no slip can occur.
+- **admit** fixes the specimens. All three Astra records require state 122 at both ends of six attempts. `strain` fixes the counts of large sites to 5, 6, 7, 6, 7, 6, 5. `optical` also fixes the combined number of equal horizontal and vertical pairs to 8, 7, 9, 7, 8, 7, 8. These are the two exact inputs from the strip to Figure 1. Photographs can lose further information. `rows+bonds` fixes each row population and separate horizontal, vertical and down-right diagonal counts of equal pairs. All six attempts change the population. Every move is an accepted flip and no slip can occur.
 - **weigh** specifies the measure. With `any`, the question must survive every finite population of these paths, allowing arbitrary nonnegative multiplicities. With `thermal`, conditional weights follow the specified proposal and acceptance law. They set the target expectation for a mean or the price of surrendering a class of pasts at a repeated cut.
 - **apparatus** specifies how the computation is done. With `exact` the program uses integer or rational identities. With `recorded-census` it reads the [archived counts](material.py) of surviving records from the earlier replay apparatus. The retired `all-seeds` form is rejected. This is a second measure whose agreement with the target must be checked for each question.
 - **forget labels** tests all rearrangements that preserve every per-attempt histogram of complete states. **latch** proposes a more limited record of one specimen. **mean** computes a thermal expectation and compares it with the census when requested.
@@ -103,9 +103,14 @@ For `(first ordered)` the proposed instrument is a fixed set of site taps and a 
 | Admitted record | Histories | No timing | Odd/even | Full clock |
 |---|---:|---:|---:|---:|
 | Row and bond counts | 4 | 2 | 1 | 1 |
+| Optical inputs | 8 | 3 | 1 | 1 |
 | Strain | 973 | 8 | 6 | 6 |
 
-The unclocked two-site detector sets its bit on site 9 large and site 10 small. Site numbers are zero-based. A visit to 762 can keep the trigger true when instantaneous order has already lapsed. This is why the check is made on the first occurrence.
+Run `deno task parley --proof parley/examples/optical.lisp` to compare the first two rows. The record selects the histories. The detector receives only the tapped sizes and any timing explicitly supplied.
+
+With the diagonal counts fixed, the unclocked detector sets its bit on site 9 large and site 10 small. Site numbers are zero-based. A visit to 762 can keep the trigger true when instantaneous order has already lapsed. This is why the check is made on the first occurrence.
+
+With just the optical inputs the same rule fires at 890 on the return 122, 378, 506, 378, 890, 378, 122. The strip never orders. Require site 8 small as well. To see why all three taps are necessary, compare a first arrival at 634 with 890, 122 and 1658 while the bit is still clear. Each comparison differs at just one site, respectively 8, 9 and 10. If supplied with odd/even timing, the detector can simply watch for site 9 large on an odd move.
 
 Among the 973 returns, exactly 287 order. An unclocked detector reads the six sites 0, 2, 5, 7, 8, 10 of one checkerboard colour and two extra sites 9, 11. It fires when exactly one of the six and exactly one of the extra two are large. With the parity of the attempt, read only those six and fire when precisely one is large on an odd attempt. The independent tests verify both simplified formulas on every admitted path.
 
@@ -115,7 +120,7 @@ Among the 973 returns, exactly 287 order. An unclocked detector reads the six si
 
 ### Who weights the paths?
 
-All four records have the same uphill increments in twelfths of energy and the same proposal multiplicities. With independent draws and fixed positive probabilities for 7, 9 and 10 the common weight is (p₇ p₉ p₁₀)² exp(−39/18). Under that model the common factor cancels exactly. The interpreter checks the factorization before using equal conditional weights. This cancellation is scoped to the four paths.
+The four `rows+bonds` returns have the same uphill increments in twelfths of energy and the same proposal multiplicities. With independent draws and fixed positive probabilities for 7, 9 and 10 the common weight is (p₇ p₉ p₁₀)² exp(−39/18). Under that model the common factor cancels exactly. The interpreter checks the factorization before using equal conditional weights. The four additional `optical` returns have uphill totals 33, 39, 45 and 51. Counting how many order no longer gives the thermal fraction.
 
 For arbitrary admitted records the specified thermal law gives each address weight 1/18. Every licensed six-step path has weight z^u / 18⁶, where z = exp(−1/18) and u is the sum of positive changes in 12 times the energy. We keep the numerator and denominator as integer polynomials. The abbreviated decimal display bounds z between successive alternating sums and rounds powers outwards. Under the strain promise, 287 of 973 paths ever order, but the conditional thermal fraction lies between 0.3923800468 and 0.3923800469. Inspect the coefficients with `--proof`.
 

@@ -2,7 +2,7 @@
 // The slip trials below use the steps with unchanged sizes.
 import { choices, kernel, states, temperature } from '../site/material.js';
 import { opening } from '../site/opening.js';
-import { astra, ledger, trace } from '../site/studies/returns.js';
+import { astra, ledger, observe, trace } from '../site/studies/returns.js';
 
 const population = (s) => states[s].large;
 const energy12 = (s) => states[s].energy12;
@@ -54,6 +54,7 @@ export function experiment(family, record) {
   if (family === 'slips') return slides(record);
   const key = {
     'strain': population,
+    'optical': (s) => observe(s, 'optical'),
     'rows+bonds': rowKey,
     'gates': (s) => rowKey(s) + ':' + states[s].mobile,
   }[record];

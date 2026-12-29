@@ -324,7 +324,8 @@ def parse(text):
                                 pass
                             case _:
                                 raise ValueError("supply one integer final displacement")
-                elif family not in ("astra", "home") or record not in ("strain", "rows+bonds", "gates"):
+                elif family not in ("astra", "home") or record not in (
+                        "strain", "optical", "rows+bonds", "gates"):
                     raise ValueError(f"{name} has an unknown admission rule")
                 if (weights, device) not in (("any", "exact"), ("thermal", "exact"),
                                              ("thermal", "recorded-census")):

@@ -1,5 +1,6 @@
 // Independent preparation and forward search to check the photographic desk.
 import assert from 'node:assert/strict';
+import { experiment } from '../parley/strip.mjs';
 import { deflection, windowSitting } from '../site/light.js';
 import { kernel, states } from '../site/material.js?accounts';
 import { opening } from '../site/opening.js';
@@ -45,7 +46,9 @@ const grid = Array.from({ length: 4096 }, (_, s) => {
 const optical = (path) => path.map((s) => [states[s].strain, deflection(grid[s].h)]);
 assert.deepEqual(pair.map((p) => grid[p[1]].h), [10, 7]);
 assert.notDeepEqual(optical(pair[0]), optical(pair[1]));
-assert.deepEqual(optical(astra[0]), optical(astra[1]));
+for (const p of experiment('astra', 'optical').paths) {
+  assert.deepEqual(optical(p), optical(astra[0]));
+}
 
 const initial = grid.filter(({ n, h }) => n === 4 && h === 6);
 assert.equal(initial.length, 12);

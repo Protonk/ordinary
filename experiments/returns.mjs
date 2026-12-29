@@ -17,6 +17,7 @@ for (const [s, a] of states.entries()) {
   const m = ledger(s);
   assert.equal(m.h + m.v + m.d / 4, a.bonds);
   assert.equal(m.rows.reduce((x, y) => x + y), a.large);
+  assert.equal(observe(s, 'optical'), a.large + ':' + (m.h + m.v));
   assert.deepEqual(m.rows.map((n) => n === 4), [1, 2, 4].map((b) => !!(b & a.bands)));
 }
 
@@ -144,5 +145,26 @@ assert.deepEqual(four.paths.map((p) => p.flatMap((s, t) => states[s].crystal ? [
   [5],
 ]);
 assert.ok(four.paths.every((p) => p[4] === 1658));
+// Reflection across columns 1 and 3 fixes 122 and exchanges 8 with 10
+// in the last row. Only the diagonal part of the ledger can change.
+const mirror = (s) => (s & 0xaaa) | ((s & 0x111) << 2) | ((s & 0x444) >> 2);
+const eight = experiment('astra', 'optical');
+const reflected = four.paths.map((p) => p.map(mirror));
+assert.deepEqual(eight.paths.toSorted(), [...four.paths, ...reflected].toSorted());
+assert.equal(bridges(astra[0], 'optical'), 8n);
+assert.equal(bridges(base, 'optical'), BigInt(experiment('home', 'optical').paths.length));
+const withoutDiagonal = (s) => {
+  const { rows, h, v } = ledger(s);
+  return [rows, h, v, states[s].bands];
+};
+for (const p of eight.paths) {
+  assert.deepEqual(p.map(withoutDiagonal), astra[0].map(withoutDiagonal));
+  assert.equal(ledger(p[4]).d, p[4] === 1658 ? 6 : 4);
+}
+const silent = [122, 378, 506, 378, 890, 378, 122];
+assert.ok(eight.paths.some((p) => p.every((s, i) => s === silent[i])));
+assert.equal(silent.findIndex((s) => states[s].crystal), -1);
+assert.equal(silent.findIndex((s) => (s & 0x600) === 0x200), 4);
+assert.equal(silent.findIndex((s) => (s & 0x700) === 0x200), -1);
 assert.equal(experiment('astra', 'strain').paths.length, 973);
 assert.equal(experiment('home', 'gates').paths.length, 4);
