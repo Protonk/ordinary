@@ -14,6 +14,10 @@ The light takes 48 seconds to come round again. The glass keeps going.
 Watch the patch of red at the joint in the sill. The [camera](site/sill.js)
 keeps to the lower right corner in both portrait and landscape.
 
+## [What may I forget?](parley/README.md)
+
+Run `deno task parley` to examine identical photographs, design a detector and see what it costs to give up a clock. Each study names the permitted histories, weights, apparatus and questions. [The executable study](parley/examples/reunion.lisp) can also produce evidence for a separate check.
+
 ## [The first mathematical expedition](https://protonk.github.io/ordinary/studies/expedition.html)
 
 On an active 16 × 3 strip at thermal equilibrium with bath energy 1.5, a
@@ -84,7 +88,7 @@ Admit all 1,369 three-step spin histories from 122 and 223 fit the film.
 The [observer’s desk](site/studies/histories.html) computes the survivors
 at each delivery and proves a minimum for fixed-site readings on these
 two trials. The [seeded window](site/light.js) is a different, much longer
-trial under the same law. It never plays a scripted witness.
+replay with one fixed generator state. The thermal law assigns weights separately. It never plays a scripted witness.
 
 ## Repeat
 
