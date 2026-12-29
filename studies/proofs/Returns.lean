@@ -136,7 +136,7 @@ end Ordinary
 /-!
 Use the definitions of legality and order from ordinary. This theorem
 covers every finite concatenation of the four words. It does not need
-an assumption on the weights. The Python search for the weaker promise
+an assumption on the weights. The Python search for the strain-only record
 and the seed census are separate computations.
 -/
 namespace Ordinary.Astra
@@ -258,3 +258,260 @@ theorem withoutTag (admit promise : List Letter → Prop) :
     · exact ⟨fun f => v || seen f, fun p f hp _ => by rw [joinSeen, h p hp]⟩
 
 end Ordinary.Astra
+
+/-! Hold fixed the two exact inputs to the window. In this record the
+population changes by one at every attempt, so a hold or slip cannot
+account for any step. Paths omit the fixed preparation, 122. -/
+namespace Ordinary.Optical
+
+def reading (s : Nat) : Nat × Nat :=
+  let (r,h,v,_,_) := record s
+  (r.sum, h + v)
+
+def tape := [(6,7), (7,9), (6,7), (7,8), (6,7), (5,8)]
+
+theorem reference :
+    reading 122 = (5,8) ∧ (Astra.six (false,true)).map reading = tape := by
+  decide +kernel
+
+def Admitted (p : List Nat) : Prop :=
+  legal 122 p = true ∧ p.map reading = tape ∧ (122 :: p).getLast? = some 122
+
+def successors (s : Nat) :=
+  ((List.range 12).filter (gate s)).map (flip s)
+
+def paths (s : Nat) : List (Nat × Nat) → List (List Nat)
+  | [] => if s == 122 then [[]] else []
+  | r :: rs => ((successors s).filter fun t => reading t == r).flatMap fun t =>
+      (paths t rs).map (t :: ·)
+
+theorem mem_successors (s t : Nat) : t ∈ successors s ↔ allowed s t = true := by
+  simp [successors, allowed, List.any_eq_true, and_assoc]
+
+theorem mem_paths (s : Nat) (rs : List (Nat × Nat)) (p : List Nat) :
+    p ∈ paths s rs ↔
+    legal s p = true ∧ p.map reading = rs ∧ (s :: p).getLast? = some 122 := by
+  induction rs generalizing s p with
+  | nil =>
+    cases p <;> by_cases h : s = 122 <;> simp [paths, h, legal]
+  | cons r rs ih =>
+    cases p <;> simp [paths, List.mem_flatMap, mem_successors, legal, ih, and_assoc]
+    grind
+
+def eight : List (List Nat) := [
+  [378,506,378,890,634,122], [378,506,378,890,378,122],
+  [634,762,634,890,634,122], [634,762,634,890,378,122],
+  Astra.six (true,false), Astra.six (true,true),
+  Astra.six (false,false), Astra.six (false,true)]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem enumeration : paths 122 tape = eight := by decide +kernel
+
+theorem census :
+    eight.Nodup ∧ eight.length = 8 ∧
+    eight.map (fun p => (122 :: p).findIdx? ordered) =
+      [some 5, none, some 1, some 1, some 1, some 1, none, some 5] := by
+  decide +kernel
+
+theorem complete (p : List Nat) : Admitted p ↔ p ∈ eight := by
+  rw [← enumeration, mem_paths]
+  rfl
+
+-- Adding the three row counts and the separate h,v,d readings is a
+-- stronger admission. One reading of d at move four already suffices.
+def ledger := (Astra.six (false,true)).map Astra.view
+
+def WithDiagonals (p : List Nat) : Prop :=
+  legal 122 p = true ∧ p.map Astra.view = ledger ∧ (122 :: p).getLast? = some 122
+
+theorem stronger {p} (h : WithDiagonals p) : Admitted p := by
+  refine ⟨h.1, ?_, h.2.2⟩
+  have e := congrArg (List.map (fun v => (v.1.sum, v.2.1 + v.2.2.1))) h.2.1
+  rw [ledger, List.map_map, List.map_map] at e
+  exact e.trans reference.2
+
+def fourthDiagonal (p : List Nat) := (p.map (fun s => (record s).2.2.2.1))[3]?
+
+theorem diagonal {p} (hp : Admitted p) :
+    (WithDiagonals p ↔ fourthDiagonal p = some 6) ∧
+    (fourthDiagonal p = some 6 ∨ fourthDiagonal p = some 4) := by
+  have h : WithDiagonals p ↔ p.map Astra.view = ledger :=
+    ⟨fun g => g.2.1, fun g => ⟨hp.1,g,hp.2.2⟩⟩
+  rw [h]
+  rw [complete] at hp
+  simp only [eight, List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide +kernel
+
+theorem four (p) : WithDiagonals p ↔ ∃ x, p = Astra.six x := by
+  constructor
+  · intro h
+    have hp := stronger h
+    have d := (diagonal hp).1.mp h
+    rw [complete] at hp
+    simp only [eight, List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+    all_goals first | exact ⟨_,rfl⟩ | exact absurd d (by decide +kernel)
+  · rintro ⟨x,rfl⟩
+    rcases x with ⟨a,b⟩
+    cases a <;> cases b <;> unfold WithDiagonals <;> decide +kernel
+
+-- The record restricts admission. Only the current tapped sites can
+-- influence the trigger. Compare the marks from preparation onwards.
+def ReadsOnly (f : Nat → Bool) (sites : List (Fin 12)) : Prop :=
+  ∀ s t, (∀ i ∈ sites, cell s i = cell t i) → f s = f t
+
+def marks (f : Nat → Bool) (p : List Nat) :=
+  Astra.latch false ((122 :: p).map f)
+
+def Correct (admit : List Nat → Prop) (f : Nat → Bool) : Prop :=
+  ∀ p, admit p → marks f p = marks ordered p
+
+def three (s : Nat) : Bool := cell s 8 == 0 && Astra.contact s
+
+theorem blockMarks {p} (hp : Admitted p) (seen : Bool) :
+    Astra.latch seen (p.map three) = Astra.latch seen (p.map ordered) := by
+  rw [complete] at hp
+  simp only [eight, List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> cases seen <;> decide +kernel
+
+theorem works : Correct Admitted three := by
+  intro p hp
+  change false :: Astra.latch false (p.map three) =
+         false :: Astra.latch false (p.map ordered)
+  rw [blockMarks hp]
+
+def reflected := [378,506,378,890,378,122]
+
+theorem falseAlarm :
+    Admitted reflected ∧
+    marks ordered reflected = [false,false,false,false,false,false,false] ∧
+    marks Astra.contact reflected = [false,false,false,false,true,true,true] := by
+  rw [complete]
+  decide +kernel
+
+-- A first arrival on A forces the response to 634, 122 and 1658.
+theorem responses {f} (ok : Correct WithDiagonals f) :
+    f 634 = true ∧ f 122 = false ∧ f 1658 = false := by
+  have h := ok _ ((four _).mpr ⟨(false,true),rfl⟩)
+  have e : marks ordered (Astra.six (false,true)) =
+      [false,false,false,false,false,true,true] := by decide +kernel
+  rw [e] at h
+  simp [marks, Astra.six, Astra.fork, Astra.latch] at h
+  grind
+
+private theorem force {f sites} (read : ReadsOnly f sites) {s t : Nat}
+    (diff : f s ≠ f t) (j : Fin 12)
+    (only : ∀ i : Fin 12, cell s i ≠ cell t i → i = j) : j ∈ sites := by
+  apply Decidable.byContradiction
+  intro miss
+  apply diff
+  apply read
+  intro i hi
+  apply Decidable.byContradiction
+  intro ne
+  exact miss ((only i ne) ▸ hi)
+
+theorem forceTwo {f sites} (ok : Correct WithDiagonals f) (read : ReadsOnly f sites) :
+    9 ∈ sites ∧ 10 ∈ sites := by
+  obtain ⟨yes, a, b⟩ := responses ok
+  exact ⟨force read (show f 634 ≠ f 122 by simp [yes,a]) 9 (by decide +kernel),
+         force read (show f 634 ≠ f 1658 by simp [yes,b]) 10 (by decide +kernel)⟩
+
+theorem forceThree {f sites} (ok : Correct Admitted f) (read : ReadsOnly f sites) :
+    8 ∈ sites ∧ 9 ∈ sites ∧ 10 ∈ sites := by
+  have old : Correct WithDiagonals f := fun p hp => ok p (stronger hp)
+  have yes := (responses old).1
+  have h := ok _ falseAlarm.1
+  rw [falseAlarm.2.1] at h
+  simp [marks, reflected, Astra.latch] at h
+  have no : f 890 = false := by grind
+  exact ⟨force read (show f 634 ≠ f 890 by simp [yes,no]) 8 (by decide +kernel),
+         forceTwo old read⟩
+
+theorem twoTaps (sites : List (Fin 12)) :
+    (∃ f, Correct WithDiagonals f ∧ ReadsOnly f sites) ↔ 9 ∈ sites ∧ 10 ∈ sites := by
+  constructor
+  · rintro ⟨_,ok,read⟩
+    exact forceTwo ok read
+  · rintro ⟨a,b⟩
+    refine ⟨Astra.contact, ?_, ?_⟩
+    · intro p hp
+      obtain ⟨x,rfl⟩ := (four p).mp hp
+      simpa [marks, Astra.path] using Astra.everyReading [x]
+    · intro s t h
+      unfold Astra.contact
+      erw [h 9 a, h 10 b]
+      rfl
+
+theorem threeTaps (sites : List (Fin 12)) :
+    (∃ f, Correct Admitted f ∧ ReadsOnly f sites) ↔
+    8 ∈ sites ∧ 9 ∈ sites ∧ 10 ∈ sites := by
+  constructor
+  · rintro ⟨_,ok,read⟩
+    exact forceThree ok read
+  · rintro ⟨a,b,c⟩
+    refine ⟨three, works, ?_⟩
+    intro s t h
+    unfold three Astra.contact
+    erw [h 8 a, h 9 b, h 10 c]
+    rfl
+
+-- The odd/even input is an extra wire. Index zero is preparation.
+theorem withParity {p} (hp : Admitted p) :
+    Astra.latch false ((122 :: p).zipIdx.map
+      (fun (s,i) => i % 2 == 1 && cell s 9 == 1)) = marks ordered p := by
+  rw [complete] at hp
+  simp only [eight, List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide +kernel
+
+-- No reset of the bit at a boundary. Each block must actually come
+-- home to 122. Repetition of the optical readings alone is weaker.
+private theorem latch_append {a b c d : List Bool} {seen : Bool}
+    (h : Astra.latch seen a = Astra.latch seen b)
+    (rest : ∀ mark, Astra.latch mark c = Astra.latch mark d) :
+    Astra.latch seen (a ++ c) = Astra.latch seen (b ++ d) := by
+  induction a generalizing b seen with
+  | nil =>
+    cases b with
+    | nil => exact rest seen
+    | cons => simp [Astra.latch] at h
+  | cons x xs ih =>
+    cases b with
+    | nil => simp [Astra.latch] at h
+    | cons y ys =>
+      simp only [Astra.latch, List.cons.injEq] at h
+      simp only [List.cons_append, Astra.latch, h.1]
+      rw [h.1] at h
+      rw [ih h.2]
+
+theorem everyReading (blocks : List (List Nat)) (ha : ∀ p ∈ blocks, Admitted p) :
+    marks three blocks.flatten = marks ordered blocks.flatten := by
+  have go (seen : Bool) :
+      Astra.latch seen (blocks.flatten.map three) =
+      Astra.latch seen (blocks.flatten.map ordered) := by
+    induction blocks generalizing seen with
+    | nil => rfl
+    | cons p ps ih =>
+      simp only [List.forall_mem_cons] at ha
+      rw [List.flatten_cons, List.map_append, List.map_append]
+      exact latch_append (blockMarks ha.1 seen) (ih ha.2)
+  change false :: Astra.latch false (blocks.flatten.map three) =
+         false :: Astra.latch false (blocks.flatten.map ordered)
+  rw [go]
+
+end Ordinary.Optical
+
+-- Feed the finite comparison in experiments/optical.mjs with lean --run.
+-- No theorem depends on this export or on the JavaScript calculation.
+open Ordinary in
+def main : IO Unit := do
+  for s in [:4096] do
+    let (n,h) := Optical.reading s
+    let (r,a,b,d,_) := record s
+    IO.println ([s,n,h,a,b,d,(ordered s).toNat,(Astra.contact s).toNat,
+      (Optical.three s).toNat] ++ r ++ Optical.successors s)
+  for p in Optical.paths 122 Optical.tape do
+    IO.println (122 :: p)
+  for x in [(true,false), (true,true), (false,false), (false,true)] do
+    IO.println (122 :: Astra.six x)
