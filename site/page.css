@@ -1,14 +1,17 @@
 :root {
+  --edge: clamp(1rem, 4vw, 2rem);
+  --measure: 38rem;
+  --rule: #c9ced3;
   background: white;
   color: #1c1b20;
   font: 100% Georgia, "Times New Roman", serif;
   -webkit-text-size-adjust: 100%;
 }
-body, h1, figure, p { margin: 0 }
+body, h1, h2, figure, p, pre { margin: 0 }
 main {
   max-width: 52rem;
   margin: auto;
-  padding: clamp(2rem, 5.5svh, 4rem) clamp(1rem, 4vw, 2rem) 4rem;
+  padding: clamp(2rem, 5.5svh, 4rem) var(--edge) 0;
 }
 header { text-align: center; margin-bottom: clamp(1.6rem, 4svh, 2.6rem) }
 h1 { font-weight: normal; font-size: clamp(3rem, 6vw, 4.25rem); line-height: 1.08; letter-spacing: -.045em }
@@ -33,20 +36,98 @@ figcaption {
 }
 a { color: #174e80; text-underline-offset: .18em; text-decoration-thickness: .055em }
 a:hover { color: inherit }
+:focus-visible { outline: 2px solid #174e80; outline-offset: 4px }
+section { scroll-margin-top: 1.5rem }
 figcaption a { white-space: nowrap; padding-block: .5rem; margin-block: -.5rem }
 article {
-  max-width: 38rem;
+  max-width: var(--measure);
   margin: 2rem auto 0;
   font-size: clamp(1.1rem, 1rem + .22vw, 1.2rem);
-  line-height: 1.55;
+  line-height: 1.6;
   text-wrap: pretty;
 }
-article p + p { margin-top: .85em }
+section + section { margin-top: 2.25em }
+h2 { font-size: 1.6em; font-weight: normal; line-height: 1.12; letter-spacing: -.027em; margin-bottom: .65em }
+article p + p { margin-top: .9em }
+sup { line-height: 0 }
+.links { display: flex; flex-wrap: wrap; gap: .35em 1.3em; font-size: .95em }
+code { font: .82em/1.55 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace }
+pre {
+  margin-block: 1.3em;
+  padding: 1.05em 0 1.05em 1.3em;
+  border-left: 2px solid #a7bacb;
+  font-size: .79em;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #172d40;
+}
+pre code { font-size: 1em }
+footer, .running {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .85rem 1.5rem;
+}
+footer {
+  max-width: var(--measure);
+  width: calc(100% - 2 * var(--edge));
+  margin: 3rem auto 0;
+  border-top: 1px solid var(--rule);
+  padding: 1.35rem 0 3.5rem;
+}
+.leaf { max-width: var(--measure); padding-top: 1.5rem }
+.running { justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: .85rem }
+.running a { font-size: 1.4rem; font-style: italic; letter-spacing: -.035em; text-decoration: none; color: inherit }
+.running a:hover { text-decoration: underline }
+.leaf h1 { font-size: clamp(2.25rem, 6vw, 3.4rem); margin-bottom: .55em; text-wrap: balance }
+.leaf h2 { font-size: 1.45em }
+.leaf figure { margin-block: 1.5em }
+.leaf figcaption { display: block; font-size: .9em }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  font-size: .92em;
+  margin-block: 1.25em;
+}
+th, td { padding: .35em .22em; border-bottom: 1px solid var(--rule) }
+th { font-weight: normal }
+thead th { color: #38383e; font-style: italic }
+.strips { display: flex; justify-content: space-evenly; gap: .5rem; font-size: .87em; text-align: center }
+.strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .22em;
+  margin-bottom: .5rem;
+  font-size: clamp(.72rem, 2.6vw, 1rem);
+  font-variant-numeric: tabular-nums;
+}
+.strip span {
+  display: grid;
+  place-items: center;
+  width: 1.8em;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 1px solid #a7bacb;
+  border-radius: 50%;
+}
+.strip .large { background: #174e80; color: white; border-color: #174e80 }
+.index { text-align: left }
+.index th { white-space: nowrap; padding-right: .9em }
 @media (max-width: 36rem) {
   .plate { aspect-ratio: 5/6 }
   header p { max-width: 17em }
   article { margin-top: 1.6rem }
+  pre { font-size: min(.79em, 3.5vw); padding-left: 1em }
+  footer { column-gap: 1rem }
+  table { font-size: .86em }
+  .strip span { width: 1.65em }
 }
 @media print {
-  canvas, figcaption a { display: none }
+  canvas, figcaption a, footer { display: none }
+  h1, h2 { break-after: avoid }
+  pre, figure, table { break-inside: avoid }
+  .strip { print-color-adjust: exact; -webkit-print-color-adjust: exact }
 }

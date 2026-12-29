@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>The ruby with two bubbles</title>
+  <defs>
+    <linearGradient id="ruby" x1="0" x2=".65" y1="0" y2="1">
+      <stop stop-color="#ff965c"/>
+      <stop offset=".45" stop-color="#ff303b"/>
+      <stop offset="1" stop-color="#ad0036"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" x2=".8" y1="0" y2="1">
+      <stop stop-color="#1948b7"/>
+      <stop offset="1" stop-color="#4bddff"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="13" fill="#211d2c"/>
+  <path fill="url(#blue)" d="M4 32V13Q4 4 13 4H29Q19 17 4 32"/>
+  <path fill="url(#blue)" d="M60 32V51Q60 60 51 60H35Q47 45 60 32"/>
+  <path fill="#fff1c2" d="M45 4H51Q60 4 60 13V18ZM4 46V51Q4 60 13 60H19Z"/>
+  <path fill="url(#ruby)" d="M37 5Q48 16 58 25Q43 41 27 59L6 39Q22 23 37 5"/>
+  <path fill="#ffab7c" d="M6 39Q22 23 37 5L40 9Q22 24 6 39"/>
+  <circle cx="33" cy="31" r="5" fill="#bc1334"/>
+  <circle cx="32" cy="30" r="4.5" fill="#ffcf9c"/>
+  <circle cx="33" cy="31" r="3" fill="#ff5345"/>
+  <circle cx="41" cy="22" r="2.4" fill="#ffecbf"/>
+</svg>

@@ -48,6 +48,18 @@ def support():
 
 
 class Parley(unittest.TestCase):
+    def test_public_study(self):
+        source = Path("site/library/latch.lisp").read_text()
+        for page in ("site/index.html", "site/library/index.html"):
+            self.assertIn(f"<code>{source.strip()}</code>", Path(page).read_text())
+        [record], ok = run(parse(source), quiet=True)
+        self.assertTrue(ok)
+        [request] = record["requests"]
+        self.assertEqual(request["verdict"], "met")
+        # Read sites 9 and 10. Only 9 is large when the mark first appears.
+        self.assertEqual(request["evidence"]["plans"],
+                         [{"mask": (1 << 9) | (1 << 10), "on": [[0, 1 << 9]]}])
+
     def test_material(self):
         paths, four = support()
         for expected, record in ((paths, "strain"), (four, "rows+bonds")):

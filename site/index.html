@@ -3,13 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ordinary · Puddle or crystal?</title>
+  <title>ordinary</title>
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <meta name="description" content="Puddle or crystal, and how would we know the difference? A moving picture and a mathematical experiment in stained glass.">
   <meta property="og:title" content="ordinary">
   <meta property="og:description" content="Puddle or crystal, and how would we know the difference?">
   <meta property="og:image" content="https://protonk.github.io/ordinary/opening.jpg?waves">
   <meta property="og:image:alt" content="A corner of stained glass and coloured light on the stone sill.">
-  <link rel="stylesheet" href="./page.css">
+  <link rel="stylesheet" href="./page.css?sections">
 </head>
 <body>
   <main>
@@ -33,10 +37,41 @@
     </figure>
 
     <article>
-      <p>Every 48 seconds the sunlight repeats its passage across the sill. The glass <a href="./studies/expedition.html">keeps its history</a>.</p>
-      <p>In a small model of the glass, a layer can become free to slip before a crystal pattern forms, or afterwards. Even when <a href="./studies/ruby.html">one ruby bends the light</a>, <a href="./studies/returns.html#astra">two histories</a> can give exactly the same pictures.</p>
+      <section id="window">
+        <h2>0. The window</h2>
+        <p>Every 48 seconds the sunlight comes round again. The glass keeps going.</p>
+        <p>The ruby with two bubbles can bend the light a little. In a <a href="./studies/fixed-ruby.html">second window</a> it can’t. Could you tell the two apart by the way the red falls across the joint in the sill?</p>
+        <p class="links"><a href="./studies/ruby.html">Compare the photographs</a> <a href="./studies/">The first sitting</a></p>
+      </section>
+
+      <section id="proof">
+        <h2>1. The proof</h2>
+        <p>Can two pieces of glass have different histories, give us exactly the same pictures and end up alike in every detail?</p>
+        <p>On a strip of twelve sites, <a href="./studies/returns.html#astra">Astra Dot found two ways home</a> in six moves. On one, a row comes free to slide before a crystal pattern forms. On the other, the pattern comes first.</p>
+        <p>At each step the two strips give the light the same readings. Each trip ends where it began, so we can choose again. After <i>m</i> trips at least 2<sup><i>m</i></sup> histories fit a single film.</p>
+        <p class="links"><a href="./proof/">Read the proof</a> <a href="./proof/#ruby">When the ruby does nothing</a></p>
+      </section>
+
+      <section id="library">
+        <h2>2. The library</h2>
+        <p>What may we forget? Ask Parley to design an instrument with one bit of memory. It must set the bit the first time the strip orders and never clear it.</p>
+        <pre><code>(study reunion
+  (admit astra rows+bonds)
+  (weigh any)
+  (apparatus exact)
+  (design (latch) (first ordered)))</code></pre>
+        <p>The two routes meet at move 4. Swap their endings and we have four histories with the same row and bond counts. One rule works for all four. Set the bit when site 9 is large and site 10 is small. Without a clock, no single site will do.</p>
+        <p class="links"><a href="./library/">Run the example</a> <a href="./library/#lean">Lean library</a> <a href="./studies/parley.html">The one-bit experiment</a></p>
+      </section>
     </article>
   </main>
+  <footer>
+    <a href="https://github.com/Protonk/ordinary">GitHub</a>
+    <a href="./window/">Window</a>
+    <a href="./proof/">Proof</a>
+    <a href="./library/">Library</a>
+    <a href="./studies/expedition.html">Studies</a>
+  </footer>
   <script type="module" src="./window.js?ruby"></script>
 </body>
 </html>

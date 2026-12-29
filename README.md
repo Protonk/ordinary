@@ -5,6 +5,7 @@
 [![A corner of stained glass and light on the sill](site/opening.jpg)](https://protonk.github.io/ordinary/)
 
 [ordinary](https://protonk.github.io/ordinary/) · [Full view](https://protonk.github.io/ordinary/window/) ·
+[Proof](https://protonk.github.io/ordinary/proof/) · [Library](https://protonk.github.io/ordinary/library/) ·
 [First sitting](https://protonk.github.io/ordinary/studies/) ·
 [Light](https://protonk.github.io/ordinary/studies/meter.html) ·
 [Material](https://protonk.github.io/ordinary/studies/strip.html) ·
