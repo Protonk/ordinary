@@ -41,11 +41,14 @@ $$
 Call these targets good. To see (2), first include the all-small
 state in the Gibbs sum. Changing all twelve bits of a tile costs
 at most $12\cdot5.5$ in energy. Given the exterior, the chance
-of a match is at least $p=2^{-12}e^{-66/T}$. Reveal successive
-tiles with fresh uniform draws, marking a match whenever its
-conditional probability exceeds the draw. Thus the anchors
-contain independent Bernoulli marks of density $p$. More marks
-only decrease the sum of squared gaps.
+of a match is at least $p=2^{-12}e^{-66/T}$. The same bound holds given any
+prefix of tiles. At each prefix, split off a fraction $p$ of
+the mass there from the branch on which the next tile matches.
+Mark this part and retain both parts, with the remaining tiles
+distributed as before given the prefix and next tile. Every prefix
+of marks therefore splits in proportions $p$ and $1-p$. The
+anchors contain these independent marks of density $p$. More
+marks only decrease the sum of squared gaps.
 
 Here are details for the gap estimate. With probability
 $1-O(m^{-12})$ there is no run of $L=\lceil C_1\log m\rceil$

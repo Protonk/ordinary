@@ -185,3 +185,42 @@ Proof.
   pose proof (correct b true hy) as yes.
   rewrite hn in no. rewrite hy in yes. congruence.
 Qed.
+
+(** One message has a finite list of possible pasts. Their weights may
+    be unequal. Choose a single Boolean question on those pasts before
+    seeing the decoder's answer. A common denominator is harmless. *)
+Fixpoint loss (weights : list nat) (question : list bool) (guess : bool) : nat :=
+  match weights, question with
+  | w :: ws, b :: bs =>
+      (if Bool.eqb guess b then 0 else w) + loss ws bs guess
+  | _, _ => 0
+  end.
+
+Lemma opposite_guesses weights question :
+  length weights = length question ->
+  loss weights question false + loss weights question true =
+    fold_right Nat.add 0 weights.
+Proof.
+  revert question. induction weights as [|w ws ih].
+  - easy.
+  - intros [|b bs] h; [discriminate|]. injection h as h.
+    specialize (ih bs h). destruct b; simpl; lia.
+Qed.
+
+Theorem one_question (weights : list nat) (largest : nat) :
+  Forall (fun w => w <= largest) weights ->
+  exists question, length weights = length question /\
+    forall guess, fold_right Nat.add 0 weights <=
+                  largest + 2 * loss weights question guess.
+Proof.
+  intros bounded. induction bounded as [|w ws hw rest ih].
+  - exists []. split; [reflexivity|]. intros. simpl. lia.
+  - destruct ih as [bs [len bound]].
+    pose proof (opposite_guesses ws bs len) as total.
+    pose proof (bound true). pose proof (bound false).
+    destruct (Nat.le_ge_cases (loss ws bs true) (loss ws bs false)).
+    + exists (false :: bs). split; [simpl; congruence|].
+      intros []; simpl; lia.
+    + exists (true :: bs). split; [simpl; congruence|].
+      intros []; simpl; lia.
+Qed.

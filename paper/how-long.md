@@ -76,7 +76,7 @@ a large size and a small one. Start all three rows alike, large, large,
 small, small. Join the ends of each row. A place may change size only
 if a neighbour is large. Count neighbours across and along the rows.
 
-Put the places on a checkerboard. Let $S$ be the number of large places
+Put the places on a checkerboard, black at top left. Let $S$ be the number of large places
 on black less the number on white. Every change adds or subtracts one.
 Call the change a reversal, and count reversals in $K$. A whole large
 row can also slip. A slip adds nothing to $K$.^5^
@@ -86,6 +86,20 @@ One lamp lights if $|S|>1$. Look at it after every attempt.
 Count the pairs of neighbours that agree in size, each pair once.
 There are twenty pairs. The other lamp lights if more than fifteen
 agree. You can set the interval between visits to that lamp.
+
+Try shrinking the first two places of the top row, from left to
+right, then growing the last two of the bottom row, from left to
+right. Here are the readings after each move.
+
+| | Start | One | Two | Three | Four |
+|:--|--:|--:|--:|--:|--:|
+| Large places | 6 | 5 | 4 | 5 | 6 |
+| $S$ | 0 | −1 | 0 | 1 | 0 |
+| Agreements | 14 | 13 | 14 | 13 | 14 |
+
+Every number is home. Now there is a row free to slide. The
+lamps missed the whole thing. For the next experiment I want
+every *size* home as well.
 
 Take 2,048 attempts. Neither lamp lights when consulted. At the end
 every size is home. I will give you one further piece of information.
@@ -113,7 +127,7 @@ whole thermal law. Figure 1 displays one arithmetic history.
 ## 4. The price of a report
 
 Keep both lamps in view. The answer more than doubles. Try visiting
-a little less often and it goes up again.^7^
+every thirty-two attempts and it goes up again.^7^
 
 | First radius | Visit the second every | Mean $K$ | $\log_{10}$ mass |
 |:--|--:|--:|--:|
@@ -138,6 +152,11 @@ A licensed change gets the fraction $\exp(-(\Delta E)_+/T)$ of
 its part. Here $v_+=\max(v,0)$ and $T=1.5$. The balance stays put.
 Summing over slips leaves a reversible size chain.^8^
 
+Look at the bottom two rows. The mass ratio is about three quarters.
+Of the successful returns at interval thirty-two we let about one
+in four go when we insisted on continuous inspection. On average
+the ones we let go were *busier* than the ones we kept.
+
 The last column prices the dark reports **and the return**. A
 silence this thorough is an extraordinary demand to make of a busy
 piece of glass. How much can that demand buy?
@@ -145,7 +164,7 @@ piece of glass. How much can that demand buy?
 ---
 
 **7.** Carry mass $p$ and mass times count $q$. Across a size edge of
-weight $u$ contribute $up$ and $u(q+p{\bf1}_{\rm change})$. Erase
+weight $u$ contribute $up$ and $u(q+p\mathbf{1}_{\text{change}})$. Erase
 failing entries at each visit. Divide $q$ by $p$ at the starting
 board. [A second computation](../experiments/lamps.mjs) starts at
 the required end and works backwards. The displayed values are rounded.
@@ -159,9 +178,10 @@ is the cost of sharing one relaxed dimension. [Material](../site/material.js)
 Here is a bound you can take to a different material. Start a finite
 Markov chain at a specified state $x$. Let $S$ be any real reading
 whose increment $a=S(y)-S(x)$ on one move has $|a|\le1$. Use $M$
-attempts per unit time. At a departing state write
+attempts per unit time. Put $K=\sum_{i=1}^n a_i^2$.
+At any departing state $x$ take two **one-step** expectations
 $$
-p(x)=E_x a^2,\qquad b(x)=M E_x a,\qquad K=\sum_{i=1}^n a_i^2.
+p(x)=E_x a^2,\qquad b(x)=M E_x a.
 $$
 Ask how sharply the drift can turn against a move. Charge a decrease
 of drift on an upward move and an increase on a downward one.
@@ -171,13 +191,25 @@ $$
 $$
 The test includes moves that would light the lamp.^9^
 
-**The return bound.** Assume detailed balance. Let $A$ be any
+**The return bound.** Assume detailed balance for a strictly positive
+distribution $\pi$. Let $A$ be any
 positive-mass selection of paths returning to $x$ after $n=Mt$
 attempts with $|S|\le r$ throughout. Take $R=\max(1,r)$ and
 $I=-\log P_x(A)$, now in natural units. Then
 $$
 \boxed{E_x[K\mid A]\le 256R^2 I+8LR^2t.}
 $$
+
+Read this backwards. Suppose I tell you the path stayed dark,
+came home and registered a unit move at least once per ten attempts
+on average. What price did I have to pay to find it? Put all such
+returns into $A$. Then
+$$
+I\ge\frac{n}{2560R^2}-\frac{Lt}{32}.
+$$
+The estimate has teeth when there are many more attempts per sweep
+than the square of the radius. It needs no lower bound on the chance
+of movement.
 
 We can require a second lamp, consult it irregularly or discard
 paths for a reason discovered after the sitting. We pay for
@@ -196,16 +228,23 @@ For specified different ends use the average of the forward price
 and the price of the reversed selection started at the other end.^10a^
 
 **10a.** A requirement of return can be expensive. Even for a reversible
-walk the price of darkness given a free return can fail. See `5 of
+walk the price of darkness given a free return can fail. See section 5 of
 Sol's account. Its extra label is a test of the quantifier over chains.
 
 ## 6. Read the book backwards
 
+The square of the reading pays for a reversal when the drift is
+zero. Drift back towards the origin can cancel that payment. We
+want a correction small enough to pay for in either direction.
+
 Put $h=8RL$ for $L>0$ and let $u(x)$ be $b(x)/h$ clipped to $[-1,1]$.
-For one move form
+For one move form $Y=a^2/2-V+W$, where
 $$
-V=S(y)^2-S(x)^2+2Ru(x)a,\qquad W=R[(u(x)-u(y))a]_+,
-\qquad Y=a^2/2-V+W.
+V=S(y)^2-S(x)^2+2Ru(x)a,
+$$
+
+$$
+W=R[(u(x)-u(y))a]_+.
 $$
 The price of clipping is small. Monotonicity gives $E_xW\le p/8$.
 Since $|b|(1-|u|)\le h/4$, a dark starting state gives
@@ -227,7 +266,7 @@ $$
 a^2/2-R(u(x)-u(y))a+W\ge a^2/2 .
 $$
 Cauchy–Schwarz now gives
-$E_x[{\bf1}_{\rm dark\ return}\exp(K/(256R^2))]\le e^{Lt/32}$.
+$E_x[\mathbf{1}_{\text{dark return}}\exp(K/(256R^2))]\le e^{Lt/32}$.
 Restrict to $A$, divide by its mass and apply Jensen. This proves
 page 5. For $L=0$ take the limit from above.^12^
 
@@ -257,9 +296,17 @@ and takes its time turning the other way. Here is the walk Sol built.^13^
 For a large fixed integer $d$ and much larger multiple $h$ of $d$,
 take $M=h^3/d$. A block lasts $\ell=2h^2$ attempts. At its start
 point towards zero. Keep that direction for the whole block. At
-position $j$ on the clock give the step drift of magnitude
+zero point right. At position $j=0,\ldots,\ell-1$ on the clock
+give the step drift of magnitude
 $\min(j,\ell-j)$ in that direction. Divide by $M$ for the mean step.
 The expected journey in the absence of walls has length $u=dh$.
+
+At the middle of the block the mean step is only $d/h$ in
+magnitude. Give the two steps weights $(1\pm b/M)/2$ for signed
+drift $b$. Near either distant wall taper the drift towards an
+obligatory inward step. This takes effect outside $[-M/3,M/3]$.
+Every step of the walk we are about to buy takes place inside
+that interval.
 
 Allow a corridor of radius $2u$. From within $5u/4$ of the centre,
 staying within $u/4$ of the mean journey gets us safely through
@@ -316,13 +363,19 @@ In particular, as **both** width and duration grow, the fraction of
 attempts that reverse a size tends to zero in conditional mean on
 $B_w$. Divide the bound on page 5 by $gM$.
 
+To see the choice, first let $s$ be real with $k=w$. The derivative
+is $g-w/s$. At $g=1$ leave the entire row. At $g=8$ and $w=256$
+try thirty-two survivors. Once $g$ passes $w$, the minimum over
+$[1,w]$ is at one. The stationary point, clipped to the interval
+and rounded up, gives the stated order.
+
 There is plenty of room in the same dark record for a reversal on
 every attempt of an even sitting. Grow a site just above the middle
 row and shrink it again. Repeat. So what made the mean go down?^16^
 
 ---
 
-**15.** At the ends $H=3w$ out of $5w$ bonds. The red lamp of page 3
+**15.** At the ends $H=3w$ out of $5w$ bonds. The second lamp of page 3
 would be dark with its threshold set at three quarters. Here and on
 the next two pages $x$ denotes the full middle row. The first table
 used another preparation.
@@ -342,6 +395,12 @@ Mark every subsequent column that becomes occupied. **Leave the
 marks when the sites shrink.** A first entry needs a horizontal
 neighbour. Thus the number of edges between marked and unmarked
 columns never increases. At most $6z$ sites can earn a new mark.^17^
+
+Take two separated islands. Erase an interior site of one. There
+may now be three islands of large sites. The erased column is
+still marked. From the point of view of a column that has *never*
+been occupied since the visit, there are still at most four ways
+to approach by a boundary.
 
 Run this procedure simultaneously at thresholds
 $z=\lfloor w/2^j\rfloor>0$, $j=1,2,\ldots$. Start or reset each
@@ -390,7 +449,11 @@ $$
  -\log P_x(B_k)\ge c'_T F_k-C_Tg.
 $$
 A uniform chance of lighting the first lamp in six sweeps also
-gives a lower bound proportional to $g$. Combine the two bounds.^19^
+gives a lower bound proportional to $g$. Ask for the next few
+reversals in a favourable order. Each arrives within one sweep
+with probability at least $1-e^{-a_*}$. The chance of the desired
+addresses among reversals is bounded below independently of width.
+Combine the two bounds.^19^
 
 For the other direction, take a minimizing $s$. If $s=1$, shrink
 from one end of the middle row to one survivor, wait, and retrace.
@@ -433,7 +496,8 @@ fit in one sweep.
 Here is a way to make the effect on page 4 macroscopic. Take the
 middle-row preparation of page 8, $T=1.5$, and let $w$ grow through
 multiples of four. Take $w$ sweeps and $r=\lfloor w^{1/4}\rfloor$.
-Require every size home and the first lamp dark at **every** attempt.
+Require every size home at the end. Keep the first lamp dark
+at **every** attempt.
 Read the other lamp every $h$ sweeps, with $h$ dividing $w$, accepting
 only $H\le5m/4$. Write $A_h$ for these requirements together.
 
@@ -445,24 +509,26 @@ only $H\le5m/4$. Write $A_h$ for these requirements together.
 
 These statements have the same starting glass, clock and bath.
 Neither lamp changes a rate. The change is in what we have insisted
-on finding when we look.^22^
+on finding when we look.^21^
 
-Take the second claim first. In every interval of $h$ sweeps run
-the construction on page 10 and return to the original glass. This
-asks more than the experiment requires. Its score stays within one,
-so its price supplies the upper bound
+Take the second claim first. Luna pointed out that one survivor
+is enough. In every interval delete the middle row from one end,
+leave one large site, wait, and retrace. The first lamp never
+sees a score outside $[-1,1]$. The single survivor licenses only
+four neighbours, so the chance of keeping all sizes unchanged
+on each waiting step is at least $1-4/M$. Thus
 $$
- -\log P_x(A_h)\le C(w/h)\{w(1+\log h)+h\}.
+ -\log P_x(A_h)\le (w/h)\{2w\log(M/a_*)+6h\}.
 $$
 Apply page 5 once to the entire return. Dividing by $n=wM$ gives
-a bound of order $(\sqrt w/h)(1+\log h)+1/\sqrt w$ as required.^21^
+a bound of order $(\sqrt w/h)\log w+1/\sqrt w$ as required.^22^
 
 ---
 
-**21.** Here and on the next page the least number of places we
-know how to leave busy can depend on the spacing. Insisting on a
-particular *history* of clearance would cost more. The experiment
-requires a particular return only at the end.
+**21.** For example, take $w=16^j$. Checking once a sweep and checking
+only at the end select the two regimes. A sweep means $M$ attempts.
+The proof pays for a particular return at every visit even though
+the experiment only asks for one at the end.
 
 **22.** There is room for a logarithm between the two conclusions.^22a^
 
@@ -471,14 +537,19 @@ particular spacing. Is that logarithm the cost of our construction?
 
 ## 12. A licence to stay busy
 
-For the first claim we need to know that even the all-times test
-can be passed at price
+For the first claim we use the stronger requirement $D$ that both
+lamps stay dark at every attempt and the sizes come home. Its price
+is also an upper bound for ours.
 $$
- I=-\log P_x(A_h)\le-\log P_x(A_{\rm every\ attempt})
-        \le C(m+n/r^2).
+ I=-\log P_x(A_h)\le-\log P_x(D)\le C(m+n/r^2).
 $$
 Sol's [construction](company/reservoir.md) buys a journey from the
 prescribed start to a board that can sustain a long dark return.^23^
+The order of choices matters. An even power of the restricted
+transition matrix has a large diagonal entry. By reversibility
+that entry is at least as large at **every shorter even time**.
+This lets us pick a destination before finding out how long the
+journey there and back will take.
 
 From any board passing the contact test the energy is at most $5m/3$.
 A board with at most $m/200$ large sites costs at least
@@ -516,8 +587,64 @@ contact check. Against the original law from that state, a binary event
 of mass at most $e^{-d}$ given new mass $q$ costs at least $qd-\log2$.
 Sum by the chain rule. The total available is $I$.
 
+## 13. One question after the fact
 
-## 13. Where to look
+You have room for one message from the sitting. Decide how to write
+it. Show me your method. I shall ask one yes-or-no question about
+the sizes. I have to name it before I see the message. You may
+use a different way of reading the message for every question.
+
+How much do you save over keeping the entire past?
+
+**At most a factor of two in error.** Suppose for each question
+you can be right except on mass $\delta$. There is then a single
+way of reading your message that gets the *whole past* right
+except on mass at most $2\delta$.^25^
+
+Take all the histories giving one message. Let their mass be $s$,
+the heaviest weighing $a$. Lay them one at a time on the lighter
+pan of a balance. The difference never exceeds $a$. Ask which pan.
+Any answer loses at least $(s-a)/2$. Guessing the heaviest history
+loses $s-a$. Make these choices for every message. Each history
+belongs to just one balance. So I have asked a single question.
+
+For instance you might be able to get each answer right on 99%
+of the mass. The lost 1% might depend entirely on the question.
+Still, on at least 98% of the mass you could give me back the
+history itself.
+
+Now allow a fixed error strictly between zero and one half, given
+the dark return of page 11. Measure room in bits. With frequent
+visits you still need room of order $n\log m$. A typical history
+has at least $\gamma n$ reversals for some $\gamma>0$. Each such
+history has conditional mass at most $e^I M^{-\gamma n}$, and
+$I=o(n)$. You must be able to name enough of them to cover a
+positive fraction of the mass.
+
+With sparse visits you need only $o(n\log m)$ bits. Mark the dates
+of the reversals in $n$ bits. Keep their addresses until a list
+of length $n\sqrt{E[K/n\mid A_h]}$ fills. The chance of overflow
+tends to zero.
+
+Demand certainty and both regimes require the full order.^26^
+
+---
+
+**25.** [one_question](../site/studies/proofs/Inspection.v#L210)
+proves the balance inequality for integer weights in Rocq.
+[One question](company/question.md) gives the passage to real
+weights and both storage estimates. The record is deterministic.
+The reader may choose any subset of pasts.^25a^
+
+**25a.** Three equal weights attain the factor two. See the six
+returns on the next page.
+
+**26.** Choose $w/4$ sites of each colour above the large middle row.
+Grow them all, alternating colours. Then shrink them all, alternating
+colours. Even continuous inspection admits all $((w/4)!)^4$ orders.
+Repeat $M$ times. [Count the orders](../experiments/question.py)
+
+## 14. Where to look
 
 Come back to the twelve sites of page 3. This time take just four
 attempts, with both lamps dark at every attempt. Leave the end free.
@@ -540,38 +667,49 @@ There are 10,889 admissible histories of sizes. Group them by their
 four reports. Of 4,273 groups, just twenty leave my question open.
 Each of those twenty splits like this one. Each bit value leaves
 a yes and a no with identical energy histories, all four attempts
-spent on reversals.^25^
+spent on reversals.^27^
 
 Thus in every unresolved group the thermal odds are even. Tell me
 the bit and they are still even. Elsewhere I already know the answer.
 
-**Would you pay anything for the bit?**^26^
+Try going home. After the displayed four moves require the same
+reports in reverse order back to the preparation. The two words
+ending at 819 can take either way back from there. The others have
+one way apiece. The six returns have equal weight. Two opened a row.
+All six cost 44 twelfths of uphill energy in eight reversals.
+Read the bit at three or at five and the chance remains one in three.
+Read both and a disagreement rules out an opening altogether.
+Keep only the first bit and each of its two classes has three
+equal weights. Asking about the row attains the bound on page 13.
+
+Come back to four attempts with the end free. **Would you pay
+anything for the bit?**^28^
 
 ---
 
-**25.** [four_words](../site/studies/proofs/Inspection.v#L78) checks
+**27.** [four_words](../site/studies/proofs/Inspection.v#L78) checks
 the displayed examples in Rocq. Add six to $S$ in the printed Rocq
 records. Board numbers sum $2^i$ over large sites $i$. The
 [exhaustion](../experiments/inspection.py) checks the population and
 the twenty splits. Each reversal has weight determined by its energy
 change, so equality within each pair holds at every positive temperature.
 
-**26.** I will take payment in places you have to examine.^26a^
+**28.** I will take payment in places you have to examine.^28a^
 
-**26a.** This particular bit need not be evenly distributed. The equality
+**28a.** This particular bit need not be evenly distributed. The equality
 concerns the two possible answers *within* each value of the bit.
 
-## 14. The price of an address
+## 15. The price of an address
 
 Choose the sites you want to examine at four **before** the fourth
 attempt. Their sizes and the fourth public report will arrive together.
 You can still receive a late bit with the replies.
 
-In the first pair on page 13 the boards differ at $0,1,10,11$.
+In the first pair on page 14 the boards differ at $0,1,10,11$.
 In the second pair they differ at $2,3,8,9$. The lists are disjoint.
 No single address chosen before receiving the bit can serve both.
 With the bit you can use site 0 for the first pair and site 2 for
-the other.^27^
+the other.^29^
 
 The calculation works through all 10,889 histories. For each public
 prefix through three, collect every pair of rivals that could give
@@ -581,10 +719,17 @@ on the whole file, including histories on which no extra reading was
 needed. The worst costs are two without the bit, one with it early
 and two with it late.
 
+This gives an odd answer to a question we ask in
+[Parley](../parley/README.md). Which histories can be kept together
+if we tell you the question about their past? If you have promised
+only to quote the odds at four, you can erase the bit. If you have
+offered to go and find out for certain at the price of one site,
+you must keep some way to choose the address.
+
 This is the most that one bit can save as a factor. Given recipes
 of length at most $k$ for the two possible early replies, order
 both examinations. When the bit comes, use the appropriate answers.
-The cost is at most $2k$.^28^
+The cost is at most $2k$.^30^
 
 There is a small assumption in this proof. Both examinations can
 be made on the same glass in the same condition. I am going to
@@ -592,32 +737,32 @@ withdraw the extra copy I promised on page 1.
 
 ---
 
-**27.** Rocq checks [early_site](../site/studies/proofs/Inspection.v#L88)
+**29.** Rocq checks [early_site](../site/studies/proofs/Inspection.v#L88)
 and [no_late_site](../site/studies/proofs/Inspection.v#L136). The
 fixed-prefix search in Python uses the reports through three. Giving
 it the fourth report before asking it to name an address would change
 the experiment.
 
-**28.** [late_union](../site/studies/proofs/Inspection.v#L17) permits any
+**30.** [late_union](../site/studies/proofs/Inspection.v#L17) permits any
 population and deterministic passive readings. Fix the public prefix
 and absorb a later public reading into the free information when
-decoding.^28a^
+decoding.^30a^
 
-**28a.** Formally, restrict to each value of that free information,
+**30a.** Formally, restrict to each value of that free information,
 using the same early lists across restrictions. The union is then
 also the same across restrictions. The bound charges only site reads.
 
-## 15. One more attempt
+## 16. One more attempt
 
 Read one place. Hold it still while the glass takes one further
 attempt. It can still license its neighbours. Its own share for
 changing size now goes to holding. You can then read again.
 
-I thought I had a good example. On page 13 choose the pair missed
+I thought I had a good example. On page 14 choose the pair missed
 by the first address. Let the reader learn the bit and choose a
 second address before releasing the glass. In each history we can
 shrink one place so that the two rivals still agree at the second
-address. One more release and they can be the very same glass.^29^
+address. One more release and they can be the very same glass.^31^
 
 Luna asked to see the public counts at five before naming the second
 address. The change in $S$ together with the change in population
@@ -634,25 +779,32 @@ Then Luna gave me these histories.
 The reports are $(7,1,13),(8,0,12),(7,-1,11),(8,0,12)$.
 Commit to a site before learning the bit. Again one pair escapes.
 **Let both rivals undo the last growth.** Neither touches the clamp.
-I can now give Luna all twelve sizes. The glass has forgotten.^30^
+I can now give Luna all twelve sizes. The glass has forgotten.^32^
+
+For example, hold site 1. The first pair reads large there.
+It ends at 2871 or 3894. Shrink site 0 on the former board,
+site 10 on the latter. Both now read 2870. The sizes coincide
+even if the glass is handed over *before* the second address is
+chosen. Is there anything smaller than the board we should have
+asked for?
 
 ---
 
-**29.** [clamped_collision](../site/studies/proofs/Inspection.v#L111)
+**31.** [clamped_collision](../site/studies/proofs/Inspection.v#L111)
 checks the original timing. [The two ways home](company/release.md)
 give the moves. The disturbance costs time as well as imposing a clamp.
 The example spends both in one protocol.
 
-**30.** [earlier_reunion](../site/studies/proofs/Inspection.v#L157)
+**32.** [earlier_reunion](../site/studies/proofs/Inspection.v#L157)
 checks the new moves. [whole_board_too_late](../site/studies/proofs/Inspection.v#L171)
 rules out any decoder of the late bit, first size and complete board
-at five.^30a^
+at five.^32a^
 
-**30a.** Beyond reunion couple each later reading on the same state.
+**32a.** Beyond reunion couple each later reading on the same state.
 This presumes the state of the size experiment. Handing over a log
 of attempted sites would change the result.
 
-## 16. A mark instead of a copy
+## 17. A mark instead of a copy
 
 Give Luna one bit more.
 
@@ -661,7 +813,12 @@ Did a size **in the top row** change during the release?
 Suppose we have received the energy bit, however late at four.
 In each of the forty unresolved groups which remain, there is a
 decisive place in the top row and another in the bottom row. If the
-top changed, read the bottom. Otherwise read the top.^31^
+top changed, read the bottom. Otherwise read the top.^33^
+
+Take the two ways to 2870 again. The reader who heard that the top
+changed can look at site 10. It is small, so at four the answer was
+no. The reader who heard that the top was left alone can look at
+site 0. It is small too. This time the answer was yes.
 
 It is possible to be in possession of every size in the glass and
 lack the one piece of information a person with a single inspection
@@ -672,7 +829,7 @@ What could keep it for us?
 At the window the lead has had time to move, even when the sizes
 haven't changed. It has its own way of giving up an impression.
 The additional bit we just asked for is an instrument we specified.
-I would like to find out whether the glass can supply it.^32^
+I would like to find out whether the glass can supply it.^34^
 
 And I would like to send a question back to the pool. Suppose we
 know where to look for evidence of travel, but only after the water
@@ -681,17 +838,17 @@ the right place in time?
 
 ---
 
-**31.** [Luna's examination](company/luna-review.md) and
+**33.** [Luna's examination](company/luna-review.md) and
 [calculation](../experiments/luna/release.mjs). On the four histories
-of page 15, demand an answer without this extra report. Even with
+of page 16, demand an answer without this extra report. Even with
 every size at five the least conditional error is about 1.825% at
-$T=1.5$.^31a^
+$T=1.5$.^33a^
 
-**31a.** Give the fifth attempt its whole law. The missed pair can
+**33a.** Give the fifth attempt its whole law. The missed pair can
 also meet by growing the other site. The two meeting costs are zero
 and $10/12$ in energy. The best first addresses are 2 and 8.
 
-**32.** [Red Sky](https://github.com/Protonk/redsky/blob/9e39e76cb5a2236e63e54fc7ac1a9d32a1e836e0/docs/work-window.md)
+**34.** [Red Sky](https://github.com/Protonk/redsky/blob/9e39e76cb5a2236e63e54fc7ac1a9d32a1e836e0/docs/work-window.md)
 asked about the interval of work behind a rise.
 [A pulso](https://github.com/Protonk/a-pulso/blob/a64a2026d81fac5094cf82469eb2f7eabf45f64c/paper/A-PULSO.md#12018-how-recently-did-the-same-row-do-positive-work)
 asks how far back the same row requires us to look. The question
