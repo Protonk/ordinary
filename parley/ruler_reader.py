@@ -1,8 +1,27 @@
 """What can travel to the far side of the cut without the writer."""
+from bisect import bisect_left
 from dataclasses import dataclass
 from fractions import Fraction
+from operator import itemgetter
 
+from .calibration import damaged
 from .rulers import Ruler, parse_label, successor
+
+
+@dataclass(frozen=True)
+class Survivor:
+    index: int
+    count: int
+
+
+@dataclass(frozen=True)
+class Bands:
+    counts: tuple
+
+    def keep(self, index):
+        if type(index) is not int or not 0 <= index < len(self.counts):
+            raise ValueError("unknown band")
+        return Survivor(index, self.counts[index])
 
 
 @dataclass(frozen=True)
@@ -32,9 +51,13 @@ class Reader:
     source: str | tuple
     reference: Ruler | None
     domain: frozenset
-    replies: dict
+    replies: tuple
 
     def __call__(self, word, tag):
+        if damaged(self.source):
+            if type(word) is not Survivor:
+                raise ValueError("expected one identified surviving band")
+            word = word.index, word.count
         if (type(word) is not tuple or any(type(x) is not int for x in word)
                 or type(tag) is not int or (word, tag) not in self.domain):
             raise ValueError("record or tag outside the ruler agreement")
@@ -48,7 +71,8 @@ class Reader:
                 points.append(successor(self.scale, points[-1]))
             ruler = Ruler(self.scale, tuple(sorted(points)))
         else:
-            return self.replies[word, tag]
+            i = bisect_left(self.replies, (word, tag), key=itemgetter(0))
+            return self.replies[i][1]
         if self.questions == (("any",),):
             return ruler
         return Readings(tuple((parse_label(x), ruler.read(x)) for _,x in self.questions))

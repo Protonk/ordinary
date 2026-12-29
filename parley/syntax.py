@@ -219,6 +219,14 @@ def precision(form, weights):
 def ruler(form, family, weights):
     from .rulers import parse_label
 
+    def band(item):
+        match item:
+            case ("band", lo, hi):
+                a, b = parse_label(lo), parse_label(hi)
+                if isinstance(a, Fraction) and isinstance(b, Fraction) and a < b:
+                    return a, b
+        raise ValueError("a band needs two increasing rational endpoints")
+
     match form:
         case ("ask" | "require" | "design" as mode, ("ruler", source, *budget) as op, q, *more):
             questions = (q, *more)
@@ -249,6 +257,12 @@ def ruler(form, family, weights):
                     labels = tuple(map(parse_label, (first, *others)))
                     if len(set(labels)) != len(labels):
                         raise ValueError("repeated surviving reading")
+                case ("band", _, _):
+                    band(survivor)
+                case ("one-of", first, second, *others):
+                    bands = tuple(map(band, (first, second, *others)))
+                    if len(set(bands)) != len(bands):
+                        raise ValueError("repeated band")
                 case _:
                     raise ValueError(f"unknown surviving record {show(survivor)}")
         case _:

@@ -182,10 +182,10 @@ def agree_ruler(study, record, request, choices=None):
 
     write(path) -> word, tag. read(word, tag) -> instrument. The reader may
     be sent away before a path is chosen. Its public tables are fixed then.
+    With one-of, read(word.keep(index), tag) after damage.
     """
-    from .calibration import experiment
-    from .precision import tables
-    from .ruler_reader import Reader, instrument
+    from .calibration import damaged, experiment
+    from .ruler_reader import Reader
 
     if type(request) is not int or not 0 <= request < len(study.requests):
         raise ValueError("unknown request")
@@ -197,6 +197,31 @@ def agree_ruler(study, record, request, choices=None):
     trial = experiment(data, req)
     source = req.operation[1]
     scale = trial.rulers[0].scale
+    if damaged(source):
+        if choices is not None or checked["requests"][request]["verdict"] != "met":
+            raise ValueError("no agreement for this damage budget")
+        marks, replies = _damage_book(trial, req, result, scale)
+        domain = frozenset(replies)
+    else:
+        marks, replies = _ruler_book(trial, req, result, scale, choices)
+        domain = frozenset(marks.values())
+
+    def write(path):
+        key = _path(path)
+        if key not in marks:
+            raise ValueError("history outside the ruler agreement")
+        return marks[key]
+
+    reference = trial.rulers[0] if source == "supplied" else None
+    reader = Reader(scale, trial.length, req.questions, source, reference,
+                    domain, tuple(sorted(replies.items())))
+    return write, reader
+
+
+def _ruler_book(trial, req, result, scale, choices):
+    from .precision import tables
+    from .ruler_reader import instrument
+    source = req.operation[1]
     blocks = {tuple(b["state"]): b for b in result["blocks"]}
     selected = _selection(blocks, choices, _word)
     marks, replies = {}, {}
@@ -212,13 +237,16 @@ def agree_ruler(study, record, request, choices=None):
                 replies[word, tag] = instrument(scale, trial.length, req.questions,
                                                 trial.targets[i], columns)
 
-    def write(path):
-        key = _path(path)
-        if key not in marks:
-            raise ValueError("history outside the ruler agreement")
-        return marks[key]
+    return marks, replies
 
-    reference = trial.rulers[0] if source == "supplied" else None
-    reader = Reader(scale, trial.length, req.questions, source, reference,
-                    frozenset(marks.values()), replies)
-    return write, reader
+
+def _damage_book(trial, req, result, scale):
+    from .damage import decoding, rows
+    from .ruler_reader import Bands, instrument
+    code = result["code"]
+    tags = dict(zip(rows(trial), code, strict=True))
+    marks = {p: (Bands(word), tags[word, target])
+             for p,word,target in zip(trial.paths, trial.words, trial.targets, strict=True)}
+    replies = {key: instrument(scale, trial.length, req.questions, target, range(len(req.questions)))
+               for key,target in decoding(trial, code)}
+    return marks, replies

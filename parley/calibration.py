@@ -24,6 +24,11 @@ def budget(req):
     return int(req.operation[2]) if len(req.operation) == 3 else None
 
 
+def damaged(source):
+    return (isinstance(source, tuple) and isinstance(source[1], tuple)
+            and source[1][0] == "one-of")
+
+
 def observe(source, path, ruler):
     """Movie and preparation are common knowledge, represented by the empty word."""
     if source in ("supplied", ("rebuild", "film")):
@@ -35,6 +40,9 @@ def observe(source, path, ruler):
         return (path[0] if survivor == "key" else sum(path),)
     if survivor[0] == "readings":
         return tuple(ruler.count(x) for x in survivor[1:])
+    if survivor[0] in ("band", "one-of"):
+        bands = survivor[1:] if damaged(source) else (survivor,)
+        return tuple(ruler.count(b)-ruler.count(a) for _,a,b in bands)
     name, fmt = survivor
     position = Fraction(path[0], ruler.scale) if name == "key" else sum(path)
     return transmit(Number(position), fmt, ())
@@ -59,8 +67,8 @@ def experiment(data, req):
     return Trial(paths, rulers, words, targets)
 
 
-def ledger(trial, req):
-    """Prices of the full contract before any voluntary concessions.
+def ledger(trial, req, code=None):
+    """Counts before any concessions. Excludes workspace and packing.
 
     Fields are integers. Alphabet widths assume a public, fixed-length index.
     The concrete wire format still carries the literal fields.
@@ -68,7 +76,8 @@ def ledger(trial, req):
     source = req.operation[1]
     alphabet = len(set(trial.words))
     table = isinstance(source, tuple) and source[1] != "key"
-    return {
+    keys = 0 if req.questions[0][0] == "below" else len(trial.targets[0][0])
+    result = {
         "departures": 0 if source == "supplied" else trial.length,
         "rulers": len(set(trial.rulers)),
         "fields": len(trial.words[0]),
@@ -76,13 +85,24 @@ def ledger(trial, req):
         "payload_bits": (alphabet-1).bit_length(),
         "reply_rows": len(set(zip(trial.words, trial.targets))) if table else 0,
         "replay_steps": trial.length-1 if source == ("rebuild", "key") else 0,
-        "query_comparisons": ((trial.length + int(req.questions == (("extend",),))).bit_length()
-                              if req.questions[0][0] != "below" else 0),
+        "query_comparisons": keys.bit_length(),
     }
+    if damaged(source):
+        from .damage import decoding
+        survivors = {reading for word in trial.words for reading in enumerate(word)}
+        result.update(survivors=len(survivors), survivor_bits=(len(survivors)-1).bit_length(),
+                      reply_rows=len(dict(decoding(trial, code))))
+    result["reply_entries"] = result["reply_rows"] * (keys or len(req.questions))
+    return result
 
 
 def plan(data, req):
     trial = experiment(data, req)
+    if damaged(req.operation[1]):
+        from .damage import design
+        code, bound = design(trial)
+        return {"kind": "ruler", "cost": ledger(trial, req, code), "bits": max(code).bit_length(),
+                "code": code, "bound": bound}
     blocks, width = [], 0
     for table in tables(trial.words, trial.targets):
         row, bits = encode(table, budget(req))

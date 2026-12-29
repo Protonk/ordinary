@@ -292,10 +292,17 @@ def describe_ruler(data, req, result, verbose):
     cost = result["cost"]
     yield (f'Departures per history {cost["departures"]} · distinct rulers {cost["rulers"]} · '
            f'marks per ruler {trial.length}.')
-    yield (f'Surviving integers {cost["fields"]} · possible records {cost["payloads"]} · '
+    if "survivors" in cost:
+        yield (f'Before damage {cost["fields"]} counts · {cost["payloads"]} possible records. '
+               'Write one protected tag before the loss.')
+        yield (f'Surviving index and count · possible pairs {cost["survivors"]} · '
+               f'bits if indexed {cost["survivor_bits"]} · extra tag bits {result["bits"]}.')
+    else:
+        yield (f'Surviving integers {cost["fields"]} · possible records {cost["payloads"]} · '
            f'bits if indexed {cost["payload_bits"]} · extra tag bits {result["bits"]}.')
     if cost["reply_rows"]:
-        yield f'Public reply rows for the full agreement {cost["reply_rows"]}.'
+        yield (f'Public reply rows for the full agreement {cost["reply_rows"]} · '
+               f'answer entries {cost["reply_entries"]}.')
     if req.operation[1] == ("rebuild", "key"):
         yield f'Replay {cost["replay_steps"]} steps from the key and sort.'
     if cost["query_comparisons"]:
@@ -308,6 +315,17 @@ def describe_ruler(data, req, result, verbose):
             yield f'Counts out of {trial.length} ' + " · ".join(map(show, counts))
         else:
             yield f'{len(counts)} distinct answer vectors.'
+    if "bound" in result:
+        from .damage import rows
+        bound = result["bound"]
+        if "clique" in bound:
+            yield f'{len(bound["clique"])} mutually conflicting records certify the price.'
+        else:
+            yield 'A checked tree rules out the lower tag width.'
+        if verbose:
+            for i, ((word, target), tag) in enumerate(zip(rows(trial), result["code"], strict=True)):
+                yield f'Row {i} · bands {word}, tag {tag}, answer {target}'
+        return
     for table, block in zip(tables(trial.words, trial.targets), result["blocks"], strict=True):
         for i, offer in enumerate(block.get("offers", [])):
             promised = [show(req.questions[j]) for j in offer["columns"]]
