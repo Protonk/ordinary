@@ -6,7 +6,7 @@ import { bit, kernel, probability, states } from '../site/material.js';
 import { opening } from '../site/opening.js';
 import { flat, settle } from '../site/lead.js';
 import { chainBound, circuit, lifetime, support, survival, unit, visits } from '../site/studies/fossil.js';
-import { change, choices, first, ideal, seconds } from '../site/studies/imprint.js';
+import { change, choices, first, ideal, reference, seconds } from '../site/studies/imprint.js';
 import { ledger } from '../site/studies/returns.js';
 
 const cost = (s, i) => kernel[s].flips.find((e) => e.code === i)?.heat12;
@@ -109,6 +109,14 @@ for (const lead of [false, true]) {
   const observations = ideal(lead);
   for (const { i, paths } of observations) {
     assert(paths.some((p) => p.every((s, k) => s === opening[first + k])));
+    if (i === 21) assert.deepEqual(choices(paths, i), [8, 9, 10, 11]);
+    if (i === 28) {
+      for (const p of paths) {
+        const j = change(p, 21);
+        assert.equal(change(p, 14), change(p, i));
+        assert(bit(p.at(-1), j) && !(states[p.at(-1)].mobile & (1 << j)));
+      }
+    }
     if (i === 28 || i === 29) {
       assert.deepEqual(choices(paths, 21), [9, 11]);
       assert.equal(paths.length, i === 28 ? 8 : 16);
@@ -119,6 +127,11 @@ for (const lead of [false, true]) {
   assert.deepEqual(choices(paths, 14), [8, 10]);
   assert.equal(paths.length, lead ? 4 : 8);
   for (const p of paths) {
+    assert(p.every((s) => !states[s].bands));
+    const mount = (a) => a.slice(1, 29 - first).reduce(settle, reference);
+    const twin = p.map((s, k) => k + first >= 14 && k + first < 28 ? s ^ 1280 : s);
+    assert(paths.some((t) => t.every((s, k) => s === twin[k])));
+    assert.deepEqual(mount(p), mount(twin));
     // A different visitor can already have vanished without any
     // difference in the surviving specimen or the remaining suffix.
     assert(
@@ -151,6 +164,34 @@ assert.deepEqual(follow(602, [0, 4, 4, 0]), [[34, 6, 0], [17, 8, 0], [-17, 6, 0]
 assert.deepEqual(follow(2138, [0, 4, 4, 0]), [[34, 6, 0], [23, 8, 0], [-23, 6, 0], [-34, 3, 0]]);
 assert.deepEqual(follow(602, [7]), [[19, 5, 2048]]);
 assert.deepEqual(follow(2138, [7]), [[43, 7, 2048]]);
+// Keep both possible marks shut throughout. Check the whole component,
+// including the charge for a common change, against its reflected copy.
+const protectedPairs = new Set([602]);
+let screenedEdges = 0, thermal = 0;
+for (const a of protectedPairs) {
+  const b = a ^ 2560;
+  const safe = (s) => kernel[s].flips.filter((e) => !(states[e.to].mobile & 2560));
+  assert.equal(states[a].large, states[b].large);
+  assert.equal(states[a].contacts, states[b].contacts);
+  assert.equal(a & 160, 0);
+  assert.equal(b & 160, 0);
+  assert.deepEqual(safe(a).map((e) => e.code), safe(b).map((e) => e.code));
+  for (const e of safe(a)) {
+    screenedEdges++;
+    if (e.heat12 !== cost(b, e.code)) {
+      assert.notEqual(a, 602);
+      thermal++;
+    }
+    protectedPairs.add(e.to);
+  }
+}
+assert.deepEqual([protectedPairs.size, screenedEdges, thermal], [63, 272, 64]);
+// Local heat at 11 during erasure separates the marks, total heat does not.
+for (const j of [9, 11]) {
+  const erase = follow(90 + (1 << j), [8, j, 8]);
+  assert.deepEqual(erase.map((x) => x[0]), [10, 8, 12]);
+}
+
 // The wider-strip calculation counts only histories with a quiet exterior.
 // On the first strip check every rate against the actual kernel.
 for (const s of states.keys()) {

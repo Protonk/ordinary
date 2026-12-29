@@ -776,6 +776,32 @@ theorem readings :
     energy12 587 = energy12 603 + 17 ∧ energy12 2123 = energy12 2139 + 23 := by
   decide +kernel
 
+-- Both gates shut forces 5,7,8,10 small. The remaining addresses
+-- outside the marks are 0..4 and 6. Enumerate all 64 backgrounds,
+-- including the one that cannot be reached from the preparation.
+def backgrounds : List Nat := List.range 32 ++ (List.range 32).map (64 + ·)
+def plate (s : Nat) := (reading s, neighbours s)
+
+set_option maxHeartbeats 2000000 in
+theorem screened (x : Nat) (h : x ∈ backgrounds) :
+    shut (x+512) ∧ shut (x+2048) ∧ plate (x+512) = plate (x+2048) := by
+  have test : backgrounds.all (fun t =>
+      shut (t+512) && shut (t+2048) && decide (plate (t+512) = plate (t+2048))) = true := by
+    decide +kernel
+  simpa [Bool.and_eq_true, and_assoc] using List.all_eq_true.mp test x h
+
+theorem screenedFilm (p : List Nat) (h : ∀ x ∈ p, x ∈ backgrounds) :
+    p.map (fun x => plate (x+512)) = p.map (fun x => plate (x+2048)) := by
+  apply List.map_congr_left
+  intro x hx
+  exact (screened x (h x hx)).2.2
+
+theorem firstProbe :
+    (successors 602).filter shut = [603,606] ∧
+    (successors 2138).filter shut = [2139,2142] ∧
+    [602,603,606].map energy12 = [2138,2139,2142].map energy12 := by
+  decide +kernel
+
 end Ordinary.Fossil
 
 -- Feed the finite comparison in experiments/optical.mjs with lean --run.
