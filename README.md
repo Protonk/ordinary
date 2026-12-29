@@ -67,7 +67,7 @@ Try the [one-bit desk](site/studies/parley.html) at `/studies/parley.html` on th
 
 ### [What may I forget?](parley/README.md)
 
-Run `deno task parley` to examine identical photographs, design a detector and see what it costs to give up a clock. Each study names the permitted histories, weights, apparatus and questions. [The executable study](parley/examples/reunion.lisp) can also produce evidence for a separate check.
+Run `deno task parley --proof parley/examples/optical.lisp` to compare two ways of admitting a six-move return from 122. Fix the two inputs to Figure 1 and eight histories qualify. A one-bit detector of first order needs three sites without a clock. Fix the row and bond counts too and four histories qualify. Two sites suffice. The [earlier study](parley/examples/reunion.lisp) also tries strain alone.
 
 ## [The first mathematical expedition](https://protonk.github.io/ordinary/studies/expedition.html)
 
@@ -184,6 +184,12 @@ late queries, section accounting, the bound on each size account, the squared
 displacement update, separation of the forecast recurrence and
 recovery from partial observations in the local exchange experiment. The general
 statistical proofs are in the linked studies.
+
+`deno task optical` runs the returns part of `deno task proofs` on its own.
+The [comparison](experiments/optical.mjs) checks the Lean and JavaScript readings,
+order test, two triggers and enabled flips on all 4,096 configurations, then
+compares the admitted paths with Parley. The comparison is executable. The
+proofs about those paths use the definitions in [Returns](site/studies/proofs/Returns.lean).
 
 Figure 1, the full window and the ruby study take eight visible seconds per model attempt.
 The earlier optical studies keep one attempt per second. Both clocks start 9½ attempts in

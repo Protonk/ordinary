@@ -141,7 +141,7 @@ A single persistent bit on each specimen answers the question for every k. The L
 - [strip.mjs](strip.mjs) uses [ordinary's material](../site/material.js). The two admission rules for slips use its labelled edges. [check_carry.py](check_carry.py) checks the registrations and witnesses without solving for them.
 - [arithmetic.py](arithmetic.py) searches for formulas, counterexamples and detectors. [receipts.py](receipts.py) binds a study to its evidence. [review.py](review.py) checks proposals. [report.py](report.py) renders the diagnostics. [agreement.py](agreement.py) builds a separate reader for one choice of offers.
 - [test_parley.py](../tests/test_parley.py) independently joins forward and reversed half-paths, tests all 16 Boolean questions on the four histories and tries altered evidence.
-- [Returns.lean](../site/studies/proofs/Returns.lean) checks individual blocks, the swap and the detector for all concatenations. It does not verify the interpreter, the 973-path enumeration or the seed census.
+- [Returns.lean](../site/studies/proofs/Returns.lean) proves completeness for both the four and the eight returns. In `Ordinary.Optical`, `twoTaps` and `threeTaps` characterize every sufficient set of sites. `everyReading` checks the three-site rule through arbitrary concatenations with reunion at each boundary. Run `deno task optical` for the [comparison with JavaScript](../experiments/optical.mjs). The interpreter, the 973-path enumeration and the seed census remain outside the proof.
 
 ## Arithmetic and its witnesses
 
