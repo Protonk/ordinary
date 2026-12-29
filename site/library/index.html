@@ -20,27 +20,46 @@
         <p>Suppose we can leave one mark on the strip. We want it to appear the first time the strip orders and stay there. How many sites must the instrument watch?</p>
         <p>Parley is a small language for asking what we have to keep in order to answer a question later. Here is the study from <a href="../#library">the front page</a>.</p>
         <pre><code>(study reunion
-  (admit astra rows+bonds)
+  (admit astra optical)
   (weigh any)
   (apparatus exact)
   (design (latch) (first ordered)))</code></pre>
-        <p>The two routes in <a href="../proof/#six">the proof</a> meet after four moves. Swapping their endings gives two more. Parley finds exactly these four six-move returns with the specified start, row populations and counts of equal horizontal, vertical and diagonal pairs.</p>
-        <p>Those counts tell us which histories to admit. The instrument gets only the sizes at the sites it watches. Its rule has to work on every admitted history, however often each occurs.</p>
+        <p><code>astra</code> fixes the preparation and return at 122, six attempts apart. <code>optical</code> fixes the two inputs to Figure 1 at each step of <a href="../proof/#six">route A</a>. These are the total number of large sites and the combined number of equal horizontal and vertical pairs. <a href="../proof/#eight">Eight histories</a> qualify.</p>
+        <p>The counts select the histories. The instrument itself gets only the current sizes at a fixed set of sites. It starts with one clear bit and uses the same rule at preparation and after each move. It has to work on every admitted history, however often each occurs.</p>
       </section>
 
       <section id="run">
         <h2>Run the study</h2>
         <p>From the root of <a href="https://github.com/Protonk/ordinary">ordinary</a>, with Deno 2 and Python 3.10 or later, run the <a href="latch.lisp" download>study file</a> included in the repository.</p>
         <pre><code>deno task parley --proof site/library/latch.lisp</code></pre>
-        <p>The minimum is two sites. At preparation and after each move, set the bit if 9 is large and 10 is small. Once set, leave it alone. Read it after every move to see when the strip first ordered. Read it only at the end to learn whether it ever did.</p>
-        <p>To see why we need both sites, follow route A. At move 5 the mark must appear. Only site 9 differs from the start. Only site 10 differs from move 4. The bit was clear on both earlier occasions. Miss either site and the instrument has seen the same thing before, when it had to do nothing.</p>
-        <p>Try changing <code>(latch)</code> to <code>(latch odd)</code>. With the parity of the move supplied, watching site 9 on odd moves suffices. Or start again and replace <code>rows+bonds</code> with <code>strain</code>. Now 973 histories qualify. Without a clock the minimum rises to eight sites.</p>
-        <p class="links"><a href="../studies/parley.html">Try a late question in the browser</a> <a href="https://github.com/Protonk/ordinary/blob/main/parley/README.md">Parley reference</a> <a href="https://github.com/Protonk/ordinary/tree/main/parley/examples">Examples</a></p>
+        <p>Parley returns <code>010</code> on sites 8, 9 and 10. Set the bit when 9 is large and both its horizontal neighbours are small. Once set, leave it alone. Read it at every step to date the first visit to order. Read it only at the end to learn whether there was one.</p>
+        <p>The difference matters at move 2 of B. Site 7 has grown. The strip has lost order and the trigger still says yes. The mark is telling the truth about the past.</p>
+      </section>
+
+      <section id="price">
+        <h2>What a diagonal buys</h2>
+        <p>Number a state by adding 2<sup><i>i</i></sup> for each large site <i>i</i>. On route A the strip first orders at move 5, in state 634. Compare it with three occasions when the bit must stay clear. The four arrangements agree everywhere outside the three sites shown. A large site is 1.</p>
+        <table id="trigger" aria-label="Four states that force the detector to watch three sites">
+          <thead><tr><th scope="col">State</th><th scope="col">8</th><th scope="col">9</th><th scope="col">10</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">634</th><td>0</td><td>1</td><td>0</td><td>Set</td></tr>
+            <tr><th scope="row">122</th><td>0</td><td><b>0</b></td><td>0</td><td>Wait</td></tr>
+            <tr><th scope="row">1658</th><td>0</td><td>1</td><td><b>1</b></td><td>Wait</td></tr>
+            <tr><th scope="row">890</th><td><b>1</b></td><td>1</td><td>0</td><td>Wait</td></tr>
+          </tbody>
+        </table>
+        <p>122 is the start. 1658 is move 4 of A. Now change sites <b>8, 7, 7, 9, 9, 8</b> in turn from the start. At move 4 the strip reaches 890. A detector watching for 9 large and 10 small fires. This strip never orders.</p>
+        <p>Each of the last three rows differs from the first in just one place. Miss any of those places and the instrument has to give opposite answers to identical inputs. Without a clock all three sites are necessary.</p>
+        <p>Replace <code>optical</code> with <code>rows+bonds</code>. Now each row population and the separate counts of equal horizontal, vertical and down-right diagonal pairs must match A. Of the eight histories, the same four survive as if we had asked only for six equal diagonals at move 4. The last row of the table disappears. Sites 9 and 10 suffice.</p>
+        <pre><code>deno task parley --proof parley/examples/optical.lisp</code></pre>
+        <p>That comparison prints the paths up to the conflicting readings and the evidence for both minimums. Try <code>(latch odd)</code> with <code>optical</code>. If someone supplies the parity of the move, watching for 9 large on odd moves suffices. Or take the original study and replace <code>optical</code> with <code>strain</code>. Now 973 histories qualify and the unclocked minimum rises to eight sites.</p>
+        <p class="links"><a href="../studies/parley.html">A late question on the four returns</a> <a href="https://github.com/Protonk/ordinary/blob/main/parley/README.md">Parley reference</a> <a href="https://github.com/Protonk/ordinary/tree/main/parley/examples">Examples</a></p>
       </section>
 
       <section id="lean">
         <h2>Lean library</h2>
-        <p>Each file stands on its own. In <i>Returns</i>, look for <code>Ordinary.Astra.tape</code> for the four routes, <code>everyReading</code> for the detector and <code>forceTwo</code> for the lower bound.</p>
+        <p>Each file stands on its own. In <i>Returns</i>, look under <code>Ordinary.Optical</code>. Theorems <code>complete</code> and <code>four</code> identify the two sets of histories. <code>diagonal</code> shows what the extra reading selects. <code>twoTaps</code> and <code>threeTaps</code> say exactly which sets of sites can do the job.</p>
+        <p><code>everyReading</code> checks the mark through any number of trips, provided the strip returns to 122 each time. <code>deno task optical</code> checks these proofs and <a href="https://github.com/Protonk/ordinary/blob/main/experiments/optical.mjs">compares Lean with JavaScript</a> on all 4,096 states and both sets of returns. The proof takes the counts as given. Recovering them from pictures is a separate experiment.</p>
         <table class="index" aria-label="Lean proofs by subject">
           <tbody>
             <tr><th scope="row"><a href="https://github.com/Protonk/ordinary/blob/main/site/studies/proofs/Returns.lean">Returns</a></th><td>Six moves home and questions asked after a return</td></tr>

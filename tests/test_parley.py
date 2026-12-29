@@ -58,9 +58,9 @@ class Parley(unittest.TestCase):
         self.assertTrue(ok)
         [request] = record["requests"]
         self.assertEqual(request["verdict"], "met")
-        # Read sites 9 and 10. Only 9 is large when the mark first appears.
+        # Read sites 8, 9 and 10. Only 9 is large when the mark first appears.
         self.assertEqual(request["evidence"]["plans"],
-                         [{"mask": (1 << 9) | (1 << 10), "on": [[0, 1 << 9]]}])
+                         [{"mask": (1 << 8) | (1 << 9) | (1 << 10), "on": [[0, 1 << 9]]}])
 
     def test_material(self):
         paths, eight, four = support()

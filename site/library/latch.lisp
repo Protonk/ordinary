@@ -1,5 +1,5 @@
 (study reunion
-  (admit astra rows+bonds)
+  (admit astra optical)
   (weigh any)
   (apparatus exact)
   (design (latch) (first ordered)))
