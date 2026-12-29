@@ -19,6 +19,10 @@ deno task parley parley/examples/mantissa.lisp
 deno task parley --proof parley/examples/routes.lisp
 ```
 
+The [ruler experiment](RULERS.md#half-a-departure) also lets the scale
+depend on the history. Round the retained key or specify how much error
+to allow in every later reading.
+
 ## Two promises
 
 ```lisp

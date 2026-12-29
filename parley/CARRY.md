@@ -51,7 +51,9 @@ the study to proceed. An unmet `require` gives exit status 1.
   Each record lists distinct fields from `net`, `square` and `home`
   in the desired order. They give signed displacement, its square and
   the indicator of zero displacement at this cut. `(none)` erases all
-  fields. The preparation has zero displacement.
+  fields. The preparation has zero displacement. With `(weigh any)`,
+  `ruler` adds the sorted positions immediately before all opportunities
+  through this cut. [Try extending that ruler](RULERS.md#five-opportunities).
 * With the six-reversal families `astra` and `home`, use `(weigh any)`
   and list the strictly increasing cuts in `(carry 1 4 6)` or a similar
   instruction. Give one ordinary question or `(none)` for each cut.

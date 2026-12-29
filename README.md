@@ -32,6 +32,14 @@ Try `deno task parley --proof parley/examples/carry.lisp`.
 The [successive erasures](parley/CARRY.md) test checks whether each calculation
 can use just the new input and what survived the previous one.
 
+## [Can I give you back your ruler?](parley/RULERS.md)
+
+Leave one mark just before each opportunity to move. With all five marks
+in hand you can answer any question about the fraction below a label.
+Putting one more mark on the ruler can still cost three bits.
+Try `deno task parley parley/examples/updating.lisp` or
+[four rulers that agree at √2](parley/examples/rulers.lisp).
+
 ## [How many places may I forget?](parley/PRECISION.md)
 
 Subtract one and tell me the first nonzero decimal digit. Our two numbers

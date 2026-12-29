@@ -29,6 +29,15 @@ Receipts use a closed set of fields. The `slips-v1` fingerprint binds the ordere
 
 The calculation trusts the material adapter and archived counts, the meanings of the questions and auxiliary readings, and the construction of the continuation tables shared by search and review. A successful check is conditional on the admission rule and the declared law. It cannot establish that a particular sample really met those conditions.
 
+## [Can I give you back your ruler?](RULERS.md)
+
+Run `deno task parley parley/examples/rulers.lisp`. Supply a reference,
+retain a ruler made of departures or rebuild it from what survives.
+Try [one more departure](examples/updating.lisp), [half a departure](examples/resolution.lisp)
+or [a mark written before the damage](examples/damage.lisp).
+The `laps-v1` fingerprint binds the grid and complete ordered cycles.
+`slips-at-v1` adds the fixed endpoint to the signed opportunity record.
+
 ## [How many places may I forget?](PRECISION.md)
 
 Run `deno task parley parley/examples/precision.lisp`. A reader with a
