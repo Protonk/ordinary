@@ -139,8 +139,10 @@ def carry(form, family, record, weights):
             if m == ("none",):
                 continue
             if (not isinstance(m, tuple) or not m or len(set(m)) != len(m)
-                    or any(x not in ("net", "square", "home") for x in m)):
+                    or any(x not in ("net", "square", "home", "ruler") for x in m)):
                 raise ValueError(f"unknown displacement record {show(m)}")
+            if "ruler" in m and weights != "any":
+                raise ValueError("carry a ruler on individual histories with any weights")
     else:
         times = [number(t, 6) for t in cuts]
         if (weights != "any" or len(marks) != len(times) or not times[0]
@@ -237,6 +239,8 @@ def ruler(form, family, weights):
             match survivor:
                 case "film":
                     pass
+                case "marks" if family == "slips":
+                    pass
                 case str(name) if name == position:
                     pass
                 case (name, fmt) if name == position:
@@ -249,7 +253,10 @@ def ruler(form, family, weights):
                     raise ValueError(f"unknown surviving record {show(survivor)}")
         case _:
             raise ValueError("a ruler must be supplied, retained or rebuilt")
-    if questions != (("any",),):
+    if questions == (("extend",),):
+        if family != "slips" or not isinstance(source, tuple):
+            raise ValueError("extend requires a rebuilt slip ruler")
+    elif questions != (("any",),):
         labels = set()
         for item in questions:
             match item:

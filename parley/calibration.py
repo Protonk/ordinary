@@ -28,7 +28,7 @@ def observe(source, path, ruler):
     """Movie and preparation are common knowledge, represented by the empty word."""
     if source in ("supplied", ("rebuild", "film")):
         return ()
-    if source == "retained":
+    if source in ("retained", ("rebuild", "marks")):
         return ruler.keys
     survivor = source[1]
     if isinstance(survivor, str):
@@ -52,6 +52,8 @@ def experiment(data, req):
     # One column promises that entire instrument, with no choice of label yet.
     if req.questions == (("any",),):
         targets = tuple((r.keys,) for r in rulers)
+    elif req.questions == (("extend",),):
+        targets = tuple((r.append(sum(p)).keys,) for p,r in zip(paths, rulers, strict=True))
     else:
         targets = tuple(tuple(r.count(x) for _,x in req.questions) for r in rulers)
     return Trial(paths, rulers, words, targets)
@@ -74,7 +76,8 @@ def ledger(trial, req):
         "payload_bits": (alphabet-1).bit_length(),
         "reply_rows": len(set(zip(trial.words, trial.targets))) if table else 0,
         "replay_steps": trial.length-1 if source == ("rebuild", "key") else 0,
-        "query_comparisons": trial.length.bit_length() if req.questions == (("any",),) else 0,
+        "query_comparisons": ((trial.length + int(req.questions == (("extend",),))).bit_length()
+                              if req.questions[0][0] != "below" else 0),
     }
 
 

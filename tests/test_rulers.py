@@ -158,3 +158,48 @@ class Agreements(unittest.TestCase):
         for label in (True, 0.5, "1.0"):
             with self.assertRaises(ValueError):
                 Ruler(1, (0,)).read(label)
+
+
+class Updating(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.studies = parse(Path("parley/examples/updating.lisp").read_text())
+        cls.records, ok = run(cls.studies, quiet=True)
+        assert ok
+
+    def test_register_at_every_cut(self):
+        from itertools import product
+        from parley.carry import evaluate
+        items = self.records[0]["requests"]
+        self.assertEqual([item["verdict"] for item in items], ["unmet", "unmet", "met"])
+        self.assertEqual([len(item["evidence"]["steps"]) for item in items], [2,4,5])
+        steps = items[2]["evidence"]["steps"]
+        for p in product((-1,0,1), repeat=5):
+            got = list(evaluate(steps, [(a,) for a in p]))
+            x, keys = 0, []
+            for i, increment in enumerate(p):
+                keys.append(x)
+                x += increment
+                self.assertEqual(got[i], ((x,) if i < 4 else ()) + tuple(sorted(keys)))
+        with self.assertRaises(ValueError):
+            study("slips 1", "(ask (carry) (ruler))", "thermal")
+
+    def test_current_ruler_is_insufficient_to_extend_it(self):
+        from itertools import product
+        s, r = self.studies[1], self.records[1]
+        self.assertEqual([item["evidence"]["bits"] for item in r["requests"]], [0,3,7])
+        groups = {}
+        extended = set()
+        for i in (1, 2):
+            write, read = agree_ruler(s, r, i)
+            for p in product((-1,0,1), repeat=5):
+                old = tuple(sorted(sum(p[:j]) for j in range(5)))
+                now = tuple(sorted((*old, sum(p))))
+                groups.setdefault(old, set()).add(sum(p))
+                extended.add(now)
+                word, tag = write(p)
+                self.assertEqual(word, old if i == 1 else ())
+                self.assertEqual(read(word, tag).keys, now)
+        self.assertEqual(len(extended), 79)
+        self.assertEqual(max(map(len, groups.values())), 5)
+        self.assertEqual(groups[-2,-1,-1,0,0], {-3,-2,-1,0,1})

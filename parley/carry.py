@@ -70,6 +70,17 @@ def value(mark, x):
     return tuple(fields[k] for k in mark)
 
 
+def slip_record(data, mark, path):
+    """A ruler has one integer per earlier opportunity, in sorted order."""
+    from .rulers import departures
+    if "ruler" not in mark:
+        return value(mark, sum(path))
+    i = mark.index("ruler")
+    x = sum(path)
+    keys = tuple(sorted(departures(data, path)))
+    return value(mark[:i], x) + keys + value(mark[i+1:], x)
+
+
 def prefix(data, mark, path):
     if mark == ("none",):
         return ()
@@ -87,11 +98,15 @@ def stages(data, req):
     for i, mark in enumerate(req.questions):
         if isinstance(data, Slips):
             t, _, hold = data.steps[i]
-            # At these cuts the cumulative current is sufficient for
-            # constructing every question. It need not survive the cut.
+            # For scalar questions the cumulative current is sufficient.
+            # A departure multiset can depend on the entire prefix.
             domain = range(-i, i+1, 1 if hold else 2)
             if req.weights == "thermal":
                 yield t, (domain, previous, mark, hold)
+            elif "ruler" in previous or "ruler" in mark:
+                from .rulers import histories
+                yield t, [(slip_record(data, previous, p[:-1]) + p[-1:], slip_record(data, mark, p), p)
+                          for p in histories(Slips(data.steps[:i+1]))]
             else:
                 yield t, [(value(previous, x) + (a,), value(mark, x+a), (x, a))
                           for x in domain for a in ((-1, 0, 1) if hold else (-1, 1))]

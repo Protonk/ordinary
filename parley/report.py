@@ -300,7 +300,9 @@ def describe_ruler(data, req, result, verbose):
         yield f'Replay {cost["replay_steps"]} steps from the key and sort.'
     if cost["query_comparisons"]:
         yield f'At most {cost["query_comparisons"]} key comparisons per later label.'
-    if req.questions != (("any",),):
+    if req.questions == (("extend",),):
+        yield f'A further departure gives {trial.length+1} marks.'
+    if req.questions[0][0] == "below":
         counts = sorted(set(trial.targets))
         if len(counts) <= 8:
             yield f'Counts out of {trial.length} ' + " · ".join(map(show, counts))

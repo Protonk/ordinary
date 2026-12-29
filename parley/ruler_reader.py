@@ -18,7 +18,7 @@ class Readings:
 
 
 def instrument(scale, length, questions, target, columns):
-    if questions == (("any",),):
+    if questions[0][0] in ("any", "extend"):
         return Ruler(scale, target[0])
     return Readings(tuple((parse_label(questions[j][1]), Fraction(target[j], length))
                           for j in columns))
