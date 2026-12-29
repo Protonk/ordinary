@@ -1,4 +1,4 @@
-import { windowSitting } from './light.js?slow';
+import { windowSitting } from './light.js?accounts';
 import { painter } from './painter.js?waves';
 
 const canvas = document.querySelector('canvas');
@@ -20,7 +20,7 @@ function frame(now) {
   if (stamp !== undefined) seconds += (now - stamp) / 1000;
   stamp = now;
   // 1536 exactly representable phases. A slow display may miss exposures.
-  // The sampler still performs every intervening material attempt.
+  // The showing advances through every intervening size transition.
   const exposure = Math.floor(seconds * 32);
   if (exposure !== previous) {
     draw(sample(exposure / 32));

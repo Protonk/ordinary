@@ -14,6 +14,24 @@ The light takes 48 seconds to come round again. The glass keeps going.
 Watch the patch of red at the joint in the sill. The [camera](site/sill.js)
 keeps to the lower right corner in both portrait and landscape.
 
+## [Five opportunities](site/studies/current.html)
+
+At 1,000 viewing seconds, 243 material histories agree on every one of the
+twelve sizes at every attempt. Give away the final position of −2 repeats
+and thirty histories remain. [Inspect the five opportunities](http://127.0.0.1:8010/studies/current.html)
+with the local server below, or run `deno run experiments/current.mjs`.
+
+The [showing](site/showing.js) continues the first 160 attempts by accounting
+for the weights of possible next sizes. It leaves the slips unresolved.
+Every fixed finite word of configurations has its thermal equilibrium
+frequency in the limit. The sizes never settle into a loop. The
+[proof and million-attempt comparison](studies/showing.md) explain why
+the limiting law can still be a poor description of a particular sitting.
+
+Try `deno task parley --proof parley/examples/carry.lisp`.
+The [successive erasures](parley/CARRY.md) test checks whether each calculation
+can use just the new input and what survived the previous one.
+
 ## [Histories for futures](parley/FUTURES.md)
 
 Try the [one-bit desk](site/studies/parley.html) at `/studies/parley.html` on the local server, or run `deno task parley parley/examples/futures.lisp`. Let the glass return home. With one bit left, which questions can you still answer on which histories? Each negotiation produces a code, an exact price and, if necessary, alternative promises.
@@ -91,8 +109,9 @@ out. With just this pair promised, it tells which came first.
 Admit all 1,369 three-step spin histories from 122 and 223 fit the film.
 The [observer’s desk](site/studies/histories.html) computes the survivors
 at each delivery and proves a minimum for fixed-site readings on these
-two trials. The [seeded window](site/light.js) is a different, much longer
-replay with one fixed initial generator state. The thermal law assigns weights separately.
+two trials. The [window](site/light.js) shows one size history. Its
+[displacement calculation](site/current.js) retains the thermal weights
+of the material histories compatible with those sizes.
 
 ## Repeat
 
@@ -130,7 +149,8 @@ Expected differing-pixel counts are 0, 0, 0, 0. Centroids can vary
 with the graphics implementation.
 
 The [Lean files](site/studies/proofs) verify legal return words, indistinguishability,
-late queries, section accounting, separation of the forecast recurrence and
+late queries, section accounting, the bound on each size account, the squared
+displacement update, separation of the forecast recurrence and
 recovery from partial observations in the local exchange experiment. The general
 statistical proofs are in the linked studies.
 

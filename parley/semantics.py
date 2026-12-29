@@ -52,6 +52,9 @@ def price(data, values):
 
 
 def solve(data, request):
+    if request.operation[0] == "carry":
+        from .carry import plan
+        return plan(data, request)
     if request.operation[0] == "keep":
         if isinstance(request.operation[1], tuple):
             target = None

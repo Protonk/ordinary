@@ -1,13 +1,12 @@
-// Adapter for the original specimen. This observation forces ±1 population
-// change per attempt. A hold, slide or rejected proposal cannot enter it.
-import { choices, nextWord, proposal, specimen, states, temperature } from '../site/material.js';
+// In the Astra and home trials, the population changes by one per attempt.
+// The slip trials below use the steps with unchanged sizes.
+import { choices, kernel, states, temperature } from '../site/material.js';
+import { opening } from '../site/opening.js';
 import { astra, ledger, trace } from '../site/studies/returns.js';
 
 const population = (s) => states[s].large;
-const energy12 = (s) => 12 * states[s].bonds + population(s) * (12 - population(s));
+const energy12 = (s) => states[s].energy12;
 const rowKey = (s) => JSON.stringify(ledger(s));
-const word = (p) => p.slice(1).map((s, i) => Math.log2(s ^ p[i]));
-
 export function admit(reference, key) {
   const [start] = reference;
   let pool = [[start]];
@@ -28,48 +27,38 @@ export function admit(reference, key) {
   return pool.filter((p) => p.at(-1) === reference.at(-1));
 }
 
-// Enumerate every initial word once. Only skip an entire replay if its
-// proposal addresses alone already exclude all four admitted words.
-export function census(paths) {
-  const words = paths.map(word);
-  for (const [i, b, c, d, j, f] of words) {
-    if (
-      ![9, 10].includes(i) || b !== 7 || c !== 7 || d !== 19 - i || ![9, 10].includes(j) || f !== 19 - j
-    ) {
-      throw Error('The proposal filter is specific to Astra');
+// An observed stall with one open row, or an explicitly required slip.
+// Return the exact unnormalised masses. Each signed slip has unit mass.
+function branches(s, t, required) {
+  const edges = kernel[s].edges.filter((e) => e.to === s && (!required || e.slip));
+  return { s, t, edges };
+}
+function slides(record) {
+  if (record === 'window') {
+    const steps = [];
+    for (let t = 1; t <= 134; t++) {
+      const s = opening[t];
+      if (s === opening[t - 1] && states[s].bands) steps.push(branches(s, t, false));
     }
+    return { steps };
   }
-  const count = paths.map(() => 0);
-  const index = new Map(words.map((w, i) => [w.join(','), i]));
-  const skip = (x) => nextWord(nextWord(x));
-  for (let hi = 0; hi < 65536; ++hi) {
-    for (let lo = 0; lo < 65536; ++lo) {
-      const seed = hi * 65536 + lo;
-      const x = nextWord(seed), i = proposal(x);
-      if (i !== 9 && i !== 10) continue;
-      const y = skip(x);
-      if (proposal(y) !== 7) continue;
-      const z = skip(y);
-      if (proposal(z) !== 7 || proposal(skip(z)) !== 19 - i) continue;
-      const trial = specimen(paths[0][0], seed);
-      const steps = Array.from({ length: 6 }, () => trial());
-      const k = index.get(steps.map((m) => m.code).join(','));
-      if (k === undefined || !steps.every((m) => m.accepted)) continue;
-      if (steps.some((m, t) => m.s !== paths[k][t + 1])) throw Error('Unexpected replay');
-      count[k]++;
-    }
+  // The first and last accepted moves (site seven) are common to all words.
+  if (!kernel[122].flips.some((e) => e.to === 250) || !kernel[250].flips.some((e) => e.to === 122)) {
+    throw Error('Lost the excursion');
   }
-  return count;
+  return { steps: [branches(250, 2, true)] };
 }
 
-export function experiment(family, record, seeds = false) {
+export function experiment(family, record) {
+  if (choices !== 18 || 12 * temperature !== 18) throw Error('Unexpected thermal scale');
+  if (family === 'slips') return slides(record);
   const key = {
     'strain': population,
     'rows+bonds': rowKey,
     'gates': (s) => rowKey(s) + ':' + states[s].mobile,
   }[record];
   const ref = family === 'astra' ? astra[0] : family === 'home' ? trace([[true, true]]) : null;
-  if (!ref || !key || choices !== 18 || 12 * temperature !== 18) throw Error('Unknown experiment');
+  if (!ref || !key) throw Error('Unknown experiment');
   const paths = admit(ref, key);
   if (!paths.length) throw Error('Empty admission');
   const used = [...new Set(paths.flat())];
@@ -79,11 +68,10 @@ export function experiment(family, record, seeds = false) {
     energy12: Object.fromEntries(used.map((s) => [s, energy12(s)])),
     ordered: used.filter((s) => states[s].crystal),
     open: used.filter((s) => states[s].flow),
-    seeds: seeds ? census(paths) : null,
   };
 }
 
 if (import.meta.main) {
-  const [family, record, mode] = Deno.args;
-  console.log(JSON.stringify(experiment(family, record, mode === '--census')));
+  if (Deno.args.length !== 2) throw Error('Expected a family and a record');
+  console.log(JSON.stringify(experiment(...Deno.args)));
 }

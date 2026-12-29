@@ -174,4 +174,4 @@ class Returns(unittest.TestCase):
     def test_seed_does_not_buy_free_joins(self):
         with self.assertRaises(ValueError):
             parse("""(study no (admit astra rows+bonds) (weigh thermal)
-            (apparatus all-seeds) (require (keep (returns 1 1) 1) (ever ordered)))""")
+            (apparatus recorded-census) (require (keep (returns 1 1) 1) (ever ordered)))""")

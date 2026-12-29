@@ -1,6 +1,6 @@
-import { camera, circuit, compare, image } from './meter.js?waves';
+import { camera, circuit, compare, image } from './meter.js?accounts';
 import { depth, joint } from '../sill.js';
-import { period, sitting } from '../light.js';
+import { period, sitting } from '../light.js?accounts';
 
 const get = (id) => document.getElementById(id);
 const run = get('run'), out = get('report'), progress = get('progress');

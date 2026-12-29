@@ -77,7 +77,7 @@ class Receipts(unittest.TestCase):
                                                  "astra", "rows+bonds"]))
         for counts in (None, [], [1], [1, -1, 1, 1], [0]*4):
             with self.assertRaises(ValueError):
-                support(dict(raw, seeds=counts), "astra", "rows+bonds", "all-seeds")
+                support(dict(raw, seeds=counts), "astra", "rows+bonds", "recorded-census")
         raw["paths"][0][1] = 122
         with self.assertRaisesRegex(ValueError, "six flips"):
             support(raw, "astra", "rows+bonds", "exact")

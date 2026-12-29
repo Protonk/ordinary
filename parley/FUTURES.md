@@ -37,7 +37,7 @@ The machine returns every undominated combination of a **nonempty set of future 
 
 A concession never changes a failed verdict. `(design (keep 4) ...)` asks for the minimum bit count without concessions. `--proof` prints the prefixes in the order used by each offer. The value −1 in an offer code excludes that past. It is never a transmitted tag.
 
-**Scope of one mark.** Each request gets a fresh writer with access to the entire past. At six, order at one and order at five each cost one bit separately. Within a single request they cost two. Separate requests at four and six also give no permission to run one after the other. The earlier one might already have discarded the information the later writer needs. A latch has a different cost again. It must update at every step using just its taps and any named side reading.
+**Scope of one mark.** Each request gets a fresh writer with access to the entire past. At six, order at one and order at five each cost one bit separately. Within a single request they cost two. Separate requests at four and six also give no permission to run one after the other. The earlier one might already have discarded the information the later writer needs. A [carry request](CARRY.md) checks just this dependence. A latch has a different cost again. It must update at every step using just its taps and any named side reading.
 
 ## Take an offer
 

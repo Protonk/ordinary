@@ -1,4 +1,4 @@
-import { sitting } from '../light.js';
+import { sitting } from '../light.js?accounts';
 import { painter } from '../painter.js?waves';
 import { diffuse, hidden, layout } from './roses.js';
 import { estimate, ray, reader } from './roses-read.js?sill';

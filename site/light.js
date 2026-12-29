@@ -1,6 +1,9 @@
-import { specimen, states } from './material.js';
+import { states } from './material.js?accounts';
+import { initial } from './opening.js';
+import { showing } from './showing.js';
 
-export const period = 48, seed = 0x6f726e, initial = 122;
+export { initial };
+export const period = 48;
 export function sunlight(seconds) {
   const angle = 2 * Math.PI * ((seconds % period) / period) + .35;
   // Along the wall and into the room, per unit drop.
@@ -11,16 +14,16 @@ export function sunlight(seconds) {
   ];
 }
 
-// Both views follow the same seeded path. Time here is elapsed attempts
+// Both views follow the same sequence of sizes. Time here is elapsed attempts
 // since arrival, including the fraction used to interpolate the display.
 function materialPath() {
-  const step = specimen(initial, seed);
+  const { advance } = showing();
   let tick = 0, last = initial, s = last;
   return (attempts) => {
     const time = attempts + 9.5;
     while (tick < Math.floor(time)) {
       last = s;
-      s = step().s;
+      s = advance();
       tick++;
     }
     const f = time - tick, w = f * f * (3 - 2 * f);

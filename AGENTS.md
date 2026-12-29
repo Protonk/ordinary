@@ -10,6 +10,6 @@ them back, what they think happened and their reference before showing
 the question. Keep the observed build and measurement conditions identifiable.
 
 `deno task check` exercises the finite experiments, including independent Python checks. Run
-`deno task proofs` with the pinned Lean toolchain for the four formal checks.
+`deno task proofs` with the pinned Lean toolchain for the formal checks.
 The public expedition starts at `site/studies/expedition.html`. The light study runs the
 separate pixel comparison and the held-glass control in WebGL 2.

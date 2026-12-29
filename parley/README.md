@@ -1,6 +1,6 @@
 # ordinary · What may I forget?
 
-A language for finite experiments. The public window keeps its own clock and its own single replay. S-expressions are data. The interpreter accepts only the forms below and never evaluates host code from a study.
+A language for finite experiments. The public window keeps its own clock and one sequence of sizes. S-expressions are data. The interpreter accepts only the forms below and never evaluates host code from a study.
 
 ## Try it
 
@@ -14,20 +14,24 @@ python3 -m parley parley/examples/thermal.lisp
 python3 -m parley parley/examples/seeds.lisp
 ```
 
-The third command should exit with status 1. The last one counts every 32-bit initial word. A malformed study or invalid certificate exits with status 2. Run the fast independent checks with `python3 -m unittest discover -s tests` and the formal checks with `deno task proofs`.
+The third command should exit with status 1. The last one compares the four archived counts from the [earlier 32-bit census](https://github.com/Protonk/ordinary/blob/16b0fefa557801fbca9ea8d7aa7e3dd47d4e92eb/parley/strip.mjs). A malformed study or invalid certificate exits with status 2. Run the fast independent checks with `python3 -m unittest discover -s tests` and the formal checks with `deno task proofs`.
 
 ```sh
 python3 -m parley --json > /tmp/reunion.json
 python3 -m parley --verify /tmp/reunion.json
 ```
 
-The reader reloads the original admitted histories and checks the proposed evidence without solving for a new formula or searching for a new detector. Supply the same study files on both commands. Changing the question, apparatus or record invalidates the receipt. Checking an all-seeds receipt involves the full census again.
+The reader reloads the original admitted histories and checks the proposed evidence without solving for a new formula or searching for a new detector. Supply the same study files on both commands. Changing the question, apparatus or record invalidates the receipt. The archived counts are inputs. The checker binds them to full paths and verifies the comparison.
 
-Each claim carries a checked verdict of `met`, `unmet` or `value`. The study controls what to do about an unmet claim. Changing `ask` to `require` on a test changes its consequences and preserves its evidence. A value by itself has no pass criterion. Use `(ask (mean) ...)` for a thermal mean under `exact`. A requirement on the mean needs `all-seeds` to supply a comparison.
+Each claim carries a checked verdict of `met`, `unmet` or `value`. The study controls what to do about an unmet claim. Changing `ask` to `require` on a test changes its consequences and preserves its evidence. A value by itself has no pass criterion. Use `(ask (mean) ...)` for a thermal mean under `exact`. A requirement on the mean needs `recorded-census` to supply a comparison.
 
-Receipts use a closed set of fields. The `strip-v1` fingerprint binds every index to the ordered paths, predicates, uphill costs and census used in the experiment. It detects a changed input or enumeration order. It gives no assurance of authorship. Regenerate receipts made before the fingerprint and verdict were added.
+Receipts use a closed set of fields. The `slips-v1` fingerprint binds the ordered opportunities and hold polynomials. The `strip-v1` fingerprint binds every index to the ordered paths, predicates, uphill costs and census used in the experiment. It detects a changed input or enumeration order. It gives no assurance of authorship. Regenerate receipts made before the fingerprint and verdict were added.
 
-The calculation trusts the material and census adapter, the meanings of the questions and auxiliary readings, and the construction of the continuation tables shared by search and review. A successful check is conditional on the admission rule and the declared law. It cannot establish that a particular sample really met those conditions.
+The calculation trusts the material adapter and archived counts, the meanings of the questions and auxiliary readings, and the construction of the continuation tables shared by search and review. A successful check is conditional on the admission rule and the declared law. It cannot establish that a particular sample really met those conditions.
+
+## [Successive erasures](CARRY.md)
+
+Run `deno task parley --proof parley/examples/carry.lisp`. A single `carry` request uses the record at each cut to produce the next one. Try the same square with one signed continuation and with their thermal sum. In `(admit slips window)` the five opportunities come from the first thousand seconds of the [showing](../studies/showing.md).
 
 ## [Histories for futures](FUTURES.md)
 
@@ -54,12 +58,12 @@ Change one word. Replace `ask` with `require` and the calculation fails with a w
 
 - **admit** fixes the specimens. Both promises require state 122 at both ends of six attempts. The exact strain record fixes the counts of large sites to 5, 6, 7, 6, 7, 6, 5. The stronger promise includes each row population and the horizontal, vertical and diagonal counts of equal bonds. All 6 attempts change the population. Every move is an accepted flip and no slip can occur.
 - **weigh** specifies the measure. With `any`, the question must survive every finite population of these paths, allowing arbitrary nonnegative multiplicities. With `thermal`, conditional weights follow the specified proposal and acceptance law. They set the target expectation for a mean or the price of surrendering a class of pasts at a repeated cut.
-- **apparatus** specifies how the computation is done. With `exact` the program uses integer or rational identities. With `all-seeds` it prepares 122 once at each initial generator state and counts surviving records. This is a second measure whose agreement with the target must be checked for each question.
+- **apparatus** specifies how the computation is done. With `exact` the program uses integer or rational identities. With `recorded-census` it reads the [archived counts](material.py) of surviving records from the earlier replay apparatus. The retired `all-seeds` form is rejected. This is a second measure whose agreement with the target must be checked for each question.
 - **forget labels** tests all rearrangements that preserve every per-attempt histogram of complete states. **latch** proposes a more limited record of one specimen. **mean** computes a thermal expectation and compares it with the census when requested.
 
 The command `ask` reports an answer or a witness. The command `require` gives the run a nonzero exit status if an obligation fails. The command `design` looks for a smallest instrument and a checkable lower bound. There is no fallback to equal weights. Unsupported combinations are errors.
 
-The supported families are `astra` (122) and `home` (2426), each holding the endpoints fixed. In either family `gates` also requires the full gate mask, in addition to the row and bond readings. The reference paths are `astra[0]` and `trace([[true, true]])` in [the adapter](strip.mjs). Gate readings isolate one Astra path and leave all four home paths. Only the four-route Astra case has an all-seeds backend.
+The six-reversal families are `astra` (122) and `home` (2426), each holding the endpoints fixed. In either family `gates` also requires the full gate mask, in addition to the row and bond readings. The reference paths are `astra[0]` and `trace([[true, true]])` in [the adapter](strip.mjs). Gate readings isolate one Astra path and leave all four home paths. Only the four-route Astra case admits the archived comparison.
 
 The event can be `ordered`, `open` (at least one shear band) or `(large i)` for zero-based site i. On one history, `(at t event)` and `(ever event)` are indicators. `(visits event)` counts instants, including the preparation, and `(first event)` gives the attempt index or −1 for absence through attempt six. A mean of that last score includes the −1. These definitions say nothing about a macroscopic crystal or actual displacement.
 
@@ -96,7 +100,7 @@ All four records have the same uphill increments in twelfths of energy and the s
 
 For arbitrary admitted records the specified thermal law gives each address weight 1/18. Every licensed six-step path has weight z^u / 18⁶, where z = exp(−1/18) and u is the sum of positive changes in 12 times the energy. We keep the numerator and denominator as integer polynomials. The abbreviated decimal display bounds z between successive alternating sums and rounds powers outwards. Under the strain promise, 287 of 973 paths ever order, but the conditional thermal fraction lies between 0.3923800468 and 0.3923800469. Inspect the coefficients with `--proof`.
 
-The seed census in site order (9,9), (9,10), (10,9), (10,10) gives 12, 18, 24, 13. Only the third never orders. Subtracting the target weights from the measured ones gives (−19, 5, 29, −15)/268. The score for ever ordering is (1,1,0,1). Its change is −29/268. The single replay in Figure 1 is a different experiment again.
+The seed census in site order (9,9), (9,10), (10,9), (10,10) gives 12, 18, 24, 13. Only the third never orders. Subtracting the target weights from the measured ones gives (−19, 5, 29, −15)/268. The score for ever ordering is (1,1,0,1). Its change is −29/268. The archived signed replay in [the earlier build](https://github.com/Protonk/ordinary/tree/16b0fefa557801fbca9ea8d7aa7e3dd47d4e92eb) was a single history.
 
 **What can agreement tell us here?** For every question in this language the two means agree exactly when the score is constant on the admitted histories. The successful check in [seeds.lisp](examples/seeds.lisp) is a control. No admitted history orders at attempt four.
 
@@ -110,7 +114,7 @@ A single persistent bit on each specimen answers the question for every k. The L
 
 ## What was checked
 
-- [strip.mjs](strip.mjs) uses [ordinary's material](../site/material.js). The optional census screens the generator's proposal addresses, then runs surviving seeds through the actual specimen.
+- [strip.mjs](strip.mjs) uses [ordinary's material](../site/material.js). The two admission rules for slips use its labelled edges. [check_carry.py](check_carry.py) checks the registrations and witnesses without solving for them.
 - [arithmetic.py](arithmetic.py) searches for formulas, counterexamples and detectors. [receipts.py](receipts.py) binds a study to its evidence. [review.py](review.py) checks proposals. [report.py](report.py) renders the diagnostics. [agreement.py](agreement.py) builds a separate reader for one choice of offers.
 - [test_parley.py](../tests/test_parley.py) independently joins forward and reversed half-paths, tests all 16 Boolean questions on the four histories and tries altered evidence.
 - [Returns.lean](../site/studies/proofs/Returns.lean) checks individual blocks, the swap and the detector for all concatenations. It does not verify the interpreter, the 973-path enumeration or the seed census.

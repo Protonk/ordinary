@@ -1,13 +1,11 @@
-import { offer, specimen, states } from '../material.js';
-import { initial, seed } from '../light.js';
+import { kernel, offer, states } from '../material.js?accounts';
+import { opening } from '../opening.js';
 import { pair } from './histories.js';
 import { board } from './board.js';
 
 const get = (id) => document.getElementById(id);
 const record = get('record'), step = get('step');
-const draw = specimen(initial, seed);
-const trace = Array.from({ length: 160 }, draw);
-const paths = [[initial, ...trace.map((m) => m.s)], [122, 250, 122], [122, 250, 242, 114], ...pair, [
+const paths = [opening, [122, 250, 122], [122, 250, 242, 114], ...pair, [
   122,
   250,
   762,
@@ -24,13 +22,12 @@ function update() {
   get('back').disabled = t === 0;
   get('next').disabled = t === p.length - 1;
   get('state').innerHTML = board(s, p[t - 1]);
-  const m = index === 0 && t ? trace[t - 1] : null;
   let note = 'Prepared at 122';
-  if (m) {
-    note = name(m.code) + (m.accepted ? ' accepted' : m.acceptance ? ' rejected' : ' blocked') +
-      ' · draw ' + decimal(m.u) + ' · chance ' + decimal(m.acceptance) + ' · slip counts ' +
-      m.shear.join(', ');
-  } else if (t) note = name(Math.log2(p[t - 1] ^ s)) + ' accepted';
+  if (t) {
+    const possible = kernel[p[t - 1]].edges.filter((e) => e.to === s);
+    note = possible.map((e) => e.code === -1 ? 'Hold' : name(e.code)).join(' or ');
+    if (possible.length > 1) note += ' · <a href="current.html">What survives?</a>';
+  }
   get('observation').innerHTML = '<strong>State ' + s + '</strong> · ' + a.large + ' large · strain ' +
     decimal(a.strain) +
     '<br>Energy ' + decimal(a.energy) + ' · spring share ' + decimal(a.elastic) +

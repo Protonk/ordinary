@@ -7,6 +7,16 @@ from pathlib import Path
 import subprocess
 
 
+# Published comparison at 16b0fefa557801fbca9ea8d7aa7e3dd47d4e92eb.
+# Bind counts to full paths, including both forks, rather than enumeration order.
+CENSUS = {
+    (122, 634, 762, 634, 1658, 1146, 122): 12,
+    (122, 634, 762, 634, 1658, 634, 122): 18,
+    (122, 1146, 1274, 1146, 1658, 1146, 122): 24,
+    (122, 1146, 1274, 1146, 1658, 634, 122): 13,
+}
+
+
 @dataclass(frozen=True)
 class Support:
     paths: tuple[tuple[int, ...], ...]
@@ -14,6 +24,10 @@ class Support:
     opened: frozenset[int]
     uphill: tuple[int, ...]
     seeds: tuple[int, ...]
+
+    @property
+    def size(self):
+        return len(self.paths)
 
     def identity(self):
         """Bind indices to the ordered experiment, independent of the git checkout."""
@@ -83,14 +97,15 @@ def support(raw, family, record, apparatus):
                 raise ValueError("Astra proposal multiplicities changed")
         if uphill != (39,)*4:
             raise ValueError("expected the four equal-cost Astra returns")
-    seeds = raw["seeds"]
-    if apparatus == "all-seeds":
-        if ((family, record) != ("astra", "rows+bonds")
-                or not isinstance(seeds, list) or len(seeds) != len(paths)
-                or any(type(n) is not int or n < 0 for n in seeds) or not 0 < sum(seeds) <= 2**32):
-            raise ValueError("expected a nonempty census with a count per path")
-    elif apparatus != "exact" or seeds is not None:
-        raise ValueError("unexpected apparatus or census")
+    if "seeds" in raw:
+        raise ValueError("census data may only come from the archived table")
+    seeds = ()
+    if apparatus == "recorded-census":
+        if (family, record) != ("astra", "rows+bonds") or set(paths) != set(CENSUS):
+            raise ValueError("the archived census requires the four original Astra paths")
+        seeds = tuple(CENSUS[p] for p in paths)
+    elif apparatus != "exact":
+        raise ValueError("unknown apparatus")
     return Support(paths, frozenset(raw["ordered"]), frozenset(raw["open"]),
                    uphill, tuple(seeds or ()))
 
@@ -98,7 +113,8 @@ def support(raw, family, record, apparatus):
 @lru_cache(maxsize=None)
 def load(family, record, apparatus):
     cmd = ["deno", "run", "strip.mjs", family, record]
-    if apparatus == "all-seeds":
-        cmd.append("--census")
     raw = json.loads(subprocess.check_output(cmd, cwd=Path(__file__).resolve().parent))
+    if family == "slips" and apparatus == "exact":
+        from .carry import slips
+        return slips(raw,record)
     return support(raw, family, record, apparatus)

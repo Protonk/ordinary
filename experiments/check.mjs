@@ -1,7 +1,9 @@
 // deno run experiments/check.mjs   or   node experiments/check.mjs
 import assert from 'node:assert/strict';
-import { bit, choices, moves, offer, specimen, states, temperature } from '../site/material.js';
-import { initial, period, seed, sitting, sunlight } from '../site/light.js';
+import { bit, choices, kernel, moves, offer, states, temperature } from '../site/material.js';
+import { initial, period, sitting, sunlight } from '../site/light.js';
+import { showing } from '../site/showing.js';
+import { opening } from '../site/opening.js';
 import {
   all,
   compatible,
@@ -131,18 +133,20 @@ console.log(
   masks.map((m) => Array.from({ length: 12 }, (_, i) => i).filter((i) => bit(m, i))),
 );
 
-const step = specimen(initial, seed), watch = sitting();
-let heat = 0, slips = 0;
+const path = showing(), watch = sitting();
+let heat = 0, previous = initial;
 for (let tick = 1; tick <= 2000; tick++) {
-  const m = step();
-  heat += m.heat;
-  near(heat, states[m.s].energy - states[initial].energy);
-  if (m.accepted && m.code >= 12) slips++;
-  if (tick >= 10) assert.equal(watch(tick - 9.5).s, m.s);
+  const s = path.advance();
+  const edges = kernel[previous].edges.filter((e) => e.to === s);
+  assert.ok(edges.length && edges.every((e) => e.heat12 === edges[0].heat12));
+  heat += edges[0].heat12;
+  assert.equal(heat, states[s].energy12 - states[initial].energy12);
+  if (tick < opening.length) assert.equal(s, opening[tick]);
+  if (tick >= 10) assert.equal(watch(tick - 9.5).s, s);
+  previous = s;
 }
-assert.ok(slips > 0);
 for (let i = 0; i < period * 32; i++) assert.deepEqual(sunlight(i / 32), sunlight(i / 32 + period));
-console.log('2000 attempts,', slips, 'slips. Bath and repeat checks passed.');
+console.log('2000 size transitions. Bath and repeat checks passed.');
 assert.deepEqual(masks, [672]);
 
 // The short proof in the study uses four decoys per watched site.
@@ -173,25 +177,19 @@ for (let i = 0; i <= 2000 * period; i++) {
 console.log('First sitting, blue crossings', crossings);
 assert.equal(crossings.length, 4);
 
-const sample = specimen(initial, seed);
-let crystal, flow, slip;
-for (let i = 1; i <= 2000; i++) {
-  const m = sample();
-  if (states[m.s].crystal) crystal ??= i;
-  if (states[m.s].flow) flow ??= i;
-  if (m.accepted && m.code >= 12) slip ??= i;
-}
-console.log('First events in the seeded window', { crystal, flow, slip });
-assert.deepEqual([crystal, flow, slip], [4, 127, 128]);
+const crystal = opening.findIndex((s) => states[s].crystal);
+const flow = opening.findIndex((s) => states[s].flow);
+const opportunity = opening.findIndex((s, t) => opening[t - 1] === s && states[s].flow);
+console.log('First order, open band and possible slip', { crystal, flow, opportunity });
+assert.deepEqual([crystal, flow, opportunity], [4, 127, 128]);
 
 // Give a second reader more than the interpolated public view, namely
 // the exact population after every attempt, including the prehistory.
 // Keep reachable end states with and without each hit forbidden.
-const replay = specimen(initial, seed);
 const forbidden = [null, 'flow', 'crystal', 'both'];
 let sets = forbidden.map(() => new Set([initial]));
 for (let t = 1; t <= 160; t++) {
-  const { s } = replay();
+  const s = opening[t];
   sets = sets.map((prev, j) => {
     const key = forbidden[j], next = new Set();
     for (const v of prev) {

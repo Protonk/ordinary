@@ -33,6 +33,7 @@ export function measure(s) {
     elastic,
     bonds,
     energy: elastic + bonds,
+    energy12: 12 * bonds + large * (12 - large),
     mobile,
     bands,
     flow: !!bands,
@@ -43,51 +44,53 @@ export function measure(s) {
 
 export const states = Array.from({ length: 4096 }, (_, s) => measure(s));
 
-// One thermal attempt. Codes 0..11 change local dimensions. Codes
-// 12..17 transport one period of material along a dilated shear band.
-export function offer(s, code) {
+// Codes 0..11 change local dimensions. Codes 12..17 transport one period
+// along a dilated shear band. A missing gate has no thermal edge.
+function channel(s, code) {
+  if (!Number.isInteger(code) || code < 0 || code >= choices) throw RangeError('Unknown channel');
   const before = states[s], local = code < sites, band = (code - sites) >> 1;
   const open = !!(local ? before.mobile & (1 << code) : before.bands & (1 << band));
-  const to = local && open ? s ^ (1 << code) : s;
-  const cost = states[to].energy - before.energy;
-  return {
-    to,
-    cost,
-    acceptance: open ? Math.min(1, Math.exp(-cost / temperature)) : 0,
-    slip: !local && open ? (code % 2 ? -1 : 1) : 0,
-  };
+  if (!open) return null;
+  const to = local ? s ^ (1 << code) : s;
+  const heat12 = states[to].energy12 - before.energy12;
+  return { code, to, heat12, slip: local ? 0 : code % 2 ? -1 : 1 };
 }
 
-// The support of the physical chain, including just one hold edge.
-// A rejected proposal and a blocked gate have the same material history.
-export const moves = states.map((_, s) => {
-  const out = new Set();
-  for (let a = 0; a < choices; a++) {
-    const { to, acceptance } = offer(s, a);
-    if (acceptance > 0) out.add(to);
-    if (acceptance < 1) out.add(s);
+// Numerical reading of one proposal for the earlier instruments.
+export function offer(s, code) {
+  const edge = channel(s, code);
+  if (!edge) return { to: s, cost: 0, acceptance: 0, slip: 0 };
+  const cost = edge.heat12 / 12;
+  return { to: edge.to, cost, acceptance: Math.exp(-Math.max(0, cost) / temperature), slip: edge.slip };
+}
+
+// Exact weights. A term [k,c] contributes c z^k / 18, z = exp(-1/18).
+// Each allowed change takes its mass from a single common hold.
+function continuations(s) {
+  const terms = new Map([[0, choices]]);
+  const edges = [], flips = [];
+  for (let code = 0; code < choices; code++) {
+    const edge = channel(s, code);
+    if (!edge) continue;
+    const k = Math.max(0, edge.heat12);
+    terms.set(k, (terms.get(k) ?? 0) - 1);
+    edge.weight = [[k, 1]];
+    edges.push(edge);
+    if (!edge.slip) flips.push(edge);
   }
-  return [...out];
-});
+  // Any blocked channel or uphill cost gives a positive hold. At 4095
+  // there are slides but no hold, so a self edge is not a synonym for rest.
+  const hold = [...terms].filter(([, c]) => c);
+  if (hold.length) edges.push({ code: -1, to: s, heat12: 0, slip: 0, weight: hold });
+  terms.set(0, terms.get(0) + edges.filter((e) => e.slip).length);
+  const self = [...terms].filter(([, c]) => c);
+  return { edges, flips, self };
+}
 
-// A proposal and its acceptance consume two words even at a blocked gate.
-// The initial-state census uses precisely this transition and binning.
-export const nextWord = (word) => (Math.imul(word, 1664525) + 1013904223) >>> 0;
-export const proposal = (word) => Math.floor(choices * word / 4294967296);
+export const kernel = states.map((_, s) => continuations(s));
+// The size projection forgets which unchanged entries carried current.
+export const moves = kernel.map(({ flips }, s) => [...flips.map((e) => e.to), s]);
 
-export function specimen(s, seed) {
-  const shear = [0, 0, 0];
-  return () => {
-    seed = nextWord(seed);
-    const code = proposal(seed);
-    seed = nextWord(seed);
-    const u = seed / 4294967296;
-    const { to, cost, acceptance, slip } = offer(s, code);
-    const accepted = u < acceptance;
-    if (accepted) {
-      s = to;
-      if (slip) shear[(code - sites) >> 1] += slip;
-    }
-    return { s, code, u, acceptance, accepted, heat: accepted ? cost : 0, shear: shear.slice() };
-  };
+export function probability(weight) {
+  return weight.reduce((v, [k, c]) => v + c * Math.exp(-k / 18), 0) / choices;
 }

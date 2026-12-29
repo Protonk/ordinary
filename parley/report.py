@@ -4,6 +4,51 @@ from .arithmetic import mean_bounds, wires
 from .syntax import show
 
 
+def describe_chain(data, req, steps, verbose):
+    from .carry import stages, execute
+    for (t, inputs), step in zip(stages(data, req), steps):
+        if "pair" in step:
+            rows = [inputs[i] for i in step["pair"]]
+            yield f"At {t} the input {rows[0][0]} would have to give both {rows[0][1]} and {rows[1][1]}."
+            for _, _, case in rows:
+                yield f"Trial {case}"
+            return
+        if "difference" in step:
+            yield f"At {t} two populations agree before the update and differ on field {step['field']}."
+            for sign in (1, -1):
+                yield " + ".join(f"{n*sign} at {x}" for x,n in step["difference"] if n*sign > 0)
+            return
+        if "table" in step:
+            yield f"At {t} the table covers {len(step['table'])} distinct inputs."
+            if verbose:
+                for key, out in step["table"]:
+                    yield f"  {key} → {out}"
+        else:
+            yield f"At {t} the means suffice."
+            if verbose:
+                for forms in step["forms"]:
+                    yield f"  Signed sum {forms[0]}" + (f" · hold {forms[1]}" if len(forms) > 1 else "")
+    if req.weights != "thermal":
+        return
+
+    # Enclose numerator and denominator separately because H contains
+    # negative coefficients. Keep the exact polynomial until this point.
+    def bounds(poly):
+        return mean_bounds([(k,poly.get(k,0),int(k == 0)) for k in set(poly) | {0}])
+
+    nums, total = execute(data, steps)
+    lo, hi = bounds(total)
+    if lo <= 0:
+        raise ValueError("cannot certify normalization")
+    for field, poly in zip(req.questions[-1], nums):
+        ends = [a/b for a in bounds(poly) for b in (lo,hi)]
+        if min(ends) == max(ends):
+            yield f"Final {field} mean {ends[0]}."
+        else:
+            yield (f"Final {field} mean in [{decimal(min(ends)*10**10//1)}, "
+                   f"{decimal(-(-max(ends)*10**10//1))}].")
+
+
 def decimal(n):
     return f"{'-' if n < 0 else ''}{abs(n)//10**10}.{abs(n)%10**10:010d}"
 
@@ -21,7 +66,9 @@ def ranges(indices):
 
 def describe(data, req, result, verbose):
     kind = result["kind"]
-    if kind == "formula":
+    if kind == "carry":
+        yield from describe_chain(data, req, result["steps"], verbose)
+    elif kind == "formula":
         yield "Recover " + (" + ".join(f"{v} × count(t={t}, state={s})"
                                        for t,s,v in result["terms"]) or "0")
     elif kind == "exchange":
@@ -63,7 +110,7 @@ def describe(data, req, result, verbose):
         if data.seeds:
             values = data.scores(req.questions[0])
             observed = Fraction(sum(v*n for v,n in zip(values, data.seeds)), sum(data.seeds))
-            yield f"All seeds {observed}. Difference {observed-target}. Counts {data.seeds}."
+            yield f"Archived census {observed}. Difference {observed-target}. Counts {data.seeds}."
             if len(set(values)) == 1:
                 yield "The score is constant. Every weighting of these histories agrees."
             if verbose:

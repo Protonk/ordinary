@@ -1,4 +1,4 @@
-"""A study is data. Read every form before starting even a single census."""
+"""A study is data. Read every form before calculating."""
 from dataclasses import dataclass
 import re
 
@@ -124,28 +124,62 @@ def request(form, weights):
     return Request(mode, op, (q,), weights)
 
 
+def carry(form, family, record, weights):
+    match form:
+        case ("ask" | "require" as mode, ("carry", *cuts) as op, first, *more):
+            marks = (first, *more)
+        case _:
+            raise ValueError("expected a carry request")
+    if family == "slips":
+        length = 5 if record == "window" else natural(record)
+        if cuts or len(marks) != length:
+            raise ValueError("supply one record per opportunity")
+        for m in marks:
+            if m == ("none",):
+                continue
+            if (not isinstance(m, tuple) or not m or len(set(m)) != len(m)
+                    or any(x not in ("net", "square", "home") for x in m)):
+                raise ValueError(f"unknown displacement record {show(m)}")
+    else:
+        times = [number(t, 6) for t in cuts]
+        if (weights != "any" or len(marks) != len(times) or not times[0]
+                or times != sorted(set(times))):
+            raise ValueError("use increasing positive cuts and one record per cut with any weights")
+        for m,t in zip(marks,times):
+            if m != ("none",) and question(m)[0] == "at" and int(m[1]) > t:
+                raise ValueError("cannot register a later reading")
+    return Request(mode, op, marks, weights)
+
+
 def parse(text):
     result = []
     for form in forms(text):
         match form:
             case ("study", str(name), ("admit", family, record, *conditions), ("weigh", weights),
                   ("apparatus", device), action, *rest):
-                if family not in ("astra", "home") or record not in ("strain", "rows+bonds", "gates"):
+                if family == "slips":
+                    if conditions or device != "exact" or (record != "window" and not natural(record)):
+                        raise ValueError("expected an exact slip study of positive length")
+                elif family not in ("astra", "home") or record not in ("strain", "rows+bonds", "gates"):
                     raise ValueError(f"{name} has an unknown admission rule")
                 if (weights, device) not in (("any", "exact"), ("thermal", "exact"),
-                                             ("thermal", "all-seeds")):
+                                             ("thermal", "recorded-census")):
                     raise ValueError(f"{name} has incompatible weights and apparatus")
-                if device == "all-seeds" and (family, record) != ("astra", "rows+bonds"):
+                if device == "recorded-census" and (family, record) != ("astra", "rows+bonds"):
                     raise ValueError("the seed census requires (admit astra rows+bonds)")
                 for item in conditions:
                     if question(item)[0] != "at":
                         raise ValueError("admission conditions must be individual readings")
-                requests = tuple(request(a, weights) for a in [action, *rest])
-                if device == "all-seeds" and any(r.operation != ("mean",) for r in requests):
+                requests = tuple(
+                    carry(a, family, record, weights)
+                    if family == "slips" or (isinstance(a, tuple) and len(a) >= 2
+                                            and isinstance(a[1], tuple) and a[1][:1] == ("carry",))
+                    else request(a, weights) for a in (action, *rest))
+                if device == "recorded-census" and any(r.operation != ("mean",) for r in requests):
                     raise ValueError("a census cannot license independent continuations")
                 if device == "exact" and any(r.operation == ("mean",) and r.mode == "require"
                                               for r in requests):
-                    raise ValueError("an exact mean is a value. Use ask, or require agreement with all-seeds")
+                    raise ValueError("an exact mean is a value. Use ask, or require agreement with recorded-census")
                 result.append(Study(name, family, record, weights, device, requests, tuple(conditions)))
             case _:
                 raise ValueError("expected a study with name, admission, weights, apparatus and query")

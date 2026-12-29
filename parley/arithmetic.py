@@ -22,9 +22,14 @@ def anonymous(paths, values):
     """
     if not paths or len(paths) != len(values) or len({len(p) for p in paths}) != 1:
         raise ValueError("Need equally long histories with a value on each")
+    return linear(({cell: Fraction(1) for cell in enumerate(p)} for p in paths), values)
+
+
+def linear(rows, values):
+    """A formula on each row or an integral dependency with unequal totals."""
     basis = {}
-    for i, p in enumerate(paths):
-        row = {cell: Fraction(1) for cell in enumerate(p)}
+    for i, row in enumerate(rows):
+        row = dict(row)
         val, origin = Fraction(values[i]), {i: Fraction(1)}
         while row:
             key = min(row)

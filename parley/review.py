@@ -95,6 +95,9 @@ def review_mean(data, values, result):
 def review(data, req, result):
     ensure(isinstance(result, dict) and "kind" in result, "missing evidence kind")
     op = req.operation[0]
+    if op == "carry":
+        from .check_carry import check
+        return check(data, req, result)
     if op == "keep":
         if isinstance(req.operation[1], tuple):
             return review_returns(data, req, result)
