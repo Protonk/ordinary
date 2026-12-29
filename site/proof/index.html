@@ -118,6 +118,20 @@
         <p>The reading depends on the camera, the sun’s phase and the stated tolerances. The deduction from the counts is exact. The bend is a proposed optical response in this model.</p>
       </section>
 
+      <section id="exterior">
+        <h2>Can the rest stay quiet?</h2>
+        <p>The <a href="../studies/fossil.html#width">three-move visit</a> works in a strip of any width from four up. The rest of the strip can keep every size. Does this give a fair idea of what happens in a wide strip?</p>
+        <p>Repeat the four columns of 90 to width <i>w</i>. Call the bottom left site the visitor and the bottom right site its neighbour across the seam. Start after the visitor has grown. A successful write leaves the neighbour large with its gate shut at the visitor’s first return. For release, start again with the neighbour large, the visitor home and every other site as prepared. Wait for the neighbour’s first shrink.</p>
+        <p>In both experiments we have <i>M</i> = 3<i>w</i> + 6 attempts in one sweep. A write needs the neighbour to grow and then the visitor to shrink. A release needs one of three neighbours to grow and then the mark to shrink. Each required address can change with weight at most 1/<i>M</i> per attempt.</p>
+        <p>Count off groups of five sites. Put their centres on the bottom row at columns 2, 6, 10 and so on through <i>w</i> − 6. Take the centre, its left and right neighbours, the site above it and the site above its left neighbour. The groups are disjoint and leave the scene of the visit clear.</p>
+        <p>Until a group is touched, its centre can grow. It loses one equal pair and one equal diagonal. Even the largest possible increase in elastic cost is less than one. The centre therefore grows with the full weight 1/<i>M</i>, whatever happens elsewhere.</p>
+        <p>There are <i>B</i> = <i>w</i>/4 − 1 groups. While all remain untouched, the chance that one required address changes before any group is touched is at most 1/(<i>B</i> + 1). To see this, at every attempt compare its weight with the combined weight of the competing changes. Sum over histories where the race is still on.</p>
+        <p>Apply this twice. Success before any group changes has weight at most 1/(<i>B</i> + 1)² for a write and three times that for a release. Requiring every exterior site to stay put can only reduce these shares. Performing both required changes immediately gives a lower bound proportional to 1/<i>M</i>².</p>
+        <p>Now allow <i>k</i> − 1 groups to change. The two required moves can occur at any ordered pair of counts from zero through <i>k</i> − 1. There are <i>k</i>(<i>k</i> + 1)/2 choices. For each, both races face at least <i>B</i> − <i>k</i> + 1 untouched groups. This still tends to zero whenever <i>k</i>/<i>w</i> tends to zero.</p>
+        <p>Yet the chance of success in one sweep stays bounded below at every width. Only a few local sites need protection while the two moves take place. The <a href="https://github.com/Protonk/ordinary/blob/main/studies/fossil.md#two-races">bounds for both races</a> also show what changes if we keep just one large support.</p>
+        <p>We can dispense with the other changes in a particular history. In the repeated strip, doing so throws away nearly all the successful histories.</p>
+      </section>
+
       <section id="checks">
         <h2>Check the argument</h2>
         <p>The <a href="../library/#lean">Lean proofs</a> check the moves and the deductions from the readings. Independent calculations check <a href="https://github.com/Protonk/ordinary/blob/main/experiments/returns.mjs">the returns</a> and <a href="https://github.com/Protonk/ordinary/blob/main/experiments/ruby.mjs">the ruby</a>. The <a href="https://github.com/Protonk/ordinary/blob/main/experiments/lead.mjs">mounting calculation</a> recovers every string of eight trips and checks the change of reading at eight and at 53 binary places. The photographs themselves are measured in the browser.</p>

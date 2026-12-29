@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ordinary · The missing fourth move</title>
+<link rel="icon" type="image/png" sizes="16x16" href="../favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+main { max-width: 39rem; margin: auto }
+h2 { border-top: 1px solid var(--rule); padding-top: 1.25rem }
+input[type=range] { flex: 1; min-width: 5rem; margin: 0; height: 2rem; cursor: pointer }
+input { accent-color: var(--blue) }
+output, .label, small { font-variant-numeric: tabular-nums }
+.controls { gap: .45rem .75rem; margin: .85rem 0 }
+.controls output { font: .9rem system-ui, sans-serif; min-width: 2.25rem; text-align: right }
+.film { margin: 1.5rem auto .75rem }
+.board .big { background: #334e75 }
+.board .flip { outline-color: var(--rust) }
+details { border-left: 2px solid var(--rule); padding-left: 1rem; margin: 1.25rem 0 }
+td,th { text-align: right }
+td:first-child,th:first-child { text-align: left }
+td:last-child,.oxide { color: var(--rust) }
+.blue { color: var(--blue) }
+tbody tr:last-child th { border: 0 }
+svg { width: 100%; display: block; max-width: 34rem; margin: .7rem auto 0; overflow: visible }
+svg text { font: 14px system-ui, sans-serif; fill: #595451 }
+svg path { stroke-width: 2.4; fill: none }
+svg line { stroke: var(--rule) }
+svg .cursor { stroke: #766958; stroke-dasharray: 3 4 }
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: 1.2rem 0 .5rem }
+.panels figure { min-width: 0; margin: 0 }
+.panels canvas { width: 100%; height: auto; display: block; background: #211b1c }
+.negative { width: 720px; height: 450px }
+#status { min-height: 1.5em }
+#stage { min-height: 3.1em }
+#width-note, #balance { min-height: 3em }
+@media (max-width: 540px) {
+  .panels, .film { gap: .4rem }
+  figcaption, td, th, .film small { font-size: .74rem }
+  td, th { padding-right: .22rem }
+  .board span { font-size: .62rem }
+  .controls { gap: .3rem .5rem }
+  svg text { font-size: 17px }
+}
+</style>
+<header><a href="../">ordinary</a><nav><a href="../window/">Window</a><a href="lead.html">Lead</a><a href="expedition.html">Expedition</a></nav></header>
+<main>
+<h1>The missing fourth move</h1>
+<p>Take a look at the bottom left corner. Site 8 grows, stays long enough for a neighbour to grow and goes home. What’s keeping the neighbour there?</p>
+<div class="film" id="steps" aria-label="The three changes of size"></div>
+<small>Blue sites prefer the larger size. The two ends of each row meet. A site can change size in either direction only while at least one neighbour along a row or column is large.</small>
+<p>Site 4, perfectly still, lets 8 grow. This gives 11 its only large neighbour. As soon as 8 leaves, 11 loses its last way back. Try to shrink 11 now and there is no such move.</p>
+<blockquote>Something disappeared. What stayed behind lost an opportunity.</blockquote>
+<p>All three moves lower the energy. Before 11 grew, it would have cost one unit to send 8 home. Now the same departure gives 5/6 of a unit back to the bath. For the way home, grow 8 again, shrink 11 and shrink 8. Each costs energy. The whole trip takes six real changes. Every other size can stay put.</p>
+<details id="brace">
+  <summary>Can we keep the length still too?</summary>
+  <p>Add a spring set to the initial length. Tighten it all the way to hold the strip at that length. Here is where one unit of growth goes on the first change.</p>
+  <div class="controls"><label for="restraint">Restraint</label><input id="restraint" type="range" min="0" max="100" value="0"><output for="restraint" id="r"></output></div>
+  <p class="label" id="balance"></p>
+  <p class="label" id="costs"></p>
+  <p>Along this particular route the same three changes still lower the energy at every setting. At fixed length the support takes the entire change in reaction, with zero displacement work. The sum above is a balance in units of site growth. It measures neither work nor dissipation.</p>
+</details>
+<h2 id="write">I. Making an impression</h2>
+<p>Let 8 grow from 90. Start counting now. Stop the first time it shrinks. Was 11 large then, with its gate shut?</p>
+<p>Try three ways of drawing a boundary around 8 and 11. First let the strip run freely. Then discard every visit during which any other size changed or any layer slipped. Finally hold the other sizes fixed and forbid slips. Their neighbours can still make use of them.</p>
+<div class="controls"><label for="deadline">Further attempts</label><input id="deadline" type="range" min="1" max="64" value="16" disabled><output id="n" for="deadline">16</output></div>
+<table aria-label="Outcomes by the deadline">
+  <thead><tr><th>Surroundings</th><th>Returned</th><th>Left a mark</th><th>Of returns</th></tr></thead>
+  <tbody id="visits">
+    <tr><th scope="row">Free</th><td>43.75%</td><td>11.49%</td><td>26.26%</td></tr>
+    <tr><th scope="row">Quiet visits only</th><td>15.71%</td><td>4.65%</td><td>29.58%</td></tr>
+    <tr><th scope="row">Held fixed</th><td>44.15%</td><td>17.17%</td><td>38.89%</td></tr>
+  </tbody>
+</table>
+<small>The first two columns give shares of all starts, including starts later discarded. The last divides the second by the first. A mark here means 11 large and closed on return, even if someone else helped.</small>
+<p class="label" id="direct"></p>
+<p>Holding the surroundings changes the future. Selecting quiet visits changes which histories we keep. Remove the help of 4 as well, with no other large neighbour in reach, and 8 cannot even begin.</p>
+<details id="width" open>
+  <summary>How often can the rest stay quiet as the strip grows?</summary>
+  <p>Repeat the initial four columns. Then try keeping only one large site, the one above the visitor. In both strips the visitor and the site taking the impression sit at opposite ends of the bottom row, joined across the seam.</p>
+  <div class="controls"><label for="cols">Columns</label><input id="cols" type="range" min="2" max="12" value="7"><output id="w" for="cols"></output></div>
+  <table aria-label="Fraction of all starts completing quietly within a sweep">
+    <thead><tr><th>Preparation</th><th>Quiet write</th><th>Quiet release</th></tr></thead>
+    <tbody id="exterior"><tr><th scope="row">Repeated</th></tr><tr><th scope="row">One support</th></tr></tbody>
+  </table>
+  <small id="width-note"></small>
+  <p>For release start afresh with the mark shut and the visitor home. Stop when the mark first shrinks. In both experiments stop counting a history if any other size changes or a layer slips before success.</p>
+  <p>With just one support, both chances stay above a positive constant at every width. With the repeated preparation, both fall as the inverse square of the width. In the free strip, success in one sweep stays possible with a share bounded away from zero in both preparations.</p>
+  <p>There’s more. Among successful writes or releases in the repeated strip, the share touching only a fixed number of outside sites tends to zero. Each of those sites counts once, even if it changes a hundred times. The <a href="../proof/#exterior">argument</a> counts how many other places could get there first.</p>
+</details>
+<h2 id="last">II. How long does it keep?</h2>
+<p>In the <a href="../window/">window</a>, 8 grows at 44 seconds. Site 11 grows at 100. Another site, 0, grows at 108. At 156 seconds 8 shrinks. Keep that departure in one strip. In the other take a possible stay at the same attempt. Now give both the same thermal law, with everything free.</p>
+<figure>
+<svg id="curves" viewBox="0 0 480 174" role="img" aria-label="The share with uninterrupted survival of site 11 declines more slowly at first when 8 leaves"></svg>
+<figcaption>Share in which 11 has stayed large since the fork. <span class="blue">Blue follows the departure.</span> <span class="oxide">Red follows the stay.</span> Mark the first shrink even if 11 grows back.</figcaption>
+</figure>
+<div class="controls"><label for="age">Further attempts</label><input id="age" type="range" min="0" max="68" value="16" disabled><output id="time" for="age">16</output></div>
+<table aria-label="Survival of 11 and the history of its gate">
+<thead><tr><th>At the fork</th><th>Never open</th><th>Shut again</th><th>Open now</th><th>Survives</th></tr></thead>
+<tbody id="survival"><tr><th scope="row" class="blue">8 left</th></tr><tr><th scope="row" class="oxide">8 stayed</th></tr></tbody>
+</table>
+<small>The first three columns divide the survivors and give shares of all starts. A stay applies for one attempt. It leaves 8 free to go later.</small>
+<p>On the path in Figure 1 the gate reopens at 220 seconds. The mark lasts until 700 seconds. Those are two different stories a last photograph might tell alike.</p>
+<details>
+  <summary>Could it last arbitrarily long?</summary>
+  <p>Make the strip wider and allow a sweep of one attempt per address. A large site can always help a neighbour grow. That neighbour can let it shrink. Even allowing the gate to shut again and again, the mean time to lose a large mark is at most 42.77 sweeps on a rim and 77.35 in the middle. These generous bounds apply to every width from four up at this temperature.</p>
+  <p>An empty place is different. Move the nearest large site sixteen steps away on a 32-column strip. Refilling the centre requires at least sixteen growths in order. But making that space around a newly emptied centre already required at least fifteen ordered shrinks.</p>
+  <p class="label" id="gap"></p>
+  <p>The <a href="https://github.com/Protonk/ordinary/blob/main/studies/fossil.md#the-price-of-an-empty-place">distance argument</a> follows the disappearing neighbour, then runs the film backwards.</p>
+</details>
+<h2 id="read">III. Reading an absence</h2>
+<p>Which site grew at 100 seconds? At 156 seconds every surviving history has a closed mark. At 164 seconds the record still admits two locations, 9 and 11. Eight seconds later one possibility requires the lead beside the ruby to move. Watch for the movement that fails to come.</p>
+<button id="develop">Develop the photographs</button>
+<p class="label" id="status" role="status">The two cameras use WebGL 2. The ideal readings are below.</p>
+<div id="photographs" hidden>
+  <div class="panels">
+    <figure><canvas id="seen" width="330" height="224" aria-label="Detail from the public trajectory"></canvas><figcaption>Window</figcaption></figure>
+    <figure><canvas id="other" width="330" height="224" aria-label="Detail predicted if 9 grew"></canvas><figcaption>One route via 9</figcaption></figure>
+  </div>
+  <div class="controls">
+    <label for="when">Exposure</label><input id="when" type="range" min="21" max="30" value="30"><output id="at" for="when"></output>
+    <label><input type="checkbox" id="lock"> Hold the lead</label>
+  </div>
+  <p id="stage" class="label" aria-live="polite"></p>
+  <small>Details from complete 720 × 450 photographs. The camera measures red in the glass and on the sill. The count uses the entire sequence up to the selected exposure.</small>
+</div>
+<table aria-label="Possible histories and sites at attempt 21">
+  <thead><tr><th>At 172 s</th><th>Size histories</th><th>Grew at 100 s</th></tr></thead>
+  <tbody id="record"></tbody>
+</table>
+<p>At 172 seconds the route via 9 needs 7 to grow. That lifts the lead. The route via 11 needs 5 to grow, leaving the lead seated. Hold the lead throughout and the distinction goes away.</p>
+<blockquote>In both histories the gate that opens belongs to the empty site. The impression stays protected.</blockquote>
+<p>On the window’s route, 5 gives 9 the opportunity to grow. The site it leaves alone is 11.</p>
+<p>Which visitor made room for the impression? It could still be 8 or 10. Two such visitors leave exactly the same sizes and the same mounting by 156 seconds. Even taking the entire strip apart afterwards won’t tell us which came.</p>
+<details>
+  <summary>What did we give the reader?</summary>
+  <p>We supply the preparation at four seconds including the lead, the time of each exposure, the camera, the sun and the display scale. There is one photograph every eight seconds. Allow every size history with positive thermal weight. Count an unchanged size record once. No access to the showing’s choice of history.</p>
+  <p>The ideal reader gets dilation, bend and visible arm. The photographic reader keeps the horizontal and vertical coordinates of red on the glass and its horizontal coordinate on the sill. A candidate survives if its distances from all three readings stay within 1, 0.2 and 1 stone units respectively. Try losing the last exposure.</p>
+</details>
+<details>
+  <summary>Can we read it without opening either gate?</summary>
+  <p>Go back to the short visit at the top. Let either 9 or 11 take the impression. Compare two possible tests, each following the same accepted changes in the two specimens.</p>
+  <p>Grow 7. We get five equal horizontal and vertical pairs in one case and seven in the other. The light separates them. But now 11 can shrink if it was large.</p>
+  <p>As long as both gates stay shut, every common sequence of size changes gives the same light. Try measuring heat. Grow 0 and shrink 4. The light still agrees. The second change costs 17/12 with the mark at 9 and 23/12 with the mark at 11. Reverse both changes. Neither mark was ever exposed. Reading that half unit of heat requires an extra instrument.</p>
+  <p>Let 8 or 10 make the first visit, let 9 or 11 take the mark and let either visitor come back to erase it and leave. At the end the material has forgotten all three choices. <a href="../library/#impression">Parley</a> asks what else we’d need to keep.</p>
+</details>
+<small>These are model experiments. The bath is at 1.5 in strip units. The probabilities refer to its transition weights. Figure 1 follows one arithmetic path at eight viewing seconds per attempt. Physical time is uncalibrated.</small>
+<footer><a href="expedition.html">Expedition</a><a href="../proof/#exterior">Proof</a><a href="https://github.com/Protonk/ordinary/blob/main/studies/fossil.md">Notes</a><a href="fossil.js">Calculation</a><a href="imprint.js">Reader</a></footer>
+</main>
+<canvas class="negative" id="moving" data-ruby data-lead aria-hidden="true"></canvas>
+<canvas class="negative" id="fixed" data-ruby aria-hidden="true"></canvas>
+<script type="module" src="fossil-desk.js"></script>
+</html>

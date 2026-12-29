@@ -16,6 +16,18 @@ The light takes 48 seconds to come round again. The glass keeps going.
 Watch the patch of red at the joint in the sill. The [camera](site/sill.js)
 keeps to the lower right corner in both portrait and landscape.
 
+## [The missing fourth move](studies/fossil.md)
+
+[Make, keep and read an impression](https://protonk.github.io/ordinary/studies/fossil.html).
+When 8 goes home, 11 loses the opportunity to follow. Keep the exterior
+quiet or hold it fixed. Widen two strips and compare the cost of that quiet.
+The photographic test uses the existing Figure 1 and a held-lead control.
+
+Run `deno task fossil` for the forward and backward calculations,
+`deno task parley --proof parley/examples/fossil.lisp` for the return
+and `deno task proofs` for the Lean checks. The [notes](studies/fossil.md)
+separate the finite proofs, width arguments and photographs.
+
 ## [A little give](studies/lead.md)
 
 The lead beside the ruby with two bubbles can move. Every attempt gives

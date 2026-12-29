@@ -128,6 +128,10 @@ for (const lead of [false, true]) {
   assert.equal(paths.length, lead ? 4 : 8);
   for (const p of paths) {
     assert(p.every((s) => !states[s].bands));
+    const mark = change(p, 21), empty = mark === 11 ? 9 : 11;
+    assert.equal(change(p, 30), empty - 4);
+    assert.equal(p.at(-1) & 2560, 1 << mark);
+    assert.equal(states[p.at(-1)].mobile & 2560, 1 << empty);
     const mount = (a) => a.slice(1, 29 - first).reduce(settle, reference);
     const twin = p.map((s, k) => k + first >= 14 && k + first < 28 ? s ^ 1280 : s);
     assert(paths.some((t) => t.every((s, k) => s === twin[k])));
