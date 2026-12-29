@@ -40,7 +40,7 @@ model choices. No result here dates a real piece of glass.
 | Experiment | Result | Reproduce under `experiments/` |
 | --- | --- | --- |
 | [Six moves home](site/studies/returns.html) | Exactly four histories per return despite all gate readings, bond counts, row totals and reunion. [Astra Dot’s pair](site/studies/returns.html#astra) gives a second construction from 122. | `returns.mjs` |
-| [Where did the change happen?](site/studies/width.html) | For b sites per bin, typical log multiplicity and conditional entropy per attempt are both p log₂ b + O(1). With a gate record p counts accepted reversals that leave all gates unchanged per attempt. | `width.mjs` |
+| [Where did the change happen?](site/studies/width.html) | Eight downhill moves give 40,320 histories, 576 with two bins, one with individual sites. A separate size law gives p log₂ b + O(1) for both typical log multiplicity and conditional entropy per attempt. | `width.mjs` |
 | [The neighbour’s turn](site/studies/crossing.html) | One section reading restores all net currents given the two occupancy endpoints. Even identical unwrapped returns can hide exponentially many paths. | `crossing.mjs` |
 | [The cost of waiting](site/studies/clock.html) | A small table of inequalities certifies first-hit order probabilities after a trillion attempts. | `clock.mjs`, `certificate.py` |
 | [A weak spring](site/studies/matter.html) | The cost of detecting stiffness λ in bath units scales as λ⁻²ᐟ³ with a pull and λ⁻¹ passively. Order at entry is much less persistent than at a random sighting. | `matter.mjs`, `matter-cert.mjs`, `activity.py` |

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { depths, replay, sample, shuffle } from '../site/studies/shuffle.js';
+import { depths, replay, shuffle } from '../site/studies/shuffle.js';
+import { family } from '../site/studies/orders.js';
 import { offer } from '../site/material.js';
 
 // Check each tick by searching through all enclosing intervals explicitly.
@@ -24,7 +25,7 @@ function slowDepths({ w, h, codes }) {
 
 // Independent recomputation of all spins, gates, absolute readings,
 // energies and acceptance decisions. No delta updates.
-function inspect({ w, h, codes, draws, start }, b, gates) {
+function inspect({ w, h, codes, thresholds, start }, b, gates) {
   const m = w * h, readings = [], spin = start.slice(), moves = [];
   function state() {
     const counts = Array(m / b).fill(0), mask = Array(m).fill(false);
@@ -52,7 +53,7 @@ function inspect({ w, h, codes, draws, start }, b, gates) {
     if (k < m && before.mask[k]) {
       spin[k] ^= 1;
       const next = state();
-      if (draws[i] < Math.exp((before.E - next.E) / 1.5)) {
+      if (thresholds ? thresholds[i] < Math.exp((before.E - next.E) / 1.5) : next.E < before.E) {
         move = k;
         before = next;
       } else spin[k] ^= 1;
@@ -66,23 +67,36 @@ function inspect({ w, h, codes, draws, start }, b, gates) {
   return { moves, spin, readings };
 }
 
-for (let seed = 1; seed < 40; seed++) {
-  const x = sample(4, 3, seed);
-  let s = x.start.reduce((s, a, i) => s + (a << i), 0);
-  assert.deepEqual(
-    replay(x, 4, true).moves,
-    Array.from(x.codes, (k, i) => {
-      const trial = offer(s, k);
-      if (x.draws[i] >= trial.acceptance) return -1;
-      s = trial.to;
-      return k;
-    }),
-  );
+// Exercise both sides of the acceptance rule against the original strip.
+// Each address is tried directly, including all six signed slides.
+for (let s = 0; s < 4096; s++) {
+  const start = Uint8Array.from({ length: 12 }, (_, i) => (s >> i) & 1);
+  for (let k = 0; k < 18; k++) {
+    const { acceptance } = offer(s, k);
+    for (const cut of [0, .25, .75, 1 - 2 ** -53]) {
+      const tape = { w: 4, h: 3, start, codes: [k], thresholds: [cut] };
+      assert.equal(replay(tape, 4, true).moves[0], cut < acceptance ? k : -1);
+    }
+  }
 }
+
+// Exercise the general exchange calculation on overlapping neighbourhoods.
+// Use sweeps, blocked moves and explicit thresholds as test inputs.
 let groups = 0;
 for (const [w, h] of [[4, 3], [12, 5], [64, 2], [192, 3], [512, 3]]) {
+  const m = w * h, length = 2 ** Math.floor(Math.log2(m + 2 * h));
+  const order = [];
+  for (let offset = 0; offset < 4; offset++) {
+    for (let i = offset; i < m; i += 4) order.push(i);
+  }
   for (const mask of [false, true]) {
-    const x = sample(w, h, 127);
+    const x = {
+      w,
+      h,
+      start: Uint8Array.from({ length: m }, (_, i) => +(i < w || i % 5 < 3)),
+      codes: Uint32Array.from({ length }, (_, i) => i % 16 === 0 ? m + (i >> 4) % (2 * h) : order[i]),
+      thresholds: Float64Array.from({ length }, (_, i) => [0, .75, .25, 1 - 2 ** -53][i % 4]),
+    };
     const { a, checked } = shuffle(x, w, mask);
     assert.ok(checked);
     assert.deepEqual([...depths(x.codes, w, h)], slowDepths(x));
@@ -103,15 +117,60 @@ for (const [w, h] of [[4, 3], [12, 5], [64, 2], [192, 3], [512, 3]]) {
 }
 assert.ok(groups > 5);
 
-for (const seed of [127, 128, 129]) {
-  for (const w of [512, 4096]) {
-    for (const b of [1, 16, 512, w]) {
-      const t = sample(w, 3, seed);
-      const y = shuffle(t, b, true), z = shuffle(t, b, false);
-      assert.ok(y.checked && z.checked);
-      assert.ok(z.bits + 1e-8 >= y.bits);
-      if (b === 1) assert.equal(z.bits, 0);
+// Independent lexicographic enumeration. Compare *all* 8! orders against
+// absolute readings, including the gates, without using the rank algorithm.
+function* permutations(items) {
+  if (items.length === 0) yield [];
+  for (const i of items) {
+    for (const tail of permutations(items.filter((item) => item !== i))) yield [i, ...tail];
+  }
+}
+const all = family(32, 32);
+const reference = all.history(0n);
+const meter = inspect(reference, 32, true);
+const pairs = family(32, 16), single = family(32, 1);
+let total = 0n, paired = 0n;
+for (const codes of permutations([33, 37, 41, 45, 49, 53, 57, 61])) {
+  const trial = all.history(total++);
+  assert.deepEqual([...trial.codes], codes);
+  const result = inspect(trial, 32, true);
+  assert.deepEqual(result.moves, codes);
+  assert.deepEqual(result.spin, meter.spin);
+  assert.deepEqual(result.readings, meter.readings);
+  if (codes.slice(0, 4).every((i) => i < 48)) {
+    assert.deepEqual([...pairs.history(paired++).codes], codes);
+    assert.deepEqual(inspect(trial, 16, true).readings, inspect(reference, 16, true).readings);
+  }
+}
+assert.deepEqual([total, paired], [40320n, 576n]);
+assert.deepEqual([all.count, pairs.count, single.count], [total, paired, 1n]);
+assert.deepEqual([all.bits, pairs.bits, single.bits], [16, 10, 0]);
+for (const rank of [-1n, total, 1.5, 0]) assert.throws(() => all.history(rank), RangeError);
+assert.throws(() => family(32, 3), RangeError);
+assert.throws(() => replay({ ...reference, codes: [33, 33] }, 32, true), /decision/);
+assert.throws(() => replay({ ...reference, codes: [96] }, 32, true), /Blocked/);
+
+for (const w of [16, 32, 512, 4096, 16384, 65536]) {
+  for (const b of new Set([1, 8, 16, w])) {
+    const f = family(w, b);
+    if (w === 4096 && b === w) assert.equal(f.bits, 8770);
+    const first = replay(f.history(0n), b, true);
+    for (const r of new Set([0n, f.count / 3n, f.count - 1n])) {
+      const trial = f.history(r);
+      const { a, checked, bits } = shuffle(trial, b, true);
+      assert.ok(checked);
+      assert.equal(a.eligible, f.steps);
+      assert.deepEqual(a.film, first.film);
+      assert.deepEqual(a.end, first.end);
+      assert.ok(
+        Math.abs(
+          bits - Math.log2(Number(f.count >> BigInt(Math.max(0, f.bits - 52)))) -
+            Math.max(0, f.bits - 52),
+        ) < 1e-6,
+      );
     }
   }
 }
-console.log('Widths through 4096, both gate readings, independent replay and interval checks passed.');
+console.log(
+  'All 40,320 histories checked. Two bins retain 576. Ranked replays through width 65,536 agree.',
+);

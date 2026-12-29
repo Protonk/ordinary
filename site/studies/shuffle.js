@@ -20,23 +20,13 @@ export function depths(codes, w, h) {
   return out;
 }
 
-// Numerical examples only. The entropy theorem uses independent draws.
-export function sample(w, h, seed) {
-  const m = w * h, Q = m + 2 * h, L = 2 ** Math.floor(Math.log2(Q));
-  function real() {
-    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-    return seed / 2 ** 32;
-  }
-  return {
-    w,
-    h,
-    start: Uint8Array.from({ length: m }, () => +(real() < .5)),
-    codes: Uint32Array.from({ length: L }, () => Math.floor(real() * Q)),
-    draws: Float64Array.from({ length: L }, real),
-  };
-}
-
-export function replay({ start, w, h, codes, draws }, b, mask) {
+// A supplied tape of thresholds can exercise the general exchange proof.
+// Without one every proposal must be enabled and accepted with certainty.
+export function replay({ start, w, h, codes, thresholds }, b, mask) {
+  if (
+    thresholds && (thresholds.length !== codes.length ||
+      !thresholds.every((x) => 0 <= x && x < 1))
+  ) throw RangeError('Invalid threshold tape');
   const m = w * h, D = Math.log2(codes.length), depth = depths(codes, w, h);
   const a = start.slice(), rows = new Int32Array(h);
   let n = 0;
@@ -53,7 +43,9 @@ export function replay({ start, w, h, codes, draws }, b, mask) {
   for (let t = 0; t < codes.length; t++) {
     const i = codes[t];
     if (i >= m) {
+      if (i >= m + 2 * h) throw RangeError('Unknown address');
       const slip = rows[(i - m) >> 1] === w ? i : -1;
+      if (!thresholds && slip < 0) throw Error('Blocked slide');
       film.push(slip);
       moves.push(slip);
       continue;
@@ -63,8 +55,11 @@ export function replay({ start, w, h, codes, draws }, b, mask) {
     const V = (i >= w ? delta(i - w) : 0) + (i + w < m ? delta(i + w) : 0);
     const A = (i >= w ? delta(left(i) - w) : 0) + (i + w < m ? delta(right(i) + w) : 0);
     const sign = 1 - 2 * a[i], parity = ((i % w) + Math.floor(i / w)) % 2;
-    const cost = H + V + A / 4 + (sign * (m - 2 * n) - 1) / m;
-    if (!gate(i) || draws[t] >= Math.exp(-cost / 1.5)) {
+    // Integer energy difference in units of 1/(4m).
+    const cost = m * (4 * (H + V) + A) + 4 * (sign * (m - 2 * n) - 1);
+    const enabled = gate(i);
+    if (!thresholds && (!enabled || cost > 0)) throw Error('Move requires a decision');
+    if (!enabled || (thresholds && thresholds[t] >= Math.exp(-cost / (6 * m)))) {
       film.push(-1);
       moves.push(-1);
       continue;
