@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from experiments.certificate import weights
 from parley.__main__ import run
+from parley.agreement import agree
 from parley.material import load
 from parley.review import compare_classes, review
 from parley.semantics import solve
@@ -36,6 +37,19 @@ class Returns(unittest.TestCase):
         self.assertNotIn("offers", a[1])
         self.assertEqual([record["offers"][0][0] for record in b], ["clear","hit"])
         self.assertEqual(c[0]["bits"], 0)
+        # Feed actual words to the two zero-bit agreements using bounded space.
+        paths = load("astra","rows+bonds","exact").paths
+        def word(hit):
+            return itertools.chain(itertools.repeat(paths[2],499999), [paths[0 if hit else 2]])
+        q = ("ever","ordered")
+        write, read = agree(programs[0], reports[0], 0, {122:0})
+        self.assertEqual(read(122,write(word(True)),word(False),q), 1)
+        with self.assertRaises(ValueError):
+            write(word(False))
+        write, read = agree(programs[0], reports[0], 0, {122:1})
+        self.assertEqual(read(122,write(word(False)),word(True),q), 1)
+        with self.assertRaises(ValueError):
+            read(122,0,word(False),q)
         a[0]["silent"] = []
         with self.assertRaises(ValueError):
             run(programs, reports, quiet=True)
@@ -95,6 +109,41 @@ class Returns(unittest.TestCase):
         mass["offers"][0][0] = "hit"
         with self.assertRaises(ValueError):
             run(programs, records, quiet=True)
+
+    def test_word_readers(self):
+        paths = load("astra","rows+bonds","exact").paths
+        for p,f,event in itertools.product(range(3),range(3),("open","ordered","(large 1)","(large 0)")):
+            s, = parse(f"""(study cut (admit astra rows+bonds) (weigh any) (apparatus exact)
+                         (ask (keep (returns {p} {f}) 0) (ever {event}))
+                         (require (keep (returns {p} {f}) 1) (ever {event})))""")
+            rec, = run([s], quiet=True)[0]
+            question = s.requests[0].questions[0]
+            test = load("astra","rows+bonds","exact").test(question[-1])
+            def seen(word):
+                return test(122) or any(test(x) for part in word for x in part)
+            for i, entry in enumerate(rec["requests"]):
+                offers = entry["evidence"].get("offers")
+                for j,(left,right) in enumerate(offers or [("all","all")]):
+                    write, read = agree(s, rec, i, {122:j} if offers else None)
+                    for past in itertools.product(paths, repeat=p):
+                        x = seen(past)
+                        if left != "all" and x != (left == "hit"):
+                            with self.assertRaises(ValueError):
+                                write(past)
+                            continue
+                        tag = write(past)
+                        self.assertLess(tag, 2**i)
+                        for future in itertools.product(paths, repeat=f):
+                            y = seen(future)
+                            if right == "all" or y:
+                                self.assertEqual(read(122,tag,future,question), int(x or y))
+                            else:
+                                with self.assertRaises(ValueError):
+                                    read(122,tag,future,question)
+            with self.assertRaises(ValueError):
+                write([paths[0]]*(p+1))
+            with self.assertRaises(ValueError):
+                read(122,0,[paths[0]]*f+[(122,)],question)
 
     def test_comparison_and_ties(self):
         for h, c, p in itertools.product(range(1,16), range(1,16), range(1,16)):

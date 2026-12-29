@@ -134,14 +134,6 @@ def plan(data, req):
     return {"kind": "memory", "cut": cut, "bits": size, "blocks": blocks}
 
 
-def decode(table, code, tag, column):
-    """Use the saved tag and the realized future, with the public table only."""
-    answers = {table.columns[column][i] for i,x in enumerate(code) if x == tag and x >= 0}
-    if len(answers) != 1:
-        raise ValueError("the retained tag and future do not determine an answer")
-    return answers.pop()
-
-
 def returns(data, req, thermal=None):
     """Count whole return words through the two possible values of an OR.
 

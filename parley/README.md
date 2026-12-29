@@ -31,7 +31,7 @@ The calculation trusts the material and census adapter, the meanings of the ques
 
 ## [Histories for futures](FUTURES.md)
 
-Run `deno task parley --proof parley/examples/futures.lisp`. Give the machine a point at which to forget, a memory budget and questions that may be selected later. A failed memory contract returns the exact trade between retained histories and promised answers. Each offered contract has its own code for the past.
+Run `deno task parley --proof parley/examples/futures.lisp`. Give the machine a point at which to forget, a memory budget and questions that may be selected later. A failed memory contract returns the exact trade between retained histories and promised answers. Each offered contract has its own code for the past. [Take an offer](FUTURES.md#take-an-offer) to try the writer and its reader.
 
 The [million-return experiment](examples/million.lisp) prices one exceptional future without enumerating long words. The [band experiment](examples/band.lisp) keeps the paths fixed and changes the arithmetic. It reverses which class of pasts the machine offers to retain.
 
@@ -111,7 +111,7 @@ A single persistent bit on each specimen answers the question for every k. The L
 ## What was checked
 
 - [strip.mjs](strip.mjs) uses [ordinary's material](../site/material.js). The optional census screens the generator's proposal addresses, then runs surviving seeds through the actual specimen.
-- [arithmetic.py](arithmetic.py) searches for formulas, counterexamples and detectors. [review.py](review.py) checks proposals. [report.py](report.py) renders the diagnostics.
+- [arithmetic.py](arithmetic.py) searches for formulas, counterexamples and detectors. [receipts.py](receipts.py) binds a study to its evidence. [review.py](review.py) checks proposals. [report.py](report.py) renders the diagnostics. [agreement.py](agreement.py) builds a separate reader for one choice of offers.
 - [test_parley.py](../tests/test_parley.py) independently joins forward and reversed half-paths, tests all 16 Boolean questions on the four histories and tries altered evidence.
 - [Returns.lean](../site/studies/proofs/Returns.lean) checks individual blocks, the swap and the detector for all concatenations. It does not verify the interpreter, the 973-path enumeration or the seed census.
 

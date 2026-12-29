@@ -39,6 +39,29 @@ A concession never changes a failed verdict. `(design (keep 4) ...)` asks for th
 
 **Scope of one mark.** Each request gets a fresh writer with access to the entire past. At six, order at one and order at five each cost one bit separately. Within a single request they cost two. Separate requests at four and six also give no permission to run one after the other. The earlier one might already have discarded the information the later writer needs. A latch has a different cost again. It must update at every step using just its taps and any named side reading.
 
+## Take an offer
+
+Choose the agreement before observing the specimen. The [writer and reader](agreement.py) can use an offer directly, including the three-past offers that no conjunction of instantaneous admission conditions can express. From the repository root try
+
+```python
+from pathlib import Path
+from parley.agreement import agree
+from parley.receipts import examine
+from parley.syntax import parse
+
+study = parse(Path("parley/examples/futures.lisp").read_text())[0]
+_, record, _ = examine(study)
+write, read = agree(study, record, 0, {1658: 0})
+tag = write((122, 634, 762, 634, 1658))
+print(read(1658, tag, (1146, 122), ("ever", "ordered")))  # 1
+```
+
+Here request zero is the first `keep`. The dictionary commits to offer zero at state 1658. Choose exactly one offer at each state where the budget falls short. Other states keep the original questions. Both parties share this particular checked receipt and selection. Offer numbers are local to a receipt. To use a saved one, load it with `read_receipts(text)` from `parley.receipts` and pass the corresponding study record. `agree` checks the record again before building the two functions.
+
+The prefix includes the live state. The suffix starts strictly after it. The question is a parsed form from `study.requests[i].questions`, including any guard. For zero bits, the integer 0 names the single empty mark. Change the choice to `{1658: 1}` and the same reader call raises a domain error. That bargain admits both pasts and promises no answer on this ending.
+
+An excluded past also raises a domain error at the writer. The reader cannot detect such a violation. Sending an error in place of the mark would add an observation to the experiment. These checks are for testing whether the inputs meet the agreement.
+
 ## Why this arithmetic is enough
 
 Make a table per surviving state. The checker requires every prefix and suffix in the table to be freely joinable. Admission by instantaneous measurements has this property for the strip. A hidden generator need not. A seed census cannot be substituted into this calculation.
@@ -65,6 +88,8 @@ deno task parley --proof parley/examples/million.lisp
 ```
 
 This cut specifies whole returns before and after it. Each return must satisfy the admission rule, including reunion. These are six million **model attempts**. The program can answer the contract by examining just the six-attempt words. It cannot produce a realized six-million-attempt film from that calculation.
+
+For this cut, use `agree` with the common state 122 and supply each side as an iterable of seven-state paths, including both endpoints of each return. The [million-return test](../tests/test_returns.py) exercises both bargains. Checking a supplied word reads it in full, even after a hit. Pricing the agreement needs no such word.
 
 Each side has 4⁵⁰⁰⁰⁰⁰ possible words. Only one word on each side never orders. Write one mark on a past that has already ordered and combine that mark by OR with the result in the future. This solves the unrestricted problem. With no mark available, the exact alternatives are
 

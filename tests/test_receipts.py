@@ -68,7 +68,7 @@ class Receipts(unittest.TestCase):
         data = load("astra", "rows+bonds", "exact")
         for changed in [replace(data, paths=data.paths[::-1]), replace(data, uphill=(40,)*4),
                         replace(data, opened=frozenset()), replace(data, seeds=(12,18,24,13))]:
-            with patch("parley.__main__.load", return_value=changed):
+            with patch("parley.receipts.load", return_value=changed):
                 with self.assertRaisesRegex(ValueError, "different histories"):
                     run(studies, rec, quiet=True)
 

@@ -5,10 +5,9 @@ from pathlib import Path
 import subprocess
 import sys
 
-from .material import load
+from .receipts import examine, read_receipts
 from .report import describe
-from .review import array, ensure, fields, review
-from .semantics import solve
+from .review import array
 from .syntax import parse, show
 
 
@@ -18,37 +17,10 @@ def run(studies, receipt=None, quiet=False, verbose=False):
     if receipt is not None:
         array(receipt, len(studies))
     for k, study in enumerate(studies):
-        binding = [study.name, study.family, study.record, study.weights, study.apparatus, *map(show,study.conditions)]
-        if receipt is not None:
-            fields(receipt[k], "study", "support", "requests")
-            ensure(receipt[k]["study"] == binding, "study changed")
-            prior = array(receipt[k]["requests"], len(study.requests))
-        data = load(study.family, study.record, study.apparatus).restrict(study.conditions)
+        data, record, passed = examine(study) if receipt is None else examine(study, receipt[k])
+        records.append(record)
         supports.append(data)
-        identity = data.identity()
-        if receipt is not None:
-            ensure(receipt[k]["support"] == identity, "different histories, order, readings or weights")
-        answers = []
-        for i, req in enumerate(study.requests):
-            # A changed ask/require policy can review the very same evidence.
-            mode = "design" if req.mode == "design" else "check"
-            claim = show((mode, req.operation, *req.questions))
-            if receipt is None:
-                evidence = solve(data, req)
-            else:
-                fields(prior[i], "claim", "verdict", "evidence")
-                ensure(prior[i]["claim"] == claim, "question or observation changed")
-                evidence = prior[i]["evidence"]
-            passed = review(data, req, evidence)
-            verdict = "met" if passed else "unmet"
-            if req.operation == ("mean",) and not data.seeds:
-                verdict = "value"
-            if receipt is not None:
-                ensure(prior[i]["verdict"] == verdict, "wrong verdict")
-            answers.append({"claim": claim, "verdict": verdict, "evidence": evidence})
-            if not passed and req.mode != "ask":
-                ok = False
-        records.append({"study": binding, "support": identity, "requests": answers})
+        ok = ok and passed
     # Never print a partial set of instructions from a rejected receipt.
     if not quiet:
         for study, data, record in zip(studies, supports, records, strict=True):
@@ -64,12 +36,6 @@ def run(studies, receipt=None, quiet=False, verbose=False):
     return records, ok
 
 
-def unique_object(pairs):
-    obj = dict(pairs)
-    ensure(len(obj) == len(pairs), "duplicate JSON key")
-    return obj
-
-
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("files", nargs="*", type=Path, help="study files, default examples/reunion.lisp")
@@ -83,8 +49,7 @@ def main():
         studies = [s for path in files for s in parse(path.read_text(encoding="utf-8"))]
         receipt = None
         if args.verify:
-            receipt = array(json.loads(args.verify.read_text(encoding="utf-8"),
-                                       object_pairs_hook=unique_object))
+            receipt = read_receipts(args.verify.read_text(encoding="utf-8"))
         records, ok = run(studies, receipt, args.json, args.proof)
         if args.json:
             print(json.dumps(records, indent=2))

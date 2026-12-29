@@ -9,7 +9,8 @@ import subprocess
 import unittest
 
 from parley.__main__ import run
-from parley.futures import Table, decode, offers, tables
+from parley.agreement import agree
+from parley.futures import Table, offers, tables
 from parley.material import load
 from parley.review import review
 from parley.semantics import solve
@@ -55,7 +56,15 @@ class Futures(unittest.TestCase):
             self.assertIn(f"Exclude rows {1-i}", out.getvalue())
             self.assertIn(f"No mark on rows {i}", out.getvalue())
             self.assertIn("(122 1146 1274 1146 1658)", out.getvalue())
+            write, read = agree(script[0], records[0], 0, {1658:0})
+            self.assertEqual(read(1658,0,(1146,122),("ever","ordered")), 1-i)
+            paths = [(122,634,762,634,1658),(122,1146,1274,1146,1658)]
+            self.assertEqual(write(paths[i]), 0)
+            with self.assertRaises(ValueError):
+                write(paths[1-i])
             offer["code"].reverse()
+            # A later receipt edit cannot repurpose this reader.
+            self.assertEqual(read(1658,0,(1146,122),("ever","ordered")), 1-i)
 
     def test_no_empty_promises(self):
         script = [study("(ask (keep 6 0) (ever ordered))")]
@@ -93,11 +102,21 @@ class Futures(unittest.TestCase):
             tab, = tables(data,req)
             plans = report[0]["requests"][i]["evidence"]["blocks"][0]["offers"]
             self.assertEqual(summary(plans),brute(tab,int(req.operation[2])))
-            for plan in plans:
+            for number, plan in enumerate(plans):
+                write, read = agree(studies[0], report[0], i, {tab.state:number})
                 for k,tag in enumerate(plan["code"]):
-                    if tag != -1:
-                        for c in plan["columns"]:
-                            self.assertEqual(decode(tab,plan["code"],tag,c),tab.columns[c][k])
+                    past = tab.past[k] + (tab.state,)
+                    if tag == -1:
+                        with self.assertRaises(ValueError):
+                            write(past)
+                        continue
+                    self.assertEqual(write(past), tag)
+                    for c,(future,q) in enumerate(tab.futures):
+                        if c in plan["columns"]:
+                            self.assertEqual(read(tab.state,tag,future,req.questions[q]),tab.columns[c][k])
+                        else:
+                            with self.assertRaises(ValueError):
+                                read(tab.state,tag,future,req.questions[q])
         self.assertEqual(sorted((len(p["columns"]),4-p["code"].count(-1)) for p in plans),
                          [(1,4)]*3+[(2,3)]*2+[(3,2)])
 
@@ -133,15 +152,36 @@ class Futures(unittest.TestCase):
             review(data,req,bad)
 
     def test_all_cuts(self):
-        data = load("astra","strain","exact")
-        for cut in range(7):
-            req = study(f"(design (keep {cut}) (first ordered) (visits open))","strain").requests[0]
-            result = solve(data,req)
-            self.assertTrue(review(data,req,result))
-            for table, block in zip(tables(data,req), result["blocks"]):
-                for i,tag in enumerate(block["code"]):
-                    for j,col in enumerate(table.columns):
-                        self.assertEqual(decode(table,block["code"],tag,j), col[i])
+        for cut, family in product(range(7), ("astra","home")):
+            data = load(family,"strain","exact")
+            s, = parse(f"""(study cut (admit {family} strain) (weigh any) (apparatus exact)
+                           (design (keep {cut}) (first ordered) (visits open)))""")
+            record, = run([s], quiet=True)[0]
+            write, read = agree(s, record, 0)
+            for q in s.requests[0].questions:
+                for p, score in zip(data.paths, data.scores(q)):
+                    tag = write(p[:cut+1])
+                    self.assertEqual(read(p[cut],tag,p[cut+1:],q),score)
+
+    def test_unpromised_lookups_and_selection(self):
+        s = study("(ask (keep 6 1) (at 1 ordered) (at 5 ordered) (ever ordered))")
+        record, = run([s], quiet=True)[0]
+        for bad in (None, {122:-1}, {122:True}, {122:6}, {122:1,1658:1}):
+            with self.assertRaises(ValueError):
+                agree(s, record, 0, bad)
+        plans = record["requests"][0]["evidence"]["blocks"][0]["offers"]
+        choice = next(i for i,x in enumerate(plans) if x["columns"] == [0])
+        _, read = agree(s, record, 0, {122:choice})
+        q = s.requests[0].questions[0]
+        self.assertEqual(read(122,0,(),q), 1)
+        # Tag 0 implies a visit here. It still promises only the first reading.
+        for key in [(122,0,(),("ever","ordered")), (122,-1,(),q), (122,True,(),q),
+                    (1658,0,(),q), (122,0,(122,),q)]:
+            with self.assertRaises(ValueError):
+                read(*key)
+        plans[choice]["code"] = [0]*4
+        with self.assertRaises(ValueError):
+            agree(s, record, 0, {122:choice})
 
     def test_deny_lookahead_or_vacuity(self):
         with self.assertRaises(ValueError):
