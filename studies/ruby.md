@@ -1,10 +1,11 @@
 # When the ruby does nothing
 
-[Window](https://protonk.github.io/ordinary/window/) ·
+[Window with the lead held](https://protonk.github.io/ordinary/studies/held-lead.html) ·
 [Fixed ruby](https://protonk.github.io/ordinary/studies/fixed-ruby.html) ·
 [Photographs](https://protonk.github.io/ordinary/studies/ruby.html#quiet) ·
 [Calculation](../experiments/ruby.mjs) · [Lean](../site/studies/proofs/Ruby.lean)
 
+These photographs use the [window at 641c8e8](https://github.com/Protonk/ordinary/tree/641c8e8c6927dbb63be65166b3065fa138b24dcd/site).
 Keep the strip, the sun, the camera and the [recorded opening](../site/opening.js)
 of `cbca7b8ef1d31b917681c4de4177157bfe47eece`. We selected the passages
 below after looking through the record. The reader knows the phase of the
