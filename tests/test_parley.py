@@ -57,6 +57,9 @@ class Parley(unittest.TestCase):
                 self.assertEqual(s in data.ordered, (s ^ 1445).bit_count() in (0,1,2,10,11,12))
         self.assertEqual([len(four),len(paths)], [4,973])
         self.assertEqual(data.uphill, (39,)*4)
+        self.assertEqual(load("astra","gates","exact").paths, (data.paths[3],))
+        self.assertEqual(load("home","gates","exact").paths, load("home","rows+bonds","exact").paths)
+        self.assertEqual(len(load("home","gates","exact").paths), 4)
 
     def test_every_boolean_score(self):
         paths = load("astra","rows+bonds","exact").paths

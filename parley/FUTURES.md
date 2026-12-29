@@ -14,14 +14,16 @@ Two pasts arrive at the same state 1658. The old records might as well be in a s
   (require (keep 4 1) (ever ordered)))
 ```
 
-In `(keep 4 0)` the first integer is the attempt at which we surrender the past. The second gives the budget in bits. The surviving state is free. We know the cut, the admission rule and, as it happens, the entire subsequent path. We must prepare one mark before seeing the future or learning which listed question will be asked. The tag is the only extra information carried across this particular cut. The price excludes working space for preparing it, the public code book and subsequent observations.
+In `(keep 4 0)` the first integer is the attempt at which we surrender the past. The second gives the budget in bits. Both parties know the cut, the admission rule and the list of possible questions. The writer sees the entire past through the cut and must commit to one mark then. Later the reader gets the surviving state, that mark, the subsequent path and the question selected. The price excludes working space for preparing the mark, the public code book and subsequent observations.
 
 | Past through 1658 | Follow with 634, 122 | Follow with 1146, 122 |
 |---|---|---|
 | 122, 634, 762, 634, 1658 | Yes | Yes |
 | 122, 1146, 1274, 1146, 1658 | Yes | No |
 
-The first ending supplies its own answer. The second needs a bit of the past. With no memory we can take both pasts if we undertake to answer only on the first ending. We can take both endings if we restrict the past, for example by promising `(admit astra rows+bonds (at 1 ordered))`. The [executable example](examples/futures.lisp) tests both contracts. A single positive guard on a future reading is written `(when (at t event) question)`. The guard must be strictly after the cut. An empty admission or an impossible guard is an error. A conditional answer makes no claim outside its guard.
+The first ending supplies its own answer. The second needs a bit of the past. With no memory we can take both pasts if we undertake to answer only on the first ending. We can take both endings if we restrict the past, for example by promising `(admit astra rows+bonds (at 1 ordered))`. The [executable example](examples/futures.lisp) tests both contracts. A single positive guard on a future reading is written `(when (at t event) question)`. The guard must be strictly after the cut. An empty admission or a guard impossible on every admitted path is an error. A particular live state may have no applicable question. The report identifies such states.
+
+**Which past did we give up?** Each row alone pays for both endings. On seeing 1146, 122, a reader given the first row's agreement must say yes. A reader given the second must say no. Both can do so with zero bits. Merely reporting “one of two pasts” leaves the reader unable to answer. The agreement must be public before the sitting. Picking the row after seeing which past occurred and reporting that choice would send the missing bit.
 
 ## A question can arrive after the material stops
 
@@ -31,9 +33,11 @@ The first ending supplies its own answer. The second needs a bit of the past. Wi
 
 At six the glass is home. All three questions remain possible. With one bit we can undertake one question on all four pasts. We can answer two on three pasts if one question asks about ever ordering. We can answer all three on two pasts. The two questions about individual times alone already separate all four histories.
 
-The machine returns every undominated combination of a **set of future demands** and a **number of admitted pasts**. One demand is one physical continuation together with one question. Supersets of demands count as better, so two different individual questions can both remain on the menu. The retained prefixes must be the same for every chosen demand. We give one choice of prefixes and tag assignment on ties. These are counts, with no claim that the more numerous routes are the more probable ones.
+The machine returns every undominated combination of a **nonempty set of future demands** and a **positive number of admitted pasts**. One demand is one physical continuation together with one listed question. Counting demands counts obligations, including logically redundant ones. Supersets count as better, so two different individual questions can both remain on the menu. The retained prefixes must be the same for every chosen demand. We give one choice of prefixes and tag assignment on ties. With `any` the guarantee covers every admitted past, while concessions maximize the count of distinct pasts. An actual population could be concentrated entirely on the ones we give up.
 
-A concession never changes a failed verdict. Write the weaker experiment explicitly if that is the bargain you want. `(design (keep 4) ...)` asks for the minimum bit count without concessions. `--proof` prints the prefixes in the order used by each offer. The value −1 in an offer code excludes that past. It is never a transmitted tag.
+A concession never changes a failed verdict. `(design (keep 4) ...)` asks for the minimum bit count without concessions. `--proof` prints the prefixes in the order used by each offer. The value −1 in an offer code excludes that past. It is never a transmitted tag.
+
+**Scope of one mark.** Each request gets a fresh writer with access to the entire past. At six, order at one and order at five each cost one bit separately. Within a single request they cost two. Separate requests at four and six also give no permission to run one after the other. The earlier one might already have discarded the information the later writer needs. A latch has a different cost again. It must update at every step using just its taps and any named side reading.
 
 ## Why this arithmetic is enough
 
@@ -71,7 +75,9 @@ Why must a whole row or column go when only one *pair* gives a negative answer? 
 
 The theorem [Ordinary.Astra.withoutTag](../site/studies/proofs/Returns.lean) gives the zero-bit criterion for arbitrary sets of pasts and futures of these words. The adjoining `silent` theorem identifies the unique clear word at every length. The Lean statements concern the actual four material words and the order predicate. The numerical search for the other records is separate.
 
-For an arbitrary admitted return alphabet with r letters and b clear letters, there are r^n words and b^n clear words of positive length n. The summary only needs the two flags and their sizes. The zero-length path includes the common preparation. One `ever` question is supported at a repeated cut. This argument assumes free concatenation and no hidden apparatus state. A surviving seed does not supply that property.
+For an arbitrary admitted return alphabet with r letters and b clear letters, there are r^n words and b^n clear words of positive length n. The summary only needs the two flags and their sizes. The zero-length path includes the common preparation. With a clear preparation and no returns after the cut there is no hit future to offer. One `ever` question is supported at a repeated cut.
+
+Free concatenation is part of this experiment. Each return is checked against the same local admission rule, and the thermal experiment takes the product of its conditional measures. Checking the common endpoint alone cannot establish independence. Only 67 generator seeds survive the first Astra return. Already at four returns they could account for at most 67 of the 256 ideal words. The interpreter refuses to join a census this way.
 
 ## Which pasts should we keep?
 
@@ -86,4 +92,6 @@ Keep every future. Allow no memory between two strain-compatible returns. Ask wh
 | Number of legal paths | 495 | 478 | Opened |
 | Conditional thermal mass | 0.4516221154… | 0.5483778845… | Stayed closed |
 
-Changing `(weigh any)` to `(weigh thermal)` changes which concession the program proposes. The bit requirement is still universal over admitted paths. The thermal comparison uses the product of conditional single-return weights. If one return stays clear with mass c, the past of length p stays clear with mass c^p. The program compares that quantity with one half using outward integer bounds, retaining the hit class on exact ties. If its bounds cannot separate the two choices it reports a precision failure. The [independent rate calculation](../tests/test_returns.py) checks the reversal with a different exponential series.
+Changing `(weigh any)` to `(weigh thermal)` changes which concession the program proposes. The bit requirement is still universal over admitted paths. If one return stays clear with mass c, the past of length p stays clear with mass c^p. The solver compares that quantity with one half using outward integer bounds. On an exact tie it prints one choice and the checker accepts either.
+
+The checker uses a second calculation. Bound the unnormalized hit and clear weights H and C with the [clock experiment's positive exponential series](../experiments/certificate.py). Compare (1 + H/C)^p with 2. Partial binomial sums give lower bounds. Once the ratio of successive terms is below one, the remaining ratios decrease and a geometric series gives an upper bound. When the rates cancel we can use the exact ratio directly. Inconclusive bounds stop the calculation. [Tests](../tests/test_returns.py) include a deliberately wrong choice from the solver.

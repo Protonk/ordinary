@@ -8,6 +8,17 @@ def decimal(n):
     return f"{'-' if n < 0 else ''}{abs(n)//10**10}.{abs(n)%10**10:010d}"
 
 
+def ranges(indices):
+    """Compact an increasing sequence of indices without losing membership."""
+    runs = []
+    for i in indices:
+        if runs and runs[-1][1] == i-1:
+            runs[-1][1] = i
+        else:
+            runs.append([i,i])
+    return ", ".join(str(a) if a == b else f"{a}–{b}" for a,b in runs)
+
+
 def describe(data, req, result, verbose):
     kind = result["kind"]
     if kind == "formula":
@@ -60,25 +71,38 @@ def describe(data, req, result, verbose):
     elif kind == "memory":
         from .futures import tables
         cut, bits = result["cut"], result["bits"]
-        yield f"After attempt {cut} keep {bits} extra bit{'s' if bits != 1 else ''}."
-        for table, block in zip(tables(data, req), result["blocks"]):
+        yield f"At attempt {cut} the full request needs {bits} extra bit{'s' if bits != 1 else ''}."
+        local = tables(data, req)
+        idle = [t.state for t in local if not t.columns]
+        if idle:
+            yield f"No question applies at {len(idle)} of {len(local)} states · {ranges(idle)}."
+        if any("offers" in b for b in result["blocks"]):
+            yield "Offers count distinct pasts. Choose one per listed state in advance."
+        for table, block in zip(local, result["blocks"], strict=True):
             if "offers" not in block and not verbose:
                 continue
             count = len(table.past)
             yield f"State {table.state} · {count} pasts · {len(table.columns)} future demands"
-            if verbose:
+            if verbose or count <= 8:
                 for i, p in enumerate(table.past):
-                    yield f"  {show(p)} saves {block['code'][i]}"
-            for item in block.get("offers", []):
+                    mark = f" · full mark {block['code'][i]}" if verbose else ""
+                    yield f"  Row {i} · {show(p + (table.state,))}{mark}"
+            else:
+                yield "  Rows in prefix order. Use --proof for the paths."
+            for number, item in enumerate(block.get("offers", [])):
                 columns = item["columns"]
                 n = count - item["code"].count(-1)
-                yield f"  • Keep {n}/{count} pasts for {len(columns)}/{len(table.columns)} demands."
-                if verbose:
-                    yield "    Tags (−1 excludes the past) " + show(tuple(item["code"]))
+                yield f"  Offer {number} · Keep {n}/{count} pasts for {len(columns)}/{len(table.columns)} demands."
+                for tag in sorted(set(item["code"])):
+                    rows = ranges(i for i, x in enumerate(item["code"]) if x == tag)
+                    label = "Exclude" if tag == -1 else "No mark on" if req.operation[2] == "0" else f"Mark {tag} on"
+                    yield f"    {label} rows {rows}"
                 if len(columns) <= 6 or verbose:
                     for col in columns:
                         suffix, q = table.futures[col]
                         yield f"    {show(suffix)} → {show(req.questions[q])}"
+                else:
+                    yield f"    Demands {ranges(columns)}. Use --proof for the readings."
     elif kind == "returns":
         p, f = result["past"], result["future"]
         r, b = result["letters"], len(result["silent"])
@@ -104,10 +128,15 @@ def describe(data, req, result, verbose):
         if "thermal" in result:
             lo, hi = mean_bounds(result["thermal"])
             yield f"One return visits with thermal weight in [{decimal(lo*10**10//1)}, {decimal(-(-hi*10**10//1))}]."
-            yield "Offers maximize retained thermal mass. Sizes below count routes."
+            if "offers" in result:
+                yield "Offers maximize retained thermal mass. Sizes below count routes."
+        elif "offers" in result:
+            yield "Offers maximize the number of distinct pasts."
         yield f"Pairs with no visit · {count('clear',p+f)}."
-        for x,y in result.get("offers", []):
-            yield f"  • {count(x,p)} pasts ({x}) × {count(y,f)} futures ({y})."
+        if result.get("tied"):
+            yield "Hit and clear pasts tie for all futures. One choice is shown."
+        for number, (x,y) in enumerate(result.get("offers", [])):
+            yield f"  Offer {number} · {count(x,p)} pasts ({x}) × {count(y,f)} futures ({y})."
         if verbose and b <= 8:
             for i in result["silent"]:
                 yield f"Clear return {show(data.paths[i])}"

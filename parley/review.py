@@ -146,8 +146,9 @@ def review_offers(table, block, budget):
         fields(offer, "code", "columns")
         code, cols = integers(offer["code"], n), integers(offer["columns"])
         ensure(all(-1 <= x < 2**budget for x in code), "tag out of range")
-        ensure(cols == sorted(set(cols)) and all(0 <= i < len(table.columns) for i in cols),
+        ensure(cols and cols == sorted(set(cols)) and all(0 <= i < len(table.columns) for i in cols),
                "bad future demand")
+        ensure(any(x >= 0 for x in code), "empty admission")
         answers = {}
         for i, tag in enumerate(code):
             if tag == -1:
@@ -177,7 +178,8 @@ def review_offers(table, block, budget):
                 preserved.add(j)
         # One tag cannot cover two different answer vectors.
         upper = sum(sorted(map(len, part), reverse=True)[:2**budget])
-        ensure(any(preserved <= cols and upper <= k for cols,k in choices), "missing offer")
+        if preserved:
+            ensure(any(preserved <= cols and upper <= k for cols,k in choices), "missing offer")
 
 
 def review_memory(data, req, result):
@@ -203,6 +205,46 @@ def review_memory(data, req, result):
         bits = max(bits, need)
     ensure(bits == result["bits"], "wrong memory price")
     return budget is None or budget >= bits
+
+
+def compare_classes(hit, clear, p):
+    """Compare (1 + hit/clear)^p with 2 by the positive binomial series.
+
+    A partial sum bounds the total below. Successive term ratios decrease,
+    so a geometric tail bounds it above. Stop as soon as either decides.
+    """
+    ensure(hit > 0 and clear > 0 and p > 0, "expected two nonempty classes")
+    partial = term = Fraction(1)
+    for j in range(p):
+        ratio = Fraction((p-j)*hit, (j+1)*clear)
+        if ratio < 1 and partial + term*ratio/(1-ratio) < 2:
+            return -1
+        term *= ratio
+        partial += term
+        if partial >= 2:
+            return int(partial > 2 or j+1 < p)
+    return -1
+
+
+def compare_thermal(terms, p):
+    """Use the clock experiment's reciprocal exponential bounds on each rate."""
+    from experiments.certificate import weights
+    # Exact coefficient ratios include the half-mass tie.
+    _, hits, total = terms[0]
+    if all(n*total == d*hits for _, n, d in terms):
+        return compare_classes(hits, total-hits, p)
+    hit_lo = hit_hi = clear_lo = clear_hi = 0
+    for u, n, d in terms:
+        ensure(0 <= u < 42*18, "exponent outside the independent rate bounds")
+        lo, hi = weights(u, 18)
+        hit_lo += n*lo
+        hit_hi += n*hi
+        clear_lo += (d-n)*lo
+        clear_hi += (d-n)*hi
+    lower = compare_classes(hit_lo, clear_hi, p)
+    upper = compare_classes(hit_hi, clear_lo, p)
+    ensure(lower == upper, "independent bounds cannot resolve the thermal comparison")
+    return lower
 
 
 def review_returns(data, req, result):
@@ -233,17 +275,15 @@ def review_returns(data, req, result):
     if not need or req.mode == "design" or int(req.operation[2]):
         fields(result, *expected)
         return True
-    fields(result, *expected, "offers")
-    # A silent future forces all retained pasts into one flag class.
-    # Check its maximum cardinality by multiplying until the first crossing.
-    left, right = 1, 2
-    for _ in range(p):
-        left *= r
-        right *= b
-        if left >= right:
-            break
-    choice = "hit" if left >= right else "clear"
-    if req.weights == "thermal":
-        choice = a.thermal_choice(result["thermal"], p)
-    ensure(result["offers"] == [[choice, "all"], ["all", "hit"]], "wrong return bargain")
+    fields(result, *expected, "offers", "tied")
+    # A silent future forces all retained pasts into one flag class. Any
+    # maximizing class is a valid witness, even on an exact tie.
+    cmp = (compare_thermal(result["thermal"], p) if req.weights == "thermal"
+           else compare_classes(r-b, b, p))
+    ensure(type(result["tied"]) is int and result["tied"] == int(cmp == 0), "wrong tie")
+    offers = array(result["offers"], 1 + int(1 in future))
+    winner, scope = array(offers[0], 2)
+    ensure(scope == "all" and ((winner == "hit" and cmp >= 0) or (winner == "clear" and cmp <= 0)),
+           "wrong return bargain")
+    ensure(offers[1:] == ([["all", "hit"]] if 1 in future else []), "wrong future concession")
     return False

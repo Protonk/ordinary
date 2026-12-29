@@ -101,6 +101,8 @@ def offers(table, budget):
     codes, cover = partitions(table)
     for code in codes:
         future = frozenset(i for col, js in groups.items() if refine(code, col) == code for i in js)
+        if not future:
+            continue
         largest = Counter(code).most_common(1 << budget)
         candidates.append((future, sum(n for _,n in largest), code, dict(largest)))
     # A strict superset comes first. A dominated candidate cannot subsequently
@@ -163,8 +165,14 @@ def returns(data, req, thermal=None):
         # The larger past class buys all futures. Compare r^p with 2 b^p.
         # For p >= b, (1 + 1/b)^b >= 2, so even enormous p stays cheap.
         bigger = p >= b or r**p >= 2 * b**p
+        tied = p == 1 and r == 2*b
         if thermal is not None:
             from .arithmetic import thermal_choice
             bigger = thermal_choice(thermal, p) == "hit"
-        evidence["offers"] = [["hit" if bigger else "clear", "all"], ["all", "hit"]]
+            tied = p == 1 and all(2*n == d for _,n,d in thermal)
+        evidence["tied"] = int(tied)
+        evidence["offers"] = [["hit" if bigger else "clear", "all"]]
+        # The empty suffix contains only the (necessarily clear) preparation.
+        if f:
+            evidence["offers"].append(["all", "hit"])
     return evidence

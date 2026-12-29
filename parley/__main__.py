@@ -53,6 +53,8 @@ def run(studies, receipt=None, quiet=False, verbose=False):
     if not quiet:
         for study, data, record in zip(studies, supports, records, strict=True):
             print(f"\n{' · '.join(record['study'])} · {len(data.paths)} histories")
+            if sum(r.operation[0] == "keep" for r in study.requests) > 1:
+                print("Each keep request starts with the full past. Only questions in one request share a mark.")
             for req, answer in zip(study.requests, record["requests"], strict=True):
                 print(show((req.mode, req.operation, *req.questions)))
                 for line in describe(data, req, answer["evidence"], verbose):

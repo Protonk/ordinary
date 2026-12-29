@@ -3,11 +3,12 @@ import itertools
 from fractions import Fraction
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from experiments.certificate import weights
 from parley.__main__ import run
 from parley.material import load
-from parley.review import review
+from parley.review import compare_classes, review
 from parley.semantics import solve
 from parley.syntax import parse
 
@@ -55,6 +56,13 @@ class Returns(unittest.TestCase):
                 table = [tuple(any(map(test,x+y[1:])) for y in future) for x in past]
                 self.assertEqual(receipt["bits"], (len(set(table))-1).bit_length())
                 self.assertEqual(review(data,req,receipt),len(set(table)) == 1)
+                if len(set(table)) > 1:
+                    flags = [any(map(test,x)) for x in past]
+                    hits = sum(flags)
+                    choices = [["hit" if 2*hits >= len(flags) else "clear","all"]]
+                    if any(all(col) for col in zip(*table)):
+                        choices.append(["all","hit"])
+                    self.assertEqual(receipt["offers"], choices)
 
     def test_cost_changes_choice(self):
         programs = parse(Path("parley/examples/band.lisp").read_text())
@@ -81,9 +89,38 @@ class Returns(unittest.TestCase):
         self.assertEqual(len(count["silent"]),478)
         self.assertLess(Fraction("0.4516221154"),Fraction(lo,all_hi))
         self.assertLess(Fraction(hi,all_lo),Fraction("0.4516221155"))
+        with patch("parley.arithmetic.thermal_choice", return_value="hit"):
+            with self.assertRaisesRegex(ValueError, "return bargain"):
+                run(programs, quiet=True)
         mass["offers"][0][0] = "hit"
         with self.assertRaises(ValueError):
             run(programs, records, quiet=True)
+
+    def test_comparison_and_ties(self):
+        for h, c, p in itertools.product(range(1,16), range(1,16), range(1,16)):
+            difference = (h+c)**p - 2*c**p
+            self.assertEqual(compare_classes(h,c,p), (difference > 0) - (difference < 0))
+        for weights in ("any","thermal"):
+            study = parse(f"""(study tie (admit astra rows+bonds (at 1 (large 10)))
+                           (weigh {weights}) (apparatus exact)
+                           (ask (keep (returns 1 0) 0) (ever ordered)))""")
+            receipt, _ = run(study, quiet=True)
+            evidence = receipt[0]["requests"][0]["evidence"]
+            self.assertEqual(evidence["tied"], 1)
+            self.assertEqual(evidence["offers"], [["hit","all"]])
+            evidence["offers"] = [["clear","all"]]
+            self.assertTrue(run(study, receipt, quiet=True)[1])
+            evidence["offers"].append(["all","hit"])
+            with self.assertRaises(ValueError):
+                run(study, receipt, quiet=True)
+
+    def test_all_return_alphabets(self):
+        for family, record, event in itertools.product(("astra","home"),
+                ("gates","rows+bonds","strain"), ["ordered","open"]+[f"(large {i})" for i in range(12)]):
+            claims = " ".join(f"(ask (keep (returns {p} 1) 0) (ever {event}))"
+                              for p in (1, 2, 19, 500000))
+            study = parse(f"(study rate (admit {family} {record}) (weigh thermal) (apparatus exact) {claims})")
+            self.assertTrue(run(study, quiet=True)[1])
 
     def test_seed_does_not_buy_free_joins(self):
         with self.assertRaises(ValueError):

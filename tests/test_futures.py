@@ -1,5 +1,7 @@
 """Exhaustive controls on past selection, requested futures and code books."""
 from copy import deepcopy
+from contextlib import redirect_stdout
+from io import StringIO
 from itertools import combinations, product
 from pathlib import Path
 import json
@@ -27,7 +29,8 @@ def brute(table, budget):
             testable = frozenset(j for j, col in enumerate(table.columns)
                                  if all(x != y or col[i] == col[k]
                                         for i,x in zip(rows,tags) for k,y in zip(rows,tags)))
-            possible.add((testable,len(rows)))
+            if rows and testable:
+                possible.add((testable,len(rows)))
     return {(cols,n) for cols,n in possible
             if not any(cols <= more and n <= m and (cols,n) != (more,m) for more,m in possible)}
 
@@ -41,6 +44,44 @@ def study(body, record="rows+bonds"):
 
 
 class Futures(unittest.TestCase):
+    def test_default_report_distinguishes_opposite_ties(self):
+        script = [study("(ask (keep 4 0) (ever ordered))")]
+        records, _ = run(script, quiet=True)
+        offer = records[0]["requests"][0]["evidence"]["blocks"][0]["offers"][0]
+        for i in (0,1):
+            out = StringIO()
+            with redirect_stdout(out):
+                run(script, records)
+            self.assertIn(f"Exclude rows {1-i}", out.getvalue())
+            self.assertIn(f"No mark on rows {i}", out.getvalue())
+            self.assertIn("(122 1146 1274 1146 1658)", out.getvalue())
+            offer["code"].reverse()
+
+    def test_no_empty_promises(self):
+        script = [study("(ask (keep 6 0) (ever ordered))")]
+        records, _ = run(script, quiet=True)
+        plans = records[0]["requests"][0]["evidence"]["blocks"][0]["offers"]
+        self.assertEqual(summary(plans), {(frozenset([0]),3)})
+        plans.append({"code":[0]*4, "columns":[]})
+        with self.assertRaises(ValueError):
+            run(script, records, quiet=True)
+        s = study("(require (keep 4 0) (when (at 5 ordered) (ever ordered)))","strain")
+        out = StringIO()
+        with redirect_stdout(out):
+            self.assertTrue(run([s])[1])
+        self.assertIn("No question applies at 13 of 18 states", out.getvalue())
+
+    def test_every_request_has_its_own_writer(self):
+        s = study("""(require (keep 6 1) (at 1 ordered))
+                  (require (keep 6 1) (at 5 ordered))
+                  (require (keep 6 1) (at 1 ordered) (at 5 ordered))""")
+        out = StringIO()
+        with redirect_stdout(out):
+            receipt, valid = run([s])
+        self.assertFalse(valid)
+        self.assertEqual([q["evidence"]["bits"] for q in receipt[0]["requests"]], [1,1,2])
+        self.assertIn("Only questions in one request share a mark", out.getvalue())
+
     def test_tradeoff(self):
         studies = parse(Path("parley/examples/futures.lisp").read_text())
         report, valid = run(studies, quiet=True)
