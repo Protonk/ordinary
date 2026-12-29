@@ -183,3 +183,55 @@ def lower_bound(paths, hit, kind, pairs, size):
     # Every smaller design extends to one of size size-1.
     return all(any(not (m & z) for z in masks)
                for m in range(4096) if m.bit_count() == size - 1)
+
+
+def mean_bounds(terms):
+    """Enclose a polynomial ratio using outward integer arithmetic."""
+    # Two alternating partial sums enclose z. Round each power outwards.
+    scale = 10**24
+    z = term = Fraction(1)
+    for k in range(1, 16):
+        term *= Fraction(-1, 18*k)
+        z += term
+    lo, hi = int(scale*z), -(-scale*(z-term)//1)
+    powers = [(scale, scale)]
+    for _ in range(max(e for e,_,_ in terms)):
+        x, y = powers[-1]
+        powers.append((x*lo//scale, -(-y*hi//scale)))
+    low = high = total_lo = total_hi = 0
+    for e, n, d in terms:
+        x, y = powers[e]
+        low += n*(x if n >= 0 else y)
+        high += n*(y if n >= 0 else x)
+        total_lo += d*x
+        total_hi += d*y
+    return Fraction(low, total_hi if low >= 0 else total_lo), Fraction(high, total_lo if high >= 0 else total_hi)
+
+
+def thermal_choice(terms, p):
+    """Which past class retains more conditional mass for every future?
+
+    Bound (1-hit)^p by binary powering. When hit has an exact constant
+    coefficient ratio, use it directly. Never round a tie into a preference.
+    """
+    ratios = {Fraction(n,d) for _,n,d in terms}
+    if len(ratios) == 1:
+        q = 1 - ratios.pop()
+        # q is strictly between 0 and 1 for the two-class trade.
+        if p >= q.numerator:
+            return "hit"
+        return "hit" if 2*q**p <= 1 else "clear"
+    scale = 10**24
+    low, high = mean_bounds(terms)
+    x, y = max(0, (1-high)*scale//1), min(scale, -((low-1)*scale//1))
+    a = b = scale
+    while p:
+        if p & 1:
+            a, b = a*x//scale, -(-b*y//scale)
+        x, y = x*x//scale, -(-y*y//scale)
+        p >>= 1
+    if 2*b <= scale:
+        return "hit"
+    if 2*a > scale:
+        return "clear"
+    raise ValueError("thermal bounds cannot resolve the larger class at this precision")

@@ -138,3 +138,33 @@ def decode(table, code, tag, column):
     if len(answers) != 1:
         raise ValueError("the retained tag and future do not determine an answer")
     return answers.pop()
+
+
+def returns(data, req, thermal=None):
+    """Count whole return words through the two possible values of an OR.
+
+    Exponents are retained. No table indexed by the words is constructed.
+    """
+    _, before, after = req.operation[1]
+    p, f = int(before), int(after)
+    start = data.paths[0][0]
+    if any(path[0] != start or path[-1] != start for path in data.paths):
+        raise ValueError("repeat needs a common return state")
+    hit = data.test(req.questions[0][-1])
+    r = len(data.paths)
+    silent = [i for i,path in enumerate(data.paths) if not any(map(hit,path))]
+    b = len(silent)
+    variable = p > 0 and 0 < b < r
+    evidence = {"kind": "returns", "past": p, "future": f, "letters": r, "silent": silent,
+                "initial": int(hit(start)), "bits": int(variable)}
+    if thermal is not None:
+        evidence["thermal"] = thermal
+    if variable and req.mode != "design" and req.operation[2] == "0":
+        # The larger past class buys all futures. Compare r^p with 2 b^p.
+        # For p >= b, (1 + 1/b)^b >= 2, so even enormous p stays cheap.
+        bigger = p >= b or r**p >= 2 * b**p
+        if thermal is not None:
+            from .arithmetic import thermal_choice
+            bigger = thermal_choice(thermal, p) == "hit"
+        evidence["offers"] = [["hit" if bigger else "clear", "all"], ["all", "hit"]]
+    return evidence

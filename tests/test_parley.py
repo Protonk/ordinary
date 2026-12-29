@@ -9,7 +9,7 @@ import unittest
 from parley.__main__ import run
 from parley.arithmetic import anonymous, check_anonymous
 from parley.material import load
-from parley.report import mean_bounds
+from parley.arithmetic import mean_bounds
 from parley.syntax import parse
 
 EXAMPLES = Path("parley/examples")

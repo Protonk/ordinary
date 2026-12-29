@@ -45,3 +45,45 @@ Make a table per surviving state. The checker requires every prefix and suffix i
 4. A receipt lists the refinements used to reach the partitions. The verifier checks the one-class root, each split and closure under adjoining every single demand. By induction no possible set was missed. It checks the upper bounds, the actual response vectors under the proposed tags and the absence of domination. The search can grow exponentially in the number of independently informative questions. This receipt also has a cost.
 
 The full table and diagnostic traces are available to the reviewer. The reader gets just the agreed tag, live state and future. The distinction matters in [Doors](https://github.com/Protonk/doors/blob/c8588560dd27d386bf40c835b606559124243677/docs/FORMALIZATION.md#reading-the-evidence-results), where the observations needed to review a proposed answer may differ from those needed to recover a truthful one.
+
+## A million returns, short by one
+
+```sh
+deno task parley --proof parley/examples/million.lisp
+```
+
+```lisp
+(study one-exception
+  (admit astra rows+bonds)
+  (weigh any)
+  (apparatus exact)
+  (ask (keep (returns 500000 500000) 0) (ever ordered)))
+```
+
+This cut specifies whole returns before and after it. Each return must satisfy the admission rule, including reunion. These are six million **model attempts**. The program can answer the contract by examining just the six-attempt words. It cannot produce a realized six-million-attempt film from that calculation.
+
+Each side has 4⁵⁰⁰⁰⁰⁰ possible words. Only one word on each side never orders. Write one mark on a past that has already ordered and combine that mark by OR with the result in the future. This solves the unrestricted problem. With no mark available, the exact alternatives are
+
+* admit every past and surrender the promise on the one future that never orders, or
+* promise every future and exclude the one past that never ordered.
+
+Why must a whole row or column go when only one *pair* gives a negative answer? Admission and the future promise are separate. Erasing just the exceptional pair imposes a dependency between the two sides. Seeing the supposedly free continuation could now disclose something about the past.
+
+The theorem [Ordinary.Astra.withoutTag](../site/studies/proofs/Returns.lean) gives the zero-bit criterion for arbitrary sets of pasts and futures of these words. The adjoining `silent` theorem identifies the unique clear word at every length. The Lean statements concern the actual four material words and the order predicate. The numerical search for the other records is separate.
+
+For an arbitrary admitted return alphabet with r letters and b clear letters, there are r^n words and b^n clear words of positive length n. The summary only needs the two flags and their sizes. The zero-length path includes the common preparation. One `ever` question is supported at a repeated cut. This argument assumes free concatenation and no hidden apparatus state. A surviving seed does not supply that property.
+
+## Which pasts should we keep?
+
+```sh
+deno task parley parley/examples/band.lisp
+```
+
+Keep every future. Allow no memory between two strain-compatible returns. Ask whether a shear band ever opened. That event records the availability of a slip, regardless of whether a slip occurred.
+
+| Arithmetic | Opened in the first return | Stayed closed | Class retaining more |
+|---|---:|---:|---|
+| Number of legal paths | 495 | 478 | Opened |
+| Conditional thermal mass | 0.4516221154… | 0.5483778845… | Stayed closed |
+
+Changing `(weigh any)` to `(weigh thermal)` changes which concession the program proposes. The bit requirement is still universal over admitted paths. The thermal comparison uses the product of conditional single-return weights. If one return stays clear with mass c, the past of length p stays clear with mass c^p. The program compares that quantity with one half using outward integer bounds, retaining the hit class on exact ties. If its bounds cannot separate the two choices it reports a precision failure. The [independent rate calculation](../tests/test_returns.py) checks the reversal with a different exponential series.

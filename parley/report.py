@@ -1,31 +1,7 @@
 """Diagnostics may expose witnesses to a reviewer. They never enter the instrument."""
 from fractions import Fraction
-from .arithmetic import wires
+from .arithmetic import mean_bounds, wires
 from .syntax import show
-
-
-def mean_bounds(terms):
-    """Outward integer arithmetic for a short display of the exact polynomial ratio."""
-    # Two alternating partial sums enclose z. Round each power outwards.
-    scale = 10**24
-    z = term = Fraction(1)
-    for k in range(1, 16):
-        term *= Fraction(-1, 18*k)
-        z += term
-    lo, hi = int(scale*z), -(-scale*(z-term)//1)
-    hi = int(hi)
-    powers = [(scale, scale)]
-    for _ in range(max(e for e,_,_ in terms)):
-        x, y = powers[-1]
-        powers.append((x*lo//scale, -(-y*hi//scale)))
-    low = high = total_lo = total_hi = 0
-    for e, n, d in terms:
-        x, y = powers[e]
-        low += n*(x if n >= 0 else y)
-        high += n*(y if n >= 0 else x)
-        total_lo += d*x
-        total_hi += d*y
-    return Fraction(low, total_hi if low >= 0 else total_lo), Fraction(high, total_lo if high >= 0 else total_hi)
 
 
 def decimal(n):
@@ -101,3 +77,35 @@ def describe(data, req, result, verbose):
                     for col in columns:
                         suffix, q = table.futures[col]
                         yield f"    {show(suffix)} → {show(req.questions[q])}"
+    elif kind == "returns":
+        p, f = result["past"], result["future"]
+        r, b = result["letters"], len(result["silent"])
+        def power(base, n):
+            if not n:
+                return "1"
+            return str(base) if base < 2 or n == 1 else f"{base}^{n}"
+        def count(flag, n):
+            if flag == "all":
+                return power(r,n)
+            if not n:
+                return str(int((flag == "hit") == bool(result["initial"])))
+            if flag == "clear":
+                return power(b,n)
+            if b == r:
+                return "0"
+            if b == 0:
+                return power(r,n)
+            return f"({power(r,n)} − {power(b,n)})"
+        yield f"{r} routes per return, {b} without a visit."
+        units = "bit" if result["bits"] == 1 else "bits"
+        yield f"{count('all',p)} pasts × {count('all',f)} futures. Minimum {result['bits']} {units}."
+        if "thermal" in result:
+            lo, hi = mean_bounds(result["thermal"])
+            yield f"One return visits with thermal weight in [{decimal(lo*10**10//1)}, {decimal(-(-hi*10**10//1))}]."
+            yield "Offers maximize retained thermal mass. Sizes below count routes."
+        yield f"Pairs with no visit · {count('clear',p+f)}."
+        for x,y in result.get("offers", []):
+            yield f"  • {count(x,p)} pasts ({x}) × {count(y,f)} futures ({y})."
+        if verbose and b <= 8:
+            for i in result["silent"]:
+                yield f"Clear return {show(data.paths[i])}"

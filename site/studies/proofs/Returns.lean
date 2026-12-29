@@ -202,4 +202,59 @@ theorem forceTwo (i : Nat) (hi : i < 12) :
       cell 634 j.val = cell 1658 j.val := by decide +kernel
   exact h ⟨i,hi⟩
 
+-- Count a visit in either part of the actual material word.
+def seen (w : List Letter) : Bool := (w.flatMap six).any ordered
+
+theorem joinSeen (past future : List Letter) :
+    seen (past ++ future) = (seen past || seen future) := by
+  simp [seen]
+
+theorem silent (w : List Letter) :
+    seen w = false ↔ w = List.replicate w.length (false,false) := by
+  induction w with
+  | nil => decide
+  | cons x w ih =>
+    have localTest : (six x).any ordered = (x.1 || x.2) := by
+      rcases x with ⟨a,b⟩
+      cases a <;> cases b <;> decide +kernel
+    have h : seen (x :: w) = ((six x).any ordered || seen w) := by simp [seen]
+    rw [h, localTest]
+    rcases x with ⟨a,b⟩
+    cases a <;> cases b <;> simp [ih, List.replicate_succ]
+
+-- If a single clear continuation remains possible, any correct mark must
+-- separate pasts on the two sides of the threshold.
+theorem distinguish {Tag : Type} (save : List Letter → Tag) (read : Tag → List Letter → Bool)
+    (admit promise : List Letter → Prop)
+    (correct : ∀ p f, admit p → promise f → read (save p) f = seen (p ++ f))
+    {p q f : List Letter} (hp : admit p) (hq : admit q)
+    (hf : promise f) (clear : seen f = false) (diff : seen p ≠ seen q) :
+    save p ≠ save q := by
+  intro same
+  have h := correct p f hp hf
+  rw [same, correct q f hq hf, joinSeen, joinSeen, clear] at h
+  exact diff (by simpa using h.symm)
+
+-- Exact zero-bit bargain on arbitrary sets of pasts and continuations.
+-- If all promised futures order, always say yes. Otherwise all admitted
+-- pasts must already agree about order.
+theorem withoutTag (admit promise : List Letter → Prop) :
+    (∃ read : List Letter → Bool, ∀ p f, admit p → promise f → read f = seen (p ++ f)) ↔
+    (∀ f, promise f → seen f = true) ∨ (∃ v, ∀ p, admit p → seen p = v) := by
+  constructor
+  · rintro ⟨read, h⟩
+    by_cases hf : ∃ f, promise f ∧ seen f = false
+    · obtain ⟨f, ok, clear⟩ := hf
+      right
+      refine ⟨read f, fun p hp => ?_⟩
+      simpa [joinSeen, clear] using (h p f hp ok).symm
+    · left
+      intro f ok
+      cases hcase : seen f with
+      | true => rfl
+      | false => exact (hf ⟨f,ok,hcase⟩).elim
+  · rintro (all | ⟨v,h⟩)
+    · exact ⟨fun _ => true, fun p f _ hf => by simp [joinSeen, all f hf]⟩
+    · exact ⟨fun f => v || seen f, fun p f hp _ => by rw [joinSeen, h p hp]⟩
+
 end Ordinary.Astra

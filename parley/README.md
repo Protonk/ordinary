@@ -25,7 +25,9 @@ The reader reloads the original admitted histories and checks the proposed evide
 
 ## [Histories for futures](FUTURES.md)
 
-Run `deno task parley --proof parley/examples/futures.lisp`. Give the machine a point at which to forget, a memory budget and questions that may be selected later. A failed contract returns the exact trade between retained histories and promised answers. Each offered contract has its own code for the past.
+Run `deno task parley --proof parley/examples/futures.lisp`. Give the machine a point at which to forget, a memory budget and questions that may be selected later. A failed memory contract returns the exact trade between retained histories and promised answers. Each offered contract has its own code for the past.
+
+The [million-return experiment](examples/million.lisp) prices one exceptional future without enumerating long words. The [band experiment](examples/band.lisp) keeps the paths fixed and changes the arithmetic. It reverses which class of pasts the machine offers to retain.
 
 ## A first study
 
@@ -43,7 +45,7 @@ Run `deno task parley --proof parley/examples/futures.lisp`. Give the machine a 
 Change one word. Replace `ask` with `require` and the calculation fails with a witness. Change `rows+bonds` to `strain` and the last requirement fails too. Replace the fixed latch with `(latch odd 0 2 5 7 8 10)` and it passes on the weaker promise.
 
 - **admit** fixes the specimens. Both promises require state 122 at both ends of six attempts. The exact strain record fixes the counts of large sites to 5, 6, 7, 6, 7, 6, 5. The stronger promise includes each row population and the horizontal, vertical and diagonal counts of equal bonds. All 6 attempts change the population. Every move is an accepted flip and no slip can occur.
-- **weigh** specifies the measure. With `any`, the question must survive every finite population of these paths, allowing arbitrary nonnegative multiplicities. With `thermal`, the target is a conditional expectation under the specified proposal and acceptance law.
+- **weigh** specifies the measure. With `any`, the question must survive every finite population of these paths, allowing arbitrary nonnegative multiplicities. With `thermal`, conditional weights follow the specified proposal and acceptance law. They set the target expectation for a mean or the price of surrendering a class of pasts at a repeated cut.
 - **apparatus** specifies how the computation is done. With `exact` the program uses integer or rational identities. With `all-seeds` it prepares 122 once at each initial generator state and counts surviving records. This is a second measure whose agreement with the target must be checked for each question.
 - **forget labels** tests all rearrangements that preserve every per-attempt histogram of complete states. **latch** proposes a more limited record of one specimen. **mean** tests the signed change of weights induced by the chosen apparatus.
 

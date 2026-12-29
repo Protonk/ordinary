@@ -51,6 +51,11 @@ def price(data, values):
 
 def solve(data, request):
     if request.operation[0] == "keep":
+        if isinstance(request.operation[1], tuple):
+            target = None
+            if request.weights == "thermal":
+                target = price(data, data.scores(request.questions[0]))["terms"]
+            return futures.returns(data, request, target)
         return futures.plan(data, request)
     if request.operation[0] == "latch":
         return latch(data, request)

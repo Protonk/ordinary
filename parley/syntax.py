@@ -8,6 +8,7 @@ class Request:
     mode: str
     operation: tuple
     questions: tuple
+    weights: str
 
 
 @dataclass(frozen=True)
@@ -66,16 +67,30 @@ def question(form):
             raise ValueError(f"unknown event {show(event)}")
 
 
+def natural(token):
+    if not (isinstance(token, str) and re.fullmatch(r"0|[1-9][0-9]*", token)):
+        raise ValueError(f"expected a nonnegative integer, got {show(token)}")
+    return int(token)
+
+
 def request(form, weights):
     match form:
         case ("ask" | "require" | "design" as mode, ("keep", cut, *budget) as op, q, *others):
-            t = number(cut, 6)
-            if weights != "any" or len(budget) != int(mode != "design"):
-                raise ValueError("keep needs any weights, a cut and a bit budget unless designing")
+            if len(budget) != int(mode != "design"):
+                raise ValueError("keep needs a cut and a bit budget unless designing")
             if budget:
-                token = budget[0]
-                if not (isinstance(token, str) and re.fullmatch(r"0|[1-9][0-9]*",token)):
-                    raise ValueError("expected a nonnegative bit budget")
+                natural(budget[0])
+            match cut:
+                case ("returns", past, future):
+                    natural(past)
+                    natural(future)
+                    if others or question(q)[0] != "ever":
+                        raise ValueError("a repeated cut expects one ever question")
+                    return Request(mode, op, (q,), weights)
+                case _:
+                    if weights != "any":
+                        raise ValueError("a single cut requires any weights")
+                    t = number(cut, 6)
             questions = (q, *others)
             if len(set(questions)) != len(questions):
                 raise ValueError("repeated future question")
@@ -88,7 +103,7 @@ def request(form, weights):
                         question(body)
                     case _:
                         question(item)
-            return Request(mode, op, questions)
+            return Request(mode, op, questions, weights)
         case ("ask" | "require" | "design" as mode, tuple() as op, q):
             q = question(q)
         case _:
@@ -106,7 +121,7 @@ def request(form, weights):
             pass
         case _:
             raise ValueError(f"unsupported operation, question or weights in {show(form)}")
-    return Request(mode, op, (q,))
+    return Request(mode, op, (q,), weights)
 
 
 def parse(text):
@@ -126,6 +141,8 @@ def parse(text):
                     if question(item)[0] != "at":
                         raise ValueError("admission conditions must be individual readings")
                 requests = tuple(request(a, weights) for a in [action, *rest])
+                if device == "all-seeds" and any(r.operation != ("mean",) for r in requests):
+                    raise ValueError("a census cannot license independent continuations")
                 result.append(Study(name, family, record, weights, device, requests, tuple(conditions)))
             case _:
                 raise ValueError("expected a study with name, admission, weights, apparatus and query")

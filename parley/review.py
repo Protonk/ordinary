@@ -55,6 +55,8 @@ def review_mean(data, values, result):
 def review(data, req, result):
     op = req.operation[0]
     if op == "keep":
+        if isinstance(req.operation[1], tuple):
+            return review_returns(data, req, result)
         return review_memory(data, req, result)
     if op == "latch":
         return review_latch(data, req, result)
@@ -148,3 +150,43 @@ def review_memory(data, req, result):
         bits = max(bits, need)
     ensure(bits == result["bits"], "wrong memory price")
     return budget is None or budget >= bits
+
+
+def review_returns(data, req, result):
+    """An independent two-by-two table at the cut, including empty words."""
+    p, f = map(int, req.operation[1][1:])
+    r = len(data.paths)
+    scores = data.scores(req.questions[0])
+    clear = [i for i,x in enumerate(scores) if not x]
+    b = len(clear)
+    initial = int(data.test(req.questions[0][-1])(data.paths[0][0]))
+    ensure(all(path[0] == path[-1] == data.paths[0][0] for path in data.paths), "not closed")
+    ensure((result["kind"], result["past"], result["future"], result["letters"],
+            result["silent"], result["initial"]) == ("returns", p, f, r, clear, initial),
+           "different repeated paths")
+    if req.weights == "thermal":
+        review_mean(data, scores, {"kind": "mean", "terms": result["thermal"]})
+    else:
+        ensure("thermal" not in result, "undeclared weights")
+    past = sorted(set(scores)) if p else [initial]
+    future = sorted(set(scores)) if f else [initial]
+    # Every reachable flag can be repeated, and OR produces no new flags.
+    answers = {tuple(x | y for y in future) for x in past}
+    need = (len(answers)-1).bit_length()
+    ensure(result["bits"] == need, "wrong repeated price")
+    if not need or req.mode == "design" or int(req.operation[2]):
+        ensure("offers" not in result, "unexpected concession")
+        return True
+    # A silent future forces all retained pasts into one flag class.
+    # Check its maximum cardinality by multiplying until the first crossing.
+    left, right = 1, 2
+    for _ in range(p):
+        left *= r
+        right *= b
+        if left >= right:
+            break
+    choice = "hit" if left >= right else "clear"
+    if req.weights == "thermal":
+        choice = a.thermal_choice(result["thermal"], p)
+    ensure(result["offers"] == [[choice, "all"], ["all", "hit"]], "wrong return bargain")
+    return False
