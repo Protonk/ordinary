@@ -706,6 +706,104 @@ theorem eightPlaces (b : Bool) :
 
 end Ordinary.Lead
 
+/-! Start at 90 with the bottom row small. A circuit omits its initial
+state. Require the actual return of the twelve sizes. -/
+namespace Ordinary.Fossil
+open Optical
+
+def tape90 := [(5,5),(6,4),(5,3),(6,4),(5,5),(4,6)]
+
+def paths90 (s : Nat) : List (Nat × Nat) → List (List Nat)
+  | [] => if s == 90 then [[]] else []
+  | r :: rs => ((successors s).filter fun t => reading t == r).flatMap fun t =>
+      (paths90 t rs).map (t :: ·)
+
+theorem admissions (s : Nat) (rs : List (Nat × Nat)) (p : List Nat) :
+    p ∈ paths90 s rs ↔
+    legal s p = true ∧ p.map reading = rs ∧ (s :: p).getLast? = some 90 := by
+  induction rs generalizing s p with
+  | nil =>
+    cases p <;> by_cases h : s = 90 <;> simp [paths90, h, legal]
+  | cons r rs ih =>
+    cases p <;> simp [paths90, List.mem_flatMap, mem_successors, legal, ih, and_assoc]
+    grind
+
+-- Choices of first visitor, impression and second visitor.
+def circuit (a b c : Bool) : List Nat :=
+  let v := if a then 1024 else 256
+  let j := if b then 2048 else 512
+  let w := if c then 1024 else 256
+  [90+v,90+v+j,90+j,90+j+w,90+w,90]
+
+def allEight := [false,true].flatMap fun a =>
+  [false,true].flatMap fun b => [false,true].map (circuit a b)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4800000 in
+theorem census90 :
+    paths90 90 tape90 = allEight ∧ allEight.Nodup ∧ allEight.length = 8 := by
+  decide +kernel
+
+def energy12 (s : Nat) : Nat :=
+  let (n,h) := reading s
+  12*h + 3*(record s).2.2.2.1 + n*(12-n)
+
+theorem film (a b c : Bool) :
+    let p := circuit a b c
+    legal 90 p = true ∧ p.getLast? = some 90 ∧
+    p.map energy12 = [110,102,92,102,110,122] ∧
+    p.map neighbours = List.replicate 6 (0,0) ∧
+    p.map Astra.view = (circuit false false false).map Astra.view ∧
+    (p.map record = (circuit false true false).map record ↔ a = false ∧ c = false) := by
+  cases a <;> cases b <;> cases c <;> decide +kernel
+
+-- When 11 grows, the price of shrinking 8 drops from 12 to -10
+-- twelfths. At 2138 the direct reversal of 11 no longer exists.
+theorem lossOfAccess :
+    gate 90 11 = false ∧ gate 346 11 = true ∧
+    gate 2138 11 = false ∧ allowed 2138 90 = false ∧
+    energy12 90 = energy12 346 + 12 ∧ energy12 2394 = energy12 2138 + 10 ∧
+    legal 2138 [2394,346,90] = true := by decide +kernel
+
+def shut (s : Nat) := !(gate s 9 || gate s 11)
+theorem readings :
+    legal 602 [730] = true ∧ legal 2138 [2266] = true ∧
+    reading 730 = (6,5) ∧ reading 2266 = (6,7) ∧
+    gate 730 11 = true ∧ gate 2266 11 = true ∧
+    legal 602 [603,587,603,602] = true ∧ legal 2138 [2139,2123,2139,2138] = true ∧
+    [602,603,587,2138,2139,2123].all shut = true ∧
+    [602,603,587].map reading = [2138,2139,2123].map reading ∧
+    energy12 587 = energy12 603 + 17 ∧ energy12 2123 = energy12 2139 + 23 := by
+  decide +kernel
+
+-- Both gates shut forces 5,7,8,10 small. The remaining addresses
+-- outside the marks are 0..4 and 6. Enumerate all 64 backgrounds,
+-- including the one that cannot be reached from the preparation.
+def backgrounds : List Nat := List.range 32 ++ (List.range 32).map (64 + ·)
+def plate (s : Nat) := (reading s, neighbours s)
+
+set_option maxHeartbeats 2000000 in
+theorem screened (x : Nat) (h : x ∈ backgrounds) :
+    shut (x+512) ∧ shut (x+2048) ∧ plate (x+512) = plate (x+2048) := by
+  have test : backgrounds.all (fun t =>
+      shut (t+512) && shut (t+2048) && decide (plate (t+512) = plate (t+2048))) = true := by
+    decide +kernel
+  simpa [Bool.and_eq_true, and_assoc] using List.all_eq_true.mp test x h
+
+theorem screenedFilm (p : List Nat) (h : ∀ x ∈ p, x ∈ backgrounds) :
+    p.map (fun x => plate (x+512)) = p.map (fun x => plate (x+2048)) := by
+  apply List.map_congr_left
+  intro x hx
+  exact (screened x (h x hx)).2.2
+
+theorem firstProbe :
+    (successors 602).filter shut = [603,606] ∧
+    (successors 2138).filter shut = [2139,2142] ∧
+    [602,603,606].map energy12 = [2138,2139,2142].map energy12 := by
+  decide +kernel
+
+end Ordinary.Fossil
+
 -- Feed the finite comparison in experiments/optical.mjs with lean --run.
 -- No theorem depends on this export or on the JavaScript calculation.
 open Ordinary in
@@ -723,3 +821,5 @@ def main : IO Unit := do
     for p in [Lead.excursion b, Lead.excursion b ++ Lead.short false,
         Lead.excursion b ++ Lead.short true, Lead.trip b] do
       IO.println ((Lead.run 0 1 (p.map Lead.drive)).toNat :: 347 :: p)
+  for p in Fossil.paths90 90 Fossil.tape90 do
+    IO.println (90 :: p)

@@ -72,14 +72,25 @@
         <p class="links"><a href="https://github.com/Protonk/ordinary/blob/main/parley/examples/mounting.lisp">The five questions</a> <a href="../proof/#places">One more place</a></p>
       </section>
 
+      <section id="impression">
+        <h2>After the impression is gone</h2>
+        <p>Start at 90. Either 8 or 10 grows. Either 9 or 11 grows beside it. The first visitor goes home. Now let either 8 or 10 grow, erase the impression and go home. These eight histories give the same optical inputs, the same energy at each move and the same return to 90.</p>
+        <p>Keep the current sizes and the subsequent sizes. How many extra bits buy the identities of the first visitor, the site that grew beside it and the second visitor?</p>
+        <pre><code>deno task parley --proof parley/examples/fossil.lisp</code></pre>
+        <p>At move three we need one bit. The impression tells us where it is, and we still have the second visit to come. At move six we need all three bits. Supply the complete gate and bond record as well and the prices fall to zero and one. Even that record cannot locate the vanished impression.</p>
+        <p class="links"><a href="../studies/fossil.html#read">Reading an absence</a> <a href="https://github.com/Protonk/ordinary/blob/main/parley/examples/fossil.lisp">Parley study</a></p>
+      </section>
+
       <section id="lean">
         <h2>Lean library</h2>
         <p>Each file stands on its own. In <i>Returns</i>, look under <code>Ordinary.Optical</code>. Theorems <code>complete</code> and <code>four</code> identify the two sets of histories. <code>diagonal</code> shows what the extra reading selects. <code>twoTaps</code> and <code>threeTaps</code> say exactly which sets of sites can do the job.</p>
         <p><code>everyReading</code> checks the mark through any number of trips, provided the strip returns to 122 each time. <code>deno task optical</code> checks these proofs and <a href="https://github.com/Protonk/ordinary/blob/main/experiments/optical.mjs">compares Lean with JavaScript</a> on all 4,096 states and both sets of returns. The proof takes the counts as given. Recovering them from pictures is a separate experiment.</p>
         <p>In the same file, <code>guides</code> checks the two neighbours of the mounting on all eight routes. Under <code>Ordinary.Lead</code>, <code>minimum</code> checks the update on a common integer scale. <code>twoTrips</code> checks the four outcomes above. <code>licensed</code>, <code>correspondence</code> and <code>readBack</code> give the <a href="../proof/#lead">ten-move result</a>. <code>eightPlaces</code> checks the example at the next move.</p>
+        <p>Under <code>Ordinary.Fossil</code>, <code>admissions</code> and <code>census90</code> identify the eight histories above. <code>film</code>, <code>lossOfAccess</code> and <code>readings</code> check the records, the missing move and two probes. <code>screenedFilm</code> checks the optical inputs for any common sequence of backgrounds with both gates shut. <i>Cuts</i> checks the passage of a large neighbour across a gap, the drift arithmetic and a balance given its sign conditions. The <a href="../proof/#exterior">width argument</a> and the thermal estimates are separate.</p>
         <table class="index" aria-label="Lean proofs by subject">
           <tbody>
             <tr><th scope="row"><a href="https://github.com/Protonk/ordinary/blob/main/site/studies/proofs/Returns.lean">Returns</a></th><td>Six moves home and questions asked after a return</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Protonk/ordinary/blob/main/site/studies/proofs/Cuts.lean">Cuts</a></th><td>Clearing a neighbourhood and accounting for a change</td></tr>
             <tr><th scope="row"><a href="https://github.com/Protonk/ordinary/blob/main/site/studies/proofs/Ruby.lean">Ruby</a></th><td>Four possible shifts of the strip from two readings</td></tr>
             <tr><th scope="row"><a href="https://github.com/Protonk/ordinary/blob/main/site/studies/proofs/Current.lean">Current</a></th><td>Recovering currents from one seam and the changes in occupancy</td></tr>
             <tr><th scope="row"><a href="https://github.com/Protonk/ordinary/blob/main/site/studies/proofs/Carry.lean">Carry</a></th><td>When squared displacement needs a sign</td></tr>
