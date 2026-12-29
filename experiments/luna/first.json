@@ -1,0 +1,69 @@
+{
+  "playwright": "1.62.1",
+  "chromium": "151.0.7922.34",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+  "target": [
+    {
+      "i": 0,
+      "bare": [
+        154973,
+        50071
+      ],
+      "covered": [
+        0,
+        0
+      ],
+      "adjacent": [
+        154973,
+        50071
+      ],
+      "fromRuby": 1,
+      "fromOthers": 0,
+      "right": 0.24419636760890345,
+      "pass": true
+    },
+    {
+      "i": 16,
+      "bare": [
+        129273,
+        85759
+      ],
+      "covered": [
+        0,
+        0
+      ],
+      "adjacent": [
+        129273,
+        85759
+      ],
+      "fromRuby": 1,
+      "fromOthers": 0,
+      "right": 0.39881971055470816,
+      "pass": true
+    }
+  ],
+  "count": 87,
+  "misses": [],
+  "leastRuby": 1,
+  "mostNeighbours": 0,
+  "pairs": 430,
+  "returns": 25,
+  "cancellations": 2,
+  "strongest": {
+    "a": 25,
+    "b": 73,
+    "right": [
+      0.8525841024806454,
+      0.9680228218864545,
+      0.7131182293289032,
+      0.8459902868050354
+    ],
+    "steps": [
+      0.11543871940580908,
+      -0.12203253508141909,
+      -0.1394658731517422,
+      0.13287205747613218
+    ],
+    "strength": 0.11543871940580908
+  }
+}
