@@ -140,9 +140,18 @@ and repeat the same 48 seconds of sunlight. The window shows one sixth of
 the change from the opening strain on the measuring plate. Physical time
 is uncalibrated.
 
-The original glass and limestone textures are
-checked in. To regenerate them use `python3 experiments/maps.py` with
-NumPy and Pillow. The JPEG encoder can affect the last few display counts.
+The [pane and limestone](experiments/maps.py) use listed waves, compass arcs
+and individual bubbles. The plain pane uses the same pattern and palette.
+Run `python3 experiments/maps.py` to rebuild all three tiles or add
+`--check` to compare bytes without writing. This bake used NumPy 2.3.5 and
+Pillow 12.3.0. Floating-point libraries and JPEG encoders can change the bytes.
+The [previous tiles and their instruments](https://github.com/Protonk/ordinary/tree/438126cce9201156ca27e8228154afa8c49fb458/site)
+are preserved together.
+
+At [Two diamonds](http://127.0.0.1:8010/studies/roses.html), read the nine
+photographs, then switch **Worked glass** and **Worn stone** independently.
+Keep an eye on the reading at 21½ seconds. The controls leave the material
+history, the sun and the camera alone.
 
 ## Four starting points
 

@@ -1,9 +1,11 @@
 # First expedition · 28 December 2026
 
 Start at local main `77b6b9a` and public site `4fe71d6599bc6789302a5b4cb579b146ecceefd8`.
-Keep [the four original revisions](sources.json). The window, shaders, material,
-optical input and seed remain the ones the observers saw. The new models live
-at separate addresses. See [the studies and inventory](../site/studies/expedition.html).
+Keep [the four original revisions](sources.json). The first trials used the
+window, shaders, material, optical input and seed the observers saw. The
+[earlier view](https://github.com/Protonk/ordinary/tree/1477022a5f302eed905fc26e0ad69114568ae45a)
+and the [first sill surfaces](https://github.com/Protonk/ordinary/tree/438126cce9201156ca27e8228154afa8c49fb458/site)
+are preserved with their instruments. See [the studies and inventory](../site/studies/expedition.html).
 
 ## What interrupted the calculation
 
@@ -37,6 +39,27 @@ at separate addresses. See [the studies and inventory](../site/studies/expeditio
   smallest number of gates and the largest single reversal cost together.
   Minimising their combined acceptance over actual configurations raised
   the count to 54,000 at the same probability guarantee.
+
+## Replacing the draws · 28 December 2026
+
+* For [width](../site/studies/width.html), specify the two ends, a short
+  duration and the sequence of observed bins. The three rows of `1110`
+  give a whole family whose members can be visited in order. The independent
+  calculation checks each of the 40,320 paths at width 32. Membership and
+  multiplicity are exact. This deliberate preparation supplies no estimate
+  of how often the record occurs at equilibrium.
+* Rebuilding the [surfaces](../experiments/maps.py) with listed waves and
+  inclusions changed a measurement. Keep the same nominal rays, first nine
+  test times, red reader and 640 × 400 plate. Five passes with the previous
+  surfaces became zero. At 21½ seconds and zero displayed strain, smoothing
+  the stone under the worked pane moved the reading from −0.175 to −0.317
+  in headless Chromium and from −0.172 to −0.315 in headless WebKit.
+  On plain glass, smoothing the stone brought the reading closer to zero.
+  With both surfaces simplified all nine passed on both renderers.
+  The [instrument](../site/studies/roses.html) leaves the original apertures
+  and tolerance fixed. The switches change the pane map and the whole relief
+  field respectively, so these contrasts alone cannot isolate any one bubble
+  or scratch.
 
 ## Independent challenges
 

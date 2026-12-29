@@ -1,5 +1,5 @@
 // Post-sitting instrument. Nothing here is imported by the moving picture.
-import { painter } from '../painter.js?sill';
+import { painter } from '../painter.js?waves';
 import { period, sitting, sunlight } from '../light.js';
 import { states } from '../material.js';
 import { pair } from './histories.js';

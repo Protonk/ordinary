@@ -26,9 +26,11 @@
       <input type="range" min="0" max="1535" step="1" value="688" id="phase">
     </label>
     <label><input type="checkbox" id="guides" checked> Show guides</label>
+    <label><input type="checkbox" id="worked" checked> Worked glass</label>
+    <label><input type="checkbox" id="worn" checked> Worn stone</label>
     <div id="results" aria-live="polite">Preparing the plate…</div>
   </div>
-<figcaption>Circles locate the ideal rays. Crosses mark the centres of red measured in the photograph. The broken line follows the joint in the sill. This study uses the <a href="meter.html">measuring plate’s</a> clock and strain scale.</figcaption>
+<figcaption>Circles locate the ideal rays. Crosses mark the centres of red measured in the photograph. The broken line follows the joint in the sill. Switch the surfaces independently while holding the light and the specimen fixed. This study uses the <a href="meter.html">measuring plate’s</a> clock and strain scale.</figcaption>
 </figure>
 
 <h2>One exposure</h2>
@@ -38,9 +40,23 @@
 <h2>Try the photograph</h2>
 <p>Take the same nine times as in the <a href="#second-rose">earlier experiment</a>, once a second from 19.5 to 27.5 on the first wide pass. The possible settled strains lie 1/6 apart. A miss of less than 1/12 passes.</p>
 <p>Use the <a href="meter.html">same colour weights</a> in two fixed rectangles on the sill. Both extend from 7 to 47 units out from the pane. Along the sill take 396 to 456 and 464 to 522. The reader gets the camera and these limits. It sees neither the sun angle nor the strain.</p>
+<p>Before reading, predict which will help more, removing the work in the pane or smoothing the stone. The plain pane keeps the palette and compass construction. It loses the bends in the lead, the streaks and the bubbles. Smooth stone sets the relief field to zero everywhere the shader uses it, including the displacement and brightness of the beam. The joint straightens along its nominal line.</p>
 <div class="controls"><button id="test" disabled>Read the nine photographs</button><output id="summary" class="label" aria-live="polite"></output></div>
 <div id="table"></div>
-<p>In Chromium the first five passed. All four remaining photographs failed. At 27½ seconds the glass was at zero strain and the patches gave +0.155. An error of just half a stone unit in the gap is enough to fail this test.</p>
+<details>
+<summary>What happened on the four surfaces?</summary>
+<p>At 21½ seconds the displayed strain was zero. Here are the readings in Chromium at 640 × 400. The last column counts all nine exposures.</p>
+<table>
+  <thead><tr><th>Glass</th><th>Stone</th><th>At 21½</th><th>Passed</th></tr></thead>
+  <tbody>
+    <tr><td>Plain</td><td>Smooth</td><td>+0.015</td><td>9 / 9</td></tr>
+    <tr><td>Plain</td><td>Worn</td><td>+0.152</td><td>0 / 9</td></tr>
+    <tr><td>Worked</td><td>Smooth</td><td>−0.317</td><td>0 / 9</td></tr>
+    <tr><td>Worked</td><td>Worn</td><td>−0.175</td><td>0 / 9</td></tr>
+  </tbody>
+</table>
+<p>On the worked pane, smoothing the stone <em>increased</em> the error at this instant. The wear was helping. Half a stone unit of error in the gap is enough to fail. WebKit gave the same pass counts. With the <a href="https://github.com/Protonk/ordinary/blob/438126cce9201156ca27e8228154afa8c49fb458/site/studies/roses.html">previous surfaces</a> the first five passed in Chromium. The ideal gap and the rule for reading red stayed the same.</p>
+</details>
 
 <details id="second-rose">
 <summary>The second rose · the earlier view and its measurements</summary>
@@ -145,5 +161,5 @@
 <footer><a href="roses.js">Earlier geometry</a><a href="roses-read.js">Colour reader</a><a href="expedition.html">Expedition</a></footer>
 </main>
 <canvas class="negative" id="camera"></canvas>
-<script type="module" src="./roses-plate.js?sill"></script>
+<script type="module" src="./roses-plate.js?waves"></script>
 </html>

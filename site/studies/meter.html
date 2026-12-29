@@ -16,8 +16,9 @@
 <div class="controls"><button id="run" disabled>Measure two passages</button><small aria-live="polite" id="progress">Preparing the plate…</small></div>
 <div id="report"></div>
 <h2>Along the joint</h2>
-<p>On arrival and 48 seconds later the two centres lie within a quarter of a stone unit of the joint. Follow the joint out towards the rounded edge. The first centre lies 36.9 units out from the glass, the second 29.7. A witness watching only for a crossing could easily miss the change.</p>
-<p>In Chromium at 640 × 400, only the readings at seconds 23 and 71 fell on opposite sides in 48 comparisons. The largest distance between paired readings was 18.27 pixels. Hold the glass at its opening size and repeat the light. Both the sill and the glass now give zero displacement. Other renderers can shift a reading near the joint.</p>
+<p>On arrival the centre of red lies about two stone units to the right of the joint. When the sun comes back 48 seconds later it lies about three units to the right. Now follow the joint out towards the rounded edge. The first centre lies 37.27 units out from the glass, the second 32.06.</p>
+<p>In Chromium at 640 × 400, the strain changed in 46 of 48 comparisons. Just three pairs of centres fell on opposite sides of the joint, at 22, 45 and 46 seconds and their returns. The largest distance between paired readings was 12.32 pixels. Hold the glass at its opening size and repeat the light. Both the sill and the glass now give zero displacement.</p>
+<p>Other renderers can shift a reading near the joint. The <a href="https://github.com/Protonk/ordinary/blob/438126cce9201156ca27e8228154afa8c49fb458/site/studies/meter.html">previous surfaces</a> gave only one pair on opposite sides. Try <a href="roses.html">changing the surfaces</a> without moving the sun.</p>
 <h2>What the meter gets</h2>
 <p>Use <i>u</i> along the sill, <i>d</i> out from the glass and <i>h</i> for height. The joint is at <i>u</i> = 425 and the top of the sill at <i>h</i> = 186. Read the eight-bit RGB photographs once each viewing second. Give each pixel centre weight max(0, red − max(green, blue) − 24). Take the weighted mean in image coordinates and use the <a href="../sill.js">camera</a> to put it back on the stone or glass.</p>
 <p>The fixed apertures on the sill cover 396 ≤ <i>u</i> &lt; 456 and 7 ≤ <i>d</i> &lt; 47. In the glass use 377 ≤ <i>u</i> &lt; 435 and 196 ≤ <i>h</i> &lt; 232. A chipped edge, another patch or a partial view can bias a reading. The table gives the root mean square and largest distances between paired image points, 48 seconds apart.</p>
@@ -32,5 +33,5 @@
 <p>The sun follows an invented closed path. At angle a = 2π(t mod 48)/48 + 0.35 the slopes are L = 0.54 + 0.34 sin a and D = 0.98 + 0.15 cos a. Beam strength is 1 + 0.12 sin(a − 0.8) + 0.06 cos(3a). This is a repeatable interrogation of the strip. No calendar or latitude is implied.</p>
 <p>The <a href="../window.glsl">shader</a> traces the light on the sill back to the pane, broadens the transmitted pattern with distance, approximates uneven glass and stone, and applies a fixed exposure. The pot colours, grain, shadow, camera and stray light are artistic choices. The approximation omits spectral refraction and does not solve a radiation balance.</p>
 </main>
-<script type="module" src="trace.js?sill"></script>
+<script type="module" src="trace.js?waves"></script>
 </html>

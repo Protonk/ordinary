@@ -1,5 +1,5 @@
-// Compare like aspect ratios at the same material state. The texture map
-// on the glass is unchanged, including the 18–23 unit lead margin.
+// Compare like aspect ratios at the same material state. Both cameras
+// use the same nominal pane coordinates and 18–23 unit lead margin.
 import assert from 'node:assert/strict';
 import { depth, edge, foot, joint, seat } from '../site/sill.js';
 import { seat as earlier, visible } from '../site/studies/roses.js';

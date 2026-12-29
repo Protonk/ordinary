@@ -1,5 +1,5 @@
 import { windowSitting } from './light.js?slow';
-import { painter } from './painter.js?sill';
+import { painter } from './painter.js?waves';
 
 const canvas = document.querySelector('canvas');
 let draw;

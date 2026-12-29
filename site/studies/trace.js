@@ -1,4 +1,4 @@
-import { camera, circuit, compare, image } from './meter.js?sill';
+import { camera, circuit, compare, image } from './meter.js?waves';
 import { depth, joint } from '../sill.js';
 import { period, sitting } from '../light.js';
 

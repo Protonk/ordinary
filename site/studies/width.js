@@ -1,5 +1,5 @@
 import { family } from './orders.js';
-import { replay } from './shuffle.js';
+import { replay } from './shuffle.js?orders';
 
 const get = (id) => document.getElementById(id);
 const decimal = (n) => n.toLocaleString('en-US');

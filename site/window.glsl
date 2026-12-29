@@ -2,7 +2,7 @@
 precision highp float;
 uniform vec2 size;
 uniform vec3 sun;
-uniform float strain, joint;
+uniform float strain, joint, relief;
 uniform sampler2D rose, lime;
 uniform vec4 camera;       // corner on screen, stone units per pixel, rise
 uniform vec3 projection;   // displacement along the sill, perspective tilt
@@ -10,12 +10,7 @@ uniform vec4 stone;        // width, sill height, depth, projected drop
 out vec4 color;
 
 float sq(float x) {return x*x;}
-float hash(vec2 p) {
-  vec3 a = fract(p.xyx*vec3(.1031,.103,.0973));
-  a += dot(a, a.yzx+33.33);
-  return fract((a.x+a.y)*a.z);
-}
-vec3 rock(vec2 p) {return textureLod(lime,p/664.,0.).rgb-.5;}
+vec3 rock(vec2 p) {return relief*(textureLod(lime,p/664.,0.).rgb-.5);}
 
 vec2 pane(vec2 p) {
   return .5 + (p-vec2(272.,458.))/(544.*(1.+.088*strain));
@@ -134,6 +129,5 @@ void main() {
   light += .022*exp(-dot(offset,offset))*vec3(.7,.78,1.)+vec3(.0011,.0011,.0025);
   light *= 1.-1.03*dot(uv-.5,uv-.5);
   vec3 rgb=pow(1.-exp(-light*1.22),vec3(.50));
-  rgb += .024*(hash(gl_FragCoord.xy)-.5);
   color=vec4(rgb,1.);
 }

@@ -1,5 +1,5 @@
 import { sitting } from '../light.js';
-import { painter } from '../painter.js?sill';
+import { painter } from '../painter.js?waves';
 import { diffuse, hidden, layout } from './roses.js';
 import { estimate, ray, reader } from './roses-read.js?sill';
 import { depth, joint, seat } from '../sill.js';
@@ -52,7 +52,7 @@ controls();
 function capture(w, h, data) {
   raw.style.width = w + 'px';
   raw.style.height = h + 'px';
-  paint(data);
+  paint(data, { plain: !get('worked').checked, smooth: !get('worn').checked });
   const gl = raw.getContext('webgl2');
   if (gl.drawingBufferWidth !== w || gl.drawingBufferHeight !== h) throw Error('Wrong plate size');
   const frame = new Uint8Array(4 * w * h);
@@ -125,7 +125,7 @@ function selectTrial(t) {
   update();
 }
 
-function test() {
+function test(select = true) {
   const table = document.createElement('table');
   table.innerHTML =
     '<thead><tr><th>Second</th><th>Displayed</th><th>From red</th><th>Pass</th></tr></thead>';
@@ -145,15 +145,22 @@ function test() {
     };
   }
   get('table').replaceChildren(table);
-  get('summary').textContent = passed + ' / 9 passed. Select a time to see the plate.';
-  selectTrial(21.5);
+  const pane = get('worked').checked ? 'Worked glass' : 'Plain glass';
+  const sill = get('worn').checked ? 'worn stone' : 'smooth stone';
+  get('summary').textContent = pane + ', ' + sill + ' · ' + passed +
+    ' / 9 passed. Select a time to see the plate.';
+  if (select) selectTrial(21.5);
+  else update();
 }
 
 for (const id of ['phase', 'seat', 'guides']) get(id).oninput = update;
 try {
-  paint = await painter(raw, true);
-  get('test').onclick = test;
+  paint = await painter(raw, true, true);
+  get('test').onclick = () => test();
   get('test').disabled = false;
+  for (const id of ['worked', 'worn']) {
+    get(id).onchange = () => get('table').childElementCount ? test(false) : update();
+  }
 } catch (error) {
   get('summary').textContent = 'The pixel test requires WebGL 2.';
   console.warn(error);
