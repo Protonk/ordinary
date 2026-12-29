@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ordinary · A little give</title>
+<link rel="icon" type="image/png" sizes="16x16" href="../favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+main { max-width: 40rem; margin: auto }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 1.2rem 0 .5rem }
+figure { min-width: 0; margin: 0 }
+figure canvas { width: 100%; height: auto; display: block; background: #211b1c }
+figcaption { font-variant-numeric: tabular-nums; margin-top: .35rem }
+.negative { width: 720px; height: 450px }
+input { accent-color: var(--blue); cursor: pointer }
+#phase { flex: 1; min-width: 7rem; margin: 0; height: 2rem }
+#hold { margin: 0 .35rem 0 0 }
+.controls { margin: .65rem 0 }
+#status { min-height: 1.55em; margin: .5rem 0; font-variant-numeric: tabular-nums }
+td, th { text-align: right }
+td:first-child, th:first-child { text-align: left }
+td:last-child { color: var(--rust) }
+tbody tr:last-child th { border-bottom: none }
+details { border-top: 1px solid var(--rule); margin: 1.5rem 0; padding-top: 1rem }
+summary { cursor: pointer; color: var(--blue) }
+@media (max-width: 550px) {
+  .pair { gap: .35rem }
+  figcaption, td, th { font-size: .71rem }
+  td, th { padding-right: .22rem }
+  .controls { gap: .3rem .65rem }
+  #status { min-height: 3em }
+}
+</style>
+<header><a href="../">ordinary</a><nav><a href="../window/">Window</a><a href="held-lead.html">Held lead</a><a href="strip.html">Strip</a></nav></header>
+<main>
+<h1>A little give</h1>
+<p>On which side of the joint does the red fall? Here are eight seconds of light on the sill, and the same light the next time round.</p>
+<div class="pair">
+  <figure><canvas width="330" height="224" aria-label="First passage of sunlight, from 380 seconds"></canvas><figcaption>380 s</figcaption></figure>
+  <figure><canvas width="330" height="224" aria-label="Next passage of sunlight, from 428 seconds"></canvas><figcaption>428 s</figcaption></figure>
+</div>
+<div class="controls">
+  <label for="phase">Passage</label>
+  <input id="phase" type="range" min="0" max="256" step="1" value="0" disabled>
+  <label><input id="hold" type="checkbox" disabled>Hold the lead still</label>
+</div>
+<p class="label" role="status" id="status">Making the photographs…</p>
+<small>Details from two 720 × 450 photographs. The signs give the position of the centre of the red light in stone units, left (−) or right (+) of the nominal joint. The comparison uses both complete images.</small>
+<p>Six large sites, ten equal pairs. The glass has the same dilation and the ruby bends the light by the same amount. This holds through all 257 pairs of exposures, counting both ends. What did we miss?</p>
+<p>During the first passage, site 5 is large and 7 is small. During the second, 7 is large and 5 is small. The mounting between them can turn a little, giving room to 7 at the expense of 5. The lead sits still through the first passage. It is already moving when the second begins.</p>
+<details id="measure">
+  <summary>Measure the whole passage</summary>
+  <p>Compare all 257 pairs, then make the comparison with the lead held. This takes 1,028 photographs. We also measure how much the distance between two neighbouring red patches changes on the sill.</p>
+  <button id="scan" disabled>Measure both windows</button>
+  <p class="label" id="count" role="status"></p>
+</details>
+<h2 id="return">A trip that used to come home</h2>
+<p>Start the <a href="strip.html">strip</a> at 347 with the lead straight. Grow 7 and shrink it again. The lead comes back to its seat. Do it again, this time letting 6 shrink and grow while 7 is away.</p>
+<blockquote>All twelve sizes have come home. The lead hasn’t.</blockquote>
+<p>Try the same trip on the other side. Grow 5, let 6 shrink and grow, then shrink 5. At every step both trips agree on the population of each row, the three bond counts, every open gate and the strip’s energy. This time the lead never moved.</p>
+<table aria-label="Sizes and lead after each accepted move">
+<thead><tr><th scope="col">Move</th><th scope="col">Via 7</th><th scope="col">Turn <i>q</i></th><th scope="col">Via 5</th><th scope="col">Turn <i>q</i></th></tr></thead>
+<tbody>
+<tr><th scope="row">Start</th><td>347</td><td>0</td><td>347</td><td>0</td></tr>
+<tr><th scope="row">1</th><td>475</td><td>1/64</td><td>379</td><td>0</td></tr>
+<tr><th scope="row">2</th><td>411</td><td>63/2¹¹</td><td>315</td><td>0</td></tr>
+<tr><th scope="row">3</th><td>475</td><td>2977/2¹⁶</td><td>379</td><td>0</td></tr>
+<tr><th scope="row">4</th><td>347</td><td>59519/2²¹</td><td>347</td><td>0</td></tr>
+</tbody>
+</table>
+<p>Did 6 do it? Leave 6 alone and give the mounting the same two intervals at 475. It comes home with exactly the same remainder. The excursion bought time. The mounting can’t tell us what filled it.</p>
+<p>Lengthen the trip a little and the same mounting can <a href="../proof/#lead">remember a whole string of choices</a>. How precisely would we have to read it?</p>
+<details>
+  <summary>Where does the give come from?</summary>
+  <p>Use the strip’s squared mismatch energy. Shorten the space at 5 by <i>q</i> and lengthen it at 7 by <i>q</i>. The mean stays put. Call the difference of the size bits <i>d</i> = <i>b</i>₅ − <i>b</i>₇. Include a cost <i>cq</i> for turning the mounting. The change in energy is</p>
+  <p>½<i>q</i>² + (<i>c</i> + <i>d</i>)<i>q</i>, &nbsp; <i>q</i> ≥ 0.</p>
+  <p>Put <i>q</i> = 1 − cos <i>θ</i>. When 7 alone of the two is large and <i>c</i> = 1, the two linear terms cancel. The first cost of a small turn is then proportional to the <em>fourth</em> power of the angle. Reduce <i>c</i> even slightly and the straight position ceases to be a minimum.</p>
+  <p>In the window <i>c</i> = ½. After each attempt add 31 times half the square of the change in <i>q</i> to the cost and minimise. This gives</p>
+  <p><i>q</i>′ = max(0, (31<i>q</i> − ½ − <i>d</i>)/32).</p>
+  <p>We chose the turn, its direction, cost and rate. The strip gives the mounting its sizes. The mounting has yet to charge the strip for its part of a change. The strip’s energy therefore omits the mounting. Its thermal law applies to the sizes alone.</p>
+  <p>Figure 1 begins with a fitted bow of ½ at preparation. The visitor arrives 9½ attempts later. Eight viewing seconds give the mounting one opportunity to settle. Physical time is uncalibrated.</p>
+</details>
+<h2 id="eye">Did the ruby move?</h2>
+<p>A fresh observer came back to the bright patch at the right of the sill and the red at the joint. Less certainly, the ruby with two bubbles seemed to shift against its neighbours and ease back. Could the moving light account for that?</p>
+<p>Read the red centre on the glass itself. Keep the sun, glass sizes, camera and changing bend. In the second window hold the lead still throughout.</p>
+<table aria-label="Centre of the two-bubble ruby along the glass in stone units">
+<thead><tr><th scope="col">Time</th><th scope="col">Window</th><th scope="col">Held</th><th scope="col">Difference</th></tr></thead>
+<tbody id="observed"><tr><th scope="row">0 s</th></tr><tr><th scope="row">48 s</th></tr><tr><th scope="row">84 s</th></tr><tr><th scope="row">480 s</th></tr></tbody>
+</table>
+<p>The first two photographs share their sun. By 84 seconds the lead is back in its seat. At 480 seconds the first sunlight returns to a ruby that has shifted left again.</p>
+<small>This visitor was a model looking at sampled frames. The camera, observer’s account, choice of passages and limits of the test are in the <a href="https://github.com/Protonk/ordinary/blob/main/studies/lead.md">notes</a>.</small>
+<footer><a href="expedition.html">Expedition</a><a href="../library/#mounting">Parley</a><a href="ruby.html">The fifth site</a><a href="../lead.js">Mounting</a><a href="lead-plate.js">Photographs</a></footer>
+</main>
+<canvas class="negative" id="free" data-ruby data-lead aria-hidden="true"></canvas>
+<canvas class="negative" id="held" data-ruby aria-hidden="true"></canvas>
+<script type="module" src="lead-desk.js"></script>
+</html>

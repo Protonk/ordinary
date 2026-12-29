@@ -56,10 +56,27 @@
         <p class="links"><a href="../studies/parley.html">A late question on the four returns</a> <a href="https://github.com/Protonk/ordinary/blob/main/parley/README.md">Parley reference</a> <a href="https://github.com/Protonk/ordinary/tree/main/parley/examples">Examples</a></p>
       </section>
 
+      <section id="mounting">
+        <h2>When can we join two trips?</h2>
+        <p>Start at 347 with the <a href="../studies/lead.html#return">lead seated</a>. Grow either 5 or 7. Let 6 shrink and grow. Shrink the site we started with. At move four the twelve sizes are home. Choose 5 or 7 again and let it grow and shrink.</p>
+        <p>Match the row and bond counts and every gate at every move. Four histories qualify. All have the same weight in the strip. Only one leaves the lead off its seat at the end. It went by 7 both times.</p>
+        <pre><code>(study afterwards
+  (admit mounting seated)
+  (weigh thermal)
+  (apparatus exact)
+  (ask (mean) (at 1 (large 7))))</code></pre>
+        <p>Given the final return of the lead, the share that first went by 7 drops from ½ to ⅓. If we learn that the last trip went by 7, that share drops to zero.</p>
+        <p>Cut at move four and try to join any surviving past to any surviving future with the same twelve sizes. Two pasts and two futures survive. Parley refuses the join. It would admit the very history we ruled out.</p>
+        <p>In this experiment one more fact at the cut suffices. Was the lead in its seat? If it was, either future will do. If it wasn’t, only the visit by 5 will bring it back.</p>
+        <pre><code>deno task parley --proof parley/examples/mounting.lisp</code></pre>
+        <p class="links"><a href="https://github.com/Protonk/ordinary/blob/main/parley/examples/mounting.lisp">The five questions</a> <a href="../proof/#places">One more place</a></p>
+      </section>
+
       <section id="lean">
         <h2>Lean library</h2>
         <p>Each file stands on its own. In <i>Returns</i>, look under <code>Ordinary.Optical</code>. Theorems <code>complete</code> and <code>four</code> identify the two sets of histories. <code>diagonal</code> shows what the extra reading selects. <code>twoTaps</code> and <code>threeTaps</code> say exactly which sets of sites can do the job.</p>
         <p><code>everyReading</code> checks the mark through any number of trips, provided the strip returns to 122 each time. <code>deno task optical</code> checks these proofs and <a href="https://github.com/Protonk/ordinary/blob/main/experiments/optical.mjs">compares Lean with JavaScript</a> on all 4,096 states and both sets of returns. The proof takes the counts as given. Recovering them from pictures is a separate experiment.</p>
+        <p>In the same file, <code>guides</code> checks the two neighbours of the mounting on all eight routes. Under <code>Ordinary.Lead</code>, <code>minimum</code> checks the update on a common integer scale. <code>twoTrips</code> checks the four outcomes above. <code>licensed</code>, <code>correspondence</code> and <code>readBack</code> give the <a href="../proof/#lead">ten-move result</a>. <code>eightPlaces</code> checks the example at the next move.</p>
         <table class="index" aria-label="Lean proofs by subject">
           <tbody>
             <tr><th scope="row"><a href="https://github.com/Protonk/ordinary/blob/main/site/studies/proofs/Returns.lean">Returns</a></th><td>Six moves home and questions asked after a return</td></tr>

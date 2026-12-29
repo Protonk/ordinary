@@ -500,7 +500,211 @@ theorem everyReading (blocks : List (List Nat)) (ha : ∀ p ∈ blocks, Admitted
          false :: Astra.latch false (blocks.flatten.map ordered)
   rw [go]
 
+-- Fixing the two counts happens to fix both neighbours on this tape.
+-- They are not observations included in Admitted.
+def neighbours (s : Nat) := (cell s 5, cell s 7)
+def guide : List (Nat × Nat) := [(1,0),(1,1),(1,0),(1,0),(1,0),(1,0)]
+
+theorem commonGuide {p} (hp : Admitted p) : p.map neighbours = guide := by
+  rw [complete] at hp
+  simp only [eight, List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide +kernel
+
+theorem guides (blocks : List (List Nat)) (ha : ∀ p ∈ blocks, Admitted p) :
+    blocks.flatten.map neighbours = (List.replicate blocks.length guide).flatten := by
+  induction blocks with
+  | nil => rfl
+  | cons p ps ih =>
+    simp only [List.forall_mem_cons] at ha
+    rw [List.flatten_cons, List.map_append, commonGuide ha.1, ih ha.2,
+      List.length_cons, List.replicate_succ, List.flatten_cons]
+
 end Ordinary.Optical
+
+/-! The one-way mounting. The preparation is flat in these separate
+experiments. The display and the thermal weights are outside this proof. -/
+namespace Ordinary.Lead
+
+-- Twice the cost, all lengths expressed on one common integer scale.
+def cost (old k x : Int) := x*x + 2*k*x + 31*(x-old)*(x-old)
+
+theorem minimum {a k b x : Int}
+    (solution : 32*b = max 0 (31*a-k)) (feasible : 0 ≤ x) (other : x ≠ b) :
+    cost a k b < cost a k x := by
+  have factor : cost a k x - cost a k b = (x-b)*(32*(x+b)+2*k-62*a) := by
+    unfold cost
+    grind
+  have pos : 0 < (x-b)*(32*(x+b)+2*k-62*a) := by
+    rcases Int.lt_or_gt_of_ne other with h | h
+    · apply Int.mul_pos_of_neg_of_neg <;> omega
+    · apply Int.mul_pos <;> omega
+  omega
+
+-- In units of 1/(2D), k = (1+2d)D. Refine by 32 to take the step.
+def step (n k : Int) := max 0 (31*n-k)
+
+theorem unique {n k x : Int} (trial : 0 ≤ x) (diff : x ≠ step n k) :
+    cost (32*n) (32*k) (step n k) < cost (32*n) (32*k) x := by
+  apply minimum _ trial diff
+  unfold step
+  omega
+
+theorem bounded {n D d : Int} (old : 0 ≤ n ∧ n ≤ D) (lo : -1 ≤ d) :
+    0 ≤ step n ((1+2*d)*D) ∧ step n ((1+2*d)*D) ≤ 32*D := by
+  have h := Int.mul_nonneg (show 0 ≤ d+1 by omega) (show 0 ≤ D by omega)
+  have he : (1+2*d)*D = 2*((d+1)*D)-D := by grind
+  unfold step
+  omega
+
+def drive (s : Nat) : Int := (cell s 5 : Int) - cell s 7
+
+-- n initially denotes q = n/(2D). Leave every denominator unreduced.
+-- After t steps the denominator is 2D times 32^t.
+def run (n D : Int) : List Int → Int
+  | [] => n
+  | d::ds => run (step n ((1+2*d)*D)) (32*D) ds
+
+def excursion (b : Bool) :=
+  if b then [475,411,475,347] else [379,315,379,347]
+
+def short (b : Bool) := [if b then 475 else 379, 347]
+
+theorem home (b : Bool) :
+    legal 347 (excursion b) = true ∧ (excursion b).getLast? = some 347 ∧
+    (excursion b).map record = (excursion true).map record ∧
+    legal 347 (short b) = true ∧
+    run 0 1 ((short b).map drive) = 0 ∧
+    run 0 1 ((excursion b).map drive) = (if b then 59519 else 0) := by
+  cases b <;> decide +kernel
+
+theorem choices :
+    options 347 475 = [379,475] ∧
+    options 379 411 = [315] ∧ options 475 411 = [411] ∧
+    options 315 475 = [379] ∧ options 411 475 = [475] ∧
+    options 379 347 = [347] ∧ options 475 347 = [347] := by
+  decide +kernel
+
+theorem twoTrips (a b : Bool) :
+    legal 347 (excursion a ++ short b) = true ∧
+    (excursion a ++ short b).map record = (excursion true ++ short true).map record ∧
+    run 0 1 ((excursion a ++ short b).map drive) = (if a && b then 56149183 else 0) := by
+  cases a <;> cases b <;> decide +kernel
+
+-- Stretch the middle visit. Even the less favourable of the two endings
+-- now preserves a positive remainder, with no clipping on either route.
+def trip (b : Bool) := [475,411,475,411,475,411,475,347] ++ short b
+
+def letter (b : Bool) : List Int := [-1,-1,-1,-1,-1,-1,-1,0,if b then -1 else 1,0]
+
+theorem route (b : Bool) :
+    legal 347 (trip b) = true ∧ (trip b).getLast? = some 347 ∧
+    (trip b).map record = (trip true).map record ∧
+    (trip b).map drive = letter b := by
+  cases b <;> decide +kernel
+
+def offset (b : Bool) : Int := if b then 169863458540863 else 33524016696639
+
+set_option maxHeartbeats 800000 in
+theorem affine (n D : Int) (nn : 0 ≤ n) (dd : 0 < D) (b : Bool) :
+    run n D (letter b) = 31^10*n + offset b * D := by
+  cases b <;> simp [letter, run, step, offset] <;> omega
+
+theorem last (n m D : Int) (hd : D % 31 = 1) (a b : Bool)
+    (eq : 31^10*n + offset a * D = 31^10*m + offset b * D) : a = b ∧ n = m := by
+  cases a <;> cases b <;> simp [offset] at * <;> omega
+
+def scale (k : Nat) : Int := (32^10)^k
+theorem scale_ok (k : Nat) : 0 < scale k ∧ scale k % 31 = 1 := by
+  induction k with
+  | zero => decide
+  | succ k ih =>
+    have eq : scale (k+1) = scale k * 1125899906842624 := by unfold scale; rw [Int.pow_succ]; rfl
+    rw [eq]
+    omega
+
+-- Most recent trip first. Each comparison fixes the number of trips.
+def finish : List Bool → Int
+  | [] => 0
+  | b::bs => run (finish bs) (scale bs.length) (letter b)
+
+theorem ge (w) : 0 ≤ finish w := by
+  induction w with
+  | nil => decide
+  | cons b bs ih =>
+    have dd := (scale_ok bs.length).1
+    rw [finish, affine _ _ ih dd]
+    cases b <;> simp [offset] <;> omega
+
+theorem recover (v w : List Bool) (len : v.length = w.length)
+    (same : finish v = finish w) : v = w := by
+  induction v generalizing w with
+  | nil => cases w <;> simp_all
+  | cons a as ih =>
+    cases w with
+    | nil => simp at len
+    | cons b bs =>
+      have dd := scale_ok bs.length
+      simp only [List.length_cons, Nat.succ.injEq] at len
+      rw [finish,finish,len,affine _ _ (ge as) dd.1, affine _ _ (ge bs) dd.1] at same
+      obtain ⟨rfl,e⟩ := last _ _ _ dd.2 a b same
+      rw [ih bs len e]
+private theorem splitRun (n D : Int) (p t : List Int) :
+    run n D (p ++ t) = run (run n D p) (32^p.length * D) t := by
+  induction p generalizing n D with
+  | nil => simp [run]
+  | cons d ds ih =>
+    rw [List.cons_append,run,ih,run,List.length_cons,Int.pow_succ]
+    congr 1
+    grind
+
+def film (w : List Bool) := w.reverse.flatMap trip
+
+theorem licensed (w : List Bool) : legal 347 (film w) = true := by
+  unfold film
+  induction w.reverse with
+  | nil => rfl
+  | cons b bs ih =>
+    rw [List.flatMap_cons]
+    cases b <;> simp only [trip, short, List.cons_append, List.nil_append, legal, ih] <;>
+      decide +kernel
+
+theorem correspondence (w : List Bool) :
+    (film w).length = 10*w.length ∧
+    run 0 1 ((film w).map drive) = finish w ∧
+    (film w).map record = (List.replicate w.length ((trip true).map record)).flatten := by
+  induction w with
+  | nil => decide
+  | cons b bs ih =>
+    obtain ⟨len,eq,printed⟩ := ih
+    have extend : film (b::bs) = film bs ++ trip b := by simp [film]
+    have ten : (trip b).length = 10 := by cases b <;> decide
+    rw [extend,List.length_append,ten,len,List.length_cons,List.map_append,splitRun,
+        List.length_map,len,eq,(route b).2.2.2,finish,Int.mul_one,Int.pow_mul,
+        List.map_append,printed,(route b).2.2.1,List.replicate_succ',List.flatten_append]
+    exact ⟨by omega, rfl, by simp⟩
+
+-- The two denominators agree at equal length.
+theorem readBack (v w : List Bool) (len : v.length = w.length)
+    (h : run 0 1 ((film v).map drive) = run 0 1 ((film w).map drive)) : v = w := by
+  rw [(correspondence v).2.1, (correspondence w).2.1] at h
+  exact recover v w len h
+
+-- The two prefixes end at 475. They agree at eight places, then
+-- the common legal move to 411 distinguishes them at the very same precision.
+def before (b : Bool) := film (List.replicate 9 true ++ [b]) ++ [475]
+def chop (p : List Nat) (k : Nat) :=
+  (run 0 1 (p.map drive) * 2^k) / (2 * 32^p.length)
+
+set_option maxRecDepth 4096 in
+theorem eightPlaces (b : Bool) :
+    legal 347 (before b ++ [411]) = true ∧
+    (before b).getLast? = some 475 ∧
+    chop (before b) 8 = 69 ∧
+    chop (before b) 9 = (if b then 139 else 138) ∧
+    chop (before b ++ [411]) 8 = (if b then 71 else 70) := by
+  cases b <;> decide +kernel
+
+end Ordinary.Lead
 
 -- Feed the finite comparison in experiments/optical.mjs with lean --run.
 -- No theorem depends on this export or on the JavaScript calculation.
@@ -508,10 +712,14 @@ open Ordinary in
 def main : IO Unit := do
   for s in [:4096] do
     let (n,h) := Optical.reading s
-    let (r,a,b,d,_) := record s
+    let (r,a,b,d,gates) := record s
     IO.println ([s,n,h,a,b,d,(ordered s).toNat,(Astra.contact s).toNat,
-      (Optical.three s).toNat] ++ r ++ Optical.successors s)
+      (Optical.three s).toNat,cell s 5,cell s 7] ++ r ++ gates.map Bool.toNat ++ Optical.successors s)
   for p in Optical.paths 122 Optical.tape do
     IO.println (122 :: p)
   for x in [(true,false), (true,true), (false,false), (false,true)] do
     IO.println (122 :: Astra.six x)
+  for b in [false,true] do
+    for p in [Lead.excursion b, Lead.excursion b ++ Lead.short false,
+        Lead.excursion b ++ Lead.short true, Lead.trip b] do
+      IO.println ((Lead.run 0 1 (p.map Lead.drive)).toNat :: 347 :: p)
