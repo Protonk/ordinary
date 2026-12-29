@@ -60,6 +60,32 @@ The [million-return experiment](examples/million.lisp) prices one exceptional fu
 
 For a browser experiment run `deno task serve` and open [Histories for futures](http://127.0.0.1:8010/studies/parley.html). It tries every nonempty selection of the four histories and three questions. The test suite checks all 105 reader tables and compares the offers with the interpreter at zero, one and two bits.
 
+## What came home at move four?
+
+Run `deno task parley --proof parley/examples/mounting.lisp`.
+
+Start at 347 with the lead seated. For `(admit mounting gates)` match the
+row counts, the three bond counts and all twelve gates on the path
+347, 475, 411, 475, 347, 475, 347. Require the twelve sizes to return
+to 347 at the end. Four paths fit. Each trip out of 347 can start by
+growing either 5 or 7. All six moves are accepted flips.
+
+`(admit mounting seated)` adds the observation that the [lead](../site/lead.js)
+is exactly back in its seat at the end. It runs continuously from the
+preparation, including through the return at move 4. Only the trip via 7
+both times leaves a positive remainder. All four paths have the same
+uphill cost under the strip's prescribed size law. Given the last observation
+the thermal weight of a first visit via 7 falls from 1/2 to 1/3.
+
+A cut supplies the twelve sizes. It gives no free reading of the lead.
+Try `(design (keep 4) (at 1 (large 7)))` under `seated`. Parley refuses
+the splice. Two pasts reach 347 and two futures depart. Just three of the
+four combinations qualify. The existing table would invent a fourth.
+Move the cut to 5 and specify which site grew. The two cases in
+[the study](examples/mounting.lisp) need different numbers of bits.
+A repeated `seated` admission imposes the terminal condition on every
+block. Every such block really does return the lead to zero.
+
 ## A first study
 
 ```lisp

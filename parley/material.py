@@ -77,7 +77,7 @@ def support(raw, family, record, apparatus):
     """The weight formula below is licensed only for six accepted site flips."""
     energy = {int(s): e for s, e in raw["energy12"].items()}
     paths = tuple(map(tuple, raw["paths"]))
-    start = {"astra": 122, "home": 2426}[family]
+    start = {"astra": 122, "home": 2426, "mounting": 347}[family]
     if not paths or len(set(paths)) != len(paths):
         raise ValueError("expected distinct nonempty paths")
     for p in paths:
@@ -90,6 +90,15 @@ def support(raw, family, record, apparatus):
             or any(type(s) is not int or s not in states for s in raw["ordered"] + raw["open"])):
         raise ValueError("invalid material readings")
     uphill = tuple(sum(max(0, energy[b] - energy[a]) for a, b in zip(p, p[1:])) for p in paths)
+    if family == "mounting":
+        # An independent description of the admission. The lead at the
+        # intermediate return is hidden. Only two visits via 7 leave it up.
+        expected = {(347, a, a-64, a, 347, b, 347)
+                    for a in (379, 475) for b in (379, 475)
+                    if record == "gates" or a != 475 or b != 475}
+        if (record not in ("gates", "seated") or set(paths) != expected
+                or any(cost != 71 for cost in uphill)):
+            raise ValueError("the six-move mounting experiment changed")
     if (family, record) == ("astra", "rows+bonds"):
         for p in paths:
             addresses = sorted((a ^ b).bit_length()-1 for a, b in zip(p, p[1:]))

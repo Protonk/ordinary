@@ -1,7 +1,8 @@
-// In the Astra and home trials, the population changes by one per attempt.
+// In the flip trials the population changes by one per attempt.
 // The slip trials below use the steps with unchanged sizes.
 import { choices, kernel, states, temperature } from '../site/material.js';
 import { opening } from '../site/opening.js';
+import { flat, settle } from '../site/lead.js';
 import { astra, ledger, observe, trace } from '../site/studies/returns.js';
 
 const population = (s) => states[s].large;
@@ -52,15 +53,23 @@ function slides(record) {
 export function experiment(family, record) {
   if (choices !== 18 || 12 * temperature !== 18) throw Error('Unexpected thermal scale');
   if (family === 'slips') return slides(record);
+  const mounted = family === 'mounting';
+  if (mounted && !['gates', 'seated'].includes(record)) throw Error('Unknown mounting record');
   const key = {
     'strain': population,
     'optical': (s) => observe(s, 'optical'),
     'rows+bonds': rowKey,
     'gates': (s) => rowKey(s) + ':' + states[s].mobile,
-  }[record];
-  const ref = family === 'astra' ? astra[0] : family === 'home' ? trace([[true, true]]) : null;
+  }[mounted ? 'gates' : record];
+  const ref = mounted ? [347, 475, 411, 475, 347, 475, 347]
+    : family === 'astra' ? astra[0] : family === 'home' ? trace([[true, true]]) : null;
   if (!ref || !key) throw Error('Unknown experiment');
-  const paths = admit(ref, key);
+  // The last reading is a condition on the entire path. Do not restart
+  // the lead at the intermediate return to 347, or inspect a rounded arm.
+  const admitted = admit(ref, key);
+  const paths = record === 'seated'
+    ? admitted.filter(p => p.slice(1).reduce(settle, flat).n === 0n)
+    : admitted;
   if (!paths.length) throw Error('Empty admission');
   const used = [...new Set(paths.flat())];
   return {

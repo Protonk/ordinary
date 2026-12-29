@@ -108,3 +108,57 @@ for (let i = 0; i <= 2000; i++) {
 }
 console.log('Lead verified through 512 attempts. Two four-flip returns leave 59519/2097152 and 0.');
 console.log('257 pairs of equal sun, dilation and bend separated by the lead, 380–388 and 428–436 s.');
+
+// Two letters on a longer return. Site 6 makes three real excursions.
+// A symbol records the site chosen for the final out-and-back.
+const trip = (seven) => [475, 411, 475, 411, 475, 411, 475, 347, seven ? 475 : 379, 347];
+const constant = [33524016696639n, 169863458540863n];
+const alpha = 31n ** 10n;
+assert.deepEqual(record([347, ...trip(false)]), record([347, ...trip(true)]));
+
+function recover(n, length) {
+  const word = [];
+  for (let i = length - 1; i >= 0; --i) {
+    const D = 1n << BigInt(50 * i);
+    const letter = constant.findIndex((c) => (n - c * D) % alpha === 0n);
+    assert(letter >= 0);
+    word.unshift(letter);
+    n = (n - constant[letter] * D) / alpha;
+  }
+  assert.equal(n, 0n);
+  return word;
+}
+
+for (let i = 0; i < 256; i++) {
+  const word = Array.from({ length: 8 }, (_, j) => (i >> j) & 1);
+  const q = word.flatMap(trip).reduce(settle, flat);
+  assert.equal(q.p, 401);
+  assert.deepEqual(recover(q.n, 8), word);
+}
+assert.deepEqual(constant.map((c) => c % 961n), [588n, 712n]);
+
+// Same current sizes and same truncated reading. Use the very same next
+// accepted flip. Truncation followed by a transition is not well defined.
+const fractional = (q, bits) => q.n >> BigInt(q.p - bits);
+let pair = [false, true].map((b) => trip(b).reduce(settle, flat));
+for (let i = 0; i < 1078; i++) {
+  const next = trip(true)[i % 10];
+  const after = pair.map((q) => settle(q, next));
+  if (i === 91 || i === 1077) {
+    const p = i === 91 ? 8 : 53;
+    assert.equal(fractional(pair[0], p), fractional(pair[1], p));
+    assert.notEqual(fractional(after[0], p), fractional(after[1], p));
+    if (i === 91) {
+      assert.deepEqual(pair.map((q) => fractional(q, 8)), [69n, 69n]);
+      assert.deepEqual(pair.map((q) => fractional(q, 9)), [138n, 139n]);
+      assert.deepEqual(after.map((q) => fractional(q, 8)), [70n, 71n]);
+    }
+    console.log(
+      p + ' fractional bits, step ' + (10 + i),
+      String(fractional(pair[0], p)),
+      '→',
+      after.map((q) => String(fractional(q, p))),
+    );
+  }
+  pair = after;
+}
