@@ -72,6 +72,52 @@ def returning(mode, outcome):
     return answer
 
 
+def exterior(w, tiled, write):
+    """Build only the states visited before exclusion. Use full bond sums."""
+    m, M = 3*w, 3*w+6
+    i, j = 2*w, m-1
+    blank = {w}
+    if tiled:
+        blank = {k if k%2 else w+k for k in range(w)}
+    across = [(k, k-k%w+(k+1)%w) for k in range(m)]
+    orth = across+[(k,k+w) for k in range(2*w)]
+    diag = [(k,r+w) for k,r in across[:2*w]]
+
+    def cost(s):
+        return (D(len(s)*(m-len(s)))/m +
+                sum((a in s)==(b in s) for a,b in orth) +
+                D(sum((a in s)==(b in s) for a,b in diag))/4)
+
+    @lru_cache(None)
+    def transitions(s):
+        energy = cost(s)
+        hold = one
+        row = []
+        active = {a+b-k for a,b in orth for k in (a,b) if k in s}
+        for k in active:
+            t = s ^ {k}
+            p = (-max(D(0),cost(t)-energy)/D('1.5')).exp()/M
+            hold -= p
+            if k in (i,j):
+                row.append((t,p))
+        assert len(s)<w or all(not set(range(r,r+w)) <= s for r in range(0,m,w))
+        return row+[(s,hold)]
+
+    pool = {frozenset(blank | {i if write else j}):one}
+    done = D(0)
+    for _ in range(M):
+        new = {}
+        for s,x in pool.items():
+            for t,p in transitions(s):
+                if (write and i not in t) or (not write and j not in t):
+                    if (j in t) == write:
+                        done += x*p
+                else:
+                    new[t] = new.get(t,D(0))+x*p
+        pool = new
+    return done
+
+
 def check(observed):
     for mode in ("free", "select", "clamp"):
         results = {k:returning(mode,k) for k in ("sealed", "exits", "direct")}
@@ -100,6 +146,10 @@ def check(observed):
             paths.append(p)
         assert sorted(paths) == sorted(observed["freeFilm" if lead else "heldFilm"])
     print("Four paths fit the ideal moving window and eight the held one.")
+    for w in (4, 8, 16, 32, 128):
+        values = [exterior(w,tiled,write) for write in (True,False) for tiled in (True,False)]
+        assert all(abs(D(str(x))-v)<D('2e-14') for x,v in zip(observed["exterior"][str(w)],values))
+        print(f"{w:3} columns, quiet writes then releases (tiled, sparse) ", *(f"{x:.8f}" for x in values))
 
 
 if __name__ == "__main__":

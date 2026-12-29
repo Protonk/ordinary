@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { experiment } from '../parley/strip.mjs';
+import { edge } from '../site/studies/clock.js';
+import { few, prepare, quiet, rates } from '../site/studies/exterior.js';
 import { bit, kernel, probability, states } from '../site/material.js';
 import { opening } from '../site/opening.js';
 import { flat, settle } from '../site/lead.js';
@@ -149,4 +151,58 @@ assert.deepEqual(follow(602, [0, 4, 4, 0]), [[34, 6, 0], [17, 8, 0], [-17, 6, 0]
 assert.deepEqual(follow(2138, [0, 4, 4, 0]), [[34, 6, 0], [23, 8, 0], [-23, 6, 0], [-34, 3, 0]]);
 assert.deepEqual(follow(602, [7]), [[19, 5, 2048]]);
 assert.deepEqual(follow(2138, [7]), [[43, 7, 2048]]);
+// The wider-strip calculation counts only histories with a quiet exterior.
+// On the first strip check every rate against the actual kernel.
+for (const s of states.keys()) {
+  const row = rates(4, Uint8Array.from({ length: 12 }, (_, j) => bit(s, j)));
+  const law = new Map(kernel[s].edges.map((e) => [e.code, probability(e.weight)]));
+  for (let j = 0; j < 12; j++) assert(Math.abs(row.rates[j] - (law.get(j) ?? 0)) < 1e-15);
+  assert(Math.abs(row.hold - (law.get(-1) ?? 0)) < 1e-15);
+}
+const sel = visits('select', 18)[18];
+assert(Math.abs(quiet(4, true, true) - approx(sel.direct + sel.seated)) < 1e-15);
+// Two stages with at most L competing addresses, M/2 attempts each.
+// Bound exp(-L/2) from above and the product of the two acceptances from below.
+for (const [L, cost, millionths] of [[5, 6, 24000], [2, 78, 1300], [12, 6, 4900], [12, 78, 90]]) {
+  const step = unit - 18n * edge(9 * L, 18)[1];
+  assert(18n * edge(cost, 18)[0] * step ** 2n * 1000000n > BigInt(millionths * L * L) * unit ** 3n);
+}
+data.exterior = {};
+for (const w of [4, 8, 16, 32, 128, 1024, 4096]) {
+  const { start, i, j } = prepare(w, true);
+  const used = new Set([i, j, j - 1, j - w, i - w]);
+  let groups = 0;
+  for (let c = 2; c <= w - 6; c += 4) {
+    groups++;
+    const k = i + c;
+    for (const x of [k - 1, k, k + 1, k - w - 1, k - w]) {
+      assert(!used.has(x));
+      used.add(x);
+    }
+    assert.deepEqual([k - 1, k, k + 1, k - w - 1, k - w].map((x) => start[x]), [0, 0, 0, 0, 1]);
+  }
+  assert.equal(groups, w / 4 - 1);
+  data.exterior[w] = [];
+  for (const write of [true, false]) {
+    const [n, d] = few(w, 1, write), x = quiet(w, true, write), y = quiet(w, false, write);
+    assert(x > 0 && x <= Number(n) / Number(d));
+    assert(y > (write ? .0049 : .00009));
+    data.exterior[w].push(x, y);
+  }
+}
+// Empty a stretch of a rim one site at a time. The last large site
+// cannot shrink. Retrace the whole route from that single survivor.
+for (const d of [2, 4, 8, 16, 32]) {
+  const w = 2 * d, s = new Uint8Array(3 * w);
+  s.fill(1, 0, d + 1);
+  const flip = (i) => {
+    assert(rates(w, s).rates[i] > 0);
+    s[i] ^= 1;
+  };
+  for (let j = 0; j < d; j++) flip(j);
+  assert.equal(rates(w, s).rates[d], 0);
+  assert.equal(s.indexOf(1), d);
+  for (let j = d - 1; j >= 0; j--) flip(j);
+  assert(s.slice(0, d + 1).every(Boolean));
+}
 console.log(JSON.stringify(data));
