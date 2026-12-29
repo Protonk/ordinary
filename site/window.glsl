@@ -15,7 +15,22 @@ out vec4 color;
 float sq(float x) {return x*x;}
 vec3 rock(vec2 p) {return relief*(textureLod(lime,p/664.,0.).rgb-.5);}
 
+#ifdef LEAD
+uniform float bow;
+// The two soldered ends stay put. Displacements are in undilated pane units.
+float turn(float y) {
+  float h = abs(y)/18.;
+  return bow*sq(max(0.,1.-h*h*h));
+}
+#endif
 vec2 pane(vec2 p) {
+#ifdef LEAD
+  // Inverse map for both the direct view and every ray reaching the sill.
+  // Ease into the adjoining glass. The horizontal derivative stays positive.
+  float scale = 1. + .088*strain;
+  vec2 r = (p-vec2(272.,458.))/scale - vec2(136.,-246.);
+  p.x += scale*turn(r.y)*(1.-smoothstep(18.,46.,abs(r.x)));
+#endif
   return .5 + (p-vec2(272.,458.))/(544.*(1.+.088*strain));
 }
 vec3 glass(vec2 uv, float lod) {
@@ -54,6 +69,11 @@ vec3 beam(vec2 s, vec3 grain) {
   if (bend != 0.) {
     float scale = 1. + .088*strain;
     vec2 r = p - vec2(272. + 136.*scale, 458. - 246.*scale);
+#ifdef LEAD
+    // The bending aperture goes with the ruby. This row translation
+    // does not change the derivative with respect to horizontal position.
+    r.x += scale*turn(r.y/scale);
+#endif
     float w = 1. - smoothstep(7.,24.,abs(r.y));
     float t = clamp((abs(r.x)-8.)/28.,0.,1.);
     float a = height*bend*w;

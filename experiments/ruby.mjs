@@ -41,7 +41,7 @@ const grid = Array.from({ length: 4096 }, (_, s) => {
   return { s, n, h, k, empty, successors: [s, ...successors] };
 });
 
-// Figure 1 uses two material readings. The first pair agrees only in
+// The held-lead window uses two material readings. The first pair agrees only in
 // strain. Astra Dot's pair also agrees in bend, including between ticks.
 const optical = (path) => path.map((s) => [states[s].strain, deflection(grid[s].h)]);
 assert.deepEqual(pair.map((p) => grid[p[1]].h), [10, 7]);

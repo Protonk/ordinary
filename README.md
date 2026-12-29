@@ -2,7 +2,7 @@
 
 > Puddle or crystal, and how would we know the difference?
 
-[![A corner of stained glass and light on the sill](site/opening.jpg)](https://protonk.github.io/ordinary/)
+[![A corner of stained glass and light on the sill](site/lead-opening.jpg)](https://protonk.github.io/ordinary/)
 
 [ordinary](https://protonk.github.io/ordinary/) · [Full view](https://protonk.github.io/ordinary/window/) ·
 [Proof](https://protonk.github.io/ordinary/proof/) · [Library](https://protonk.github.io/ordinary/library/) ·
@@ -16,9 +16,16 @@ The light takes 48 seconds to come round again. The glass keeps going.
 Watch the patch of red at the joint in the sill. The [camera](site/sill.js)
 keeps to the lower right corner in both portrait and landscape.
 
+The lead beside the ruby with two bubbles can move. Every attempt gives
+its mounting a chance to settle, even when all twelve sizes stay put.
+The strip supplies the sizes. The mounting carries its own position forward
+and does not yet change the cost of a flip in the running strip.
+[Hold the lead still](https://protonk.github.io/ordinary/studies/held-lead.html)
+for the previous experiment.
+
 ## [When the ruby does nothing](studies/ruby.md)
 
-In Figure 1 the ruby with two bubbles can bend the light a little as the
+In the held-lead study the ruby with two bubbles can bend the light a little as the
 number of equal neighbours changes. From 540 to 588 seconds the bend stays
 exactly zero. Seven photographs admit 792 starting arrangements with the
 [fixed ruby](https://protonk.github.io/ordinary/studies/fixed-ruby.html),
@@ -67,7 +74,7 @@ Try the [one-bit desk](site/studies/parley.html) at `/studies/parley.html` on th
 
 ### [What may I forget?](parley/README.md)
 
-Run `deno task parley --proof parley/examples/optical.lisp` to compare two ways of admitting a six-move return from 122. Fix the two inputs to Figure 1 and eight histories qualify. A one-bit detector of first order needs three sites without a clock. Fix the row and bond counts too and four histories qualify. Two sites suffice. The [earlier study](parley/examples/reunion.lisp) also tries strain alone.
+Run `deno task parley --proof parley/examples/optical.lisp` to compare two ways of admitting a six-move return from 122. Fix the two counts for dilation and bend and eight histories qualify. They also agree on both sites that move the lead. A one-bit detector of first order needs three sites without a clock. Fix the row and bond counts too and four histories qualify. Two sites suffice. The [earlier study](parley/examples/reunion.lisp) also tries strain alone.
 
 ## [The first mathematical expedition](https://protonk.github.io/ordinary/studies/expedition.html)
 

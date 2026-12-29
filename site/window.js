@@ -1,5 +1,5 @@
-import { windowSitting } from './light.js?ruby';
-import { painter } from './painter.js?ruby';
+import { windowSitting } from './light.js?lead';
+import { painter } from './painter.js?lead';
 
 const canvas = document.querySelector('canvas');
 let draw;
@@ -13,7 +13,10 @@ async function prepare() {
     canvas.style.visibility = 'hidden';
   }
 }
-const sample = windowSitting({ ruby: canvas.hasAttribute('data-ruby') });
+const sample = windowSitting({
+  ruby: canvas.hasAttribute('data-ruby'),
+  lead: canvas.hasAttribute('data-lead'),
+});
 let seconds = 0, stamp, previous = -1;
 function frame(now) {
   if (!draw) return;
