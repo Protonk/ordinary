@@ -3,6 +3,7 @@
 import { choices, kernel, states, temperature } from '../site/material.js';
 import { opening } from '../site/opening.js';
 import { flat, settle } from '../site/lead.js';
+import { circuit } from '../site/studies/fossil.js';
 import { astra, ledger, observe, trace } from '../site/studies/returns.js';
 
 const population = (s) => states[s].large;
@@ -61,7 +62,8 @@ export function experiment(family, record) {
     'rows+bonds': rowKey,
     'gates': (s) => rowKey(s) + ':' + states[s].mobile,
   }[mounted ? 'gates' : record];
-  const ref = mounted ? [347, 475, 411, 475, 347, 475, 347]
+  const ref = family === 'fossil' ? circuit
+    : mounted ? [347, 475, 411, 475, 347, 475, 347]
     : family === 'astra' ? astra[0] : family === 'home' ? trace([[true, true]]) : null;
   if (!ref || !key) throw Error('Unknown experiment');
   // The last reading is a condition on the entire path. Do not restart

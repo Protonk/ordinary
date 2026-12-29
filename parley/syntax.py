@@ -327,7 +327,7 @@ def parse(text):
                 elif family == "mounting":
                     if record not in ("gates", "seated"):
                         raise ValueError("a mounting needs gates or seated")
-                elif family not in ("astra", "home") or record not in (
+                elif family not in ("astra", "home", "fossil") or record not in (
                         "strain", "optical", "rows+bonds", "gates"):
                     raise ValueError(f"{name} has an unknown admission rule")
                 if (weights, device) not in (("any", "exact"), ("thermal", "exact"),
@@ -335,7 +335,7 @@ def parse(text):
                     raise ValueError(f"{name} has incompatible weights and apparatus")
                 if device == "recorded-census" and (family, record) != ("astra", "rows+bonds"):
                     raise ValueError("the seed census requires (admit astra rows+bonds)")
-                if family in ("astra", "home", "mounting"):
+                if family in ("astra", "home", "fossil", "mounting"):
                     for item in conditions:
                         if question(item)[0] != "at":
                             raise ValueError("admission conditions must be individual readings")

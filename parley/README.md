@@ -60,6 +60,26 @@ The [million-return experiment](examples/million.lisp) prices one exceptional fu
 
 For a browser experiment run `deno task serve` and open [Histories for futures](http://127.0.0.1:8010/studies/parley.html). It tries every nonempty selection of the four histories and three questions. The test suite checks all 105 reader tables and compares the offers with the interpreter at zero, one and two bits.
 
+## The missing fourth move
+
+Run `deno task parley --proof parley/examples/fossil.lisp`.
+
+`(admit fossil optical)` starts and ends at 90. Match the population
+and count of equal orthogonal pairs through 90, 346, 2394, 2138, 2394,
+346, 90. Every attempt changes a size. Three choices are independent
+on the support. Either 8 or 10 grows, making room for 9 or 11 to grow.
+The visitor shrinks. Now either visitor can grow to let the impression
+disappear and then shrink. Each of the eight routes also matches
+`rows+bonds`. Supplying `gates` names both visitors but leaves two
+possibilities for the impression. On `optical` all eight have the same
+drive at the lead and the same uphill cost, 30/12. `strain` alone is weaker.
+
+The three questions concern sites 8 at move 1, 11 at move 3 and 8 at
+move 5. At a cut the instrument gets the live sizes and subsequent
+sizes. At move 3 the first visitor costs a bit. At move 6 all three
+answers have to be supplied. These are fresh six-flip trials, distinct
+from the photographs of the running window.
+
 ## What came home at move four?
 
 Run `deno task parley --proof parley/examples/mounting.lisp`.

@@ -77,7 +77,7 @@ def support(raw, family, record, apparatus):
     """The weight formula below is licensed only for six accepted site flips."""
     energy = {int(s): e for s, e in raw["energy12"].items()}
     paths = tuple(map(tuple, raw["paths"]))
-    start = {"astra": 122, "home": 2426, "mounting": 347}[family]
+    start = {"astra": 122, "home": 2426, "mounting": 347, "fossil": 90}[family]
     if not paths or len(set(paths)) != len(paths):
         raise ValueError("expected distinct nonempty paths")
     for p in paths:
@@ -90,6 +90,18 @@ def support(raw, family, record, apparatus):
             or any(type(s) is not int or s not in states for s in raw["ordered"] + raw["open"])):
         raise ValueError("invalid material readings")
     uphill = tuple(sum(max(0, energy[b] - energy[a]) for a, b in zip(p, p[1:])) for p in paths)
+    if family == "fossil" and record != "strain":
+        # The mask identifies both visits. The intervening impression
+        # may be at 9 or 11, even with every gate supplied.
+        visitors = (8,) if record == "gates" else (8, 10)
+        def route(i, j, k):
+            path = [90]
+            for site in (i, j, i, k, j, k):
+                path.append(path[-1] ^ (1 << site))
+            return tuple(path)
+        if (set(paths) != {route(i, j, k) for i in visitors for j in (9, 11)
+                           for k in visitors} or any(cost != 30 for cost in uphill)):
+            raise ValueError("the six-move fossil experiment changed")
     if family == "mounting":
         # An independent description of the admission. The lead at the
         # intermediate return is hidden. Only two visits via 7 leave it up.
