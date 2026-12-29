@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ordinary · The library</title>
+  <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+  <meta name="description" content="What may we forget? Run a study in Parley, build a one-bit detector and check the proofs in Lean.">
+  <link rel="stylesheet" href="../page.css?sections">
+</head>
+<body>
+  <main class="leaf">
+    <header class="running"><a href="../">ordinary</a><span>2. The library</span></header>
+    <article>
+      <section id="parley">
+        <h1>What may we forget?</h1>
+        <p>Suppose we can leave one mark on the strip. We want it to appear the first time the strip orders and stay there. How many sites must the instrument watch?</p>
+        <p>Parley is a small language for asking what we have to keep in order to answer a question later. Here is the study from <a href="../#library">the front page</a>.</p>
+        <pre><code>(study reunion
+  (admit astra rows+bonds)
+  (weigh any)
+  (apparatus exact)
+  (design (latch) (first ordered)))</code></pre>
+        <p>The two routes in <a href="../proof/#six">the proof</a> meet after four moves. Swapping their endings gives two more. Parley finds exactly these four six-move returns with the specified start, row populations and counts of equal horizontal, vertical and diagonal pairs.</p>
+        <p>Those counts tell us which histories to admit. The instrument gets only the sizes at the sites it watches. Its rule has to work on every admitted history, however often each occurs.</p>
+      </section>
+
+      <section id="run">
+        <h2>Run the study</h2>
+        <p>From the root of <a href="https://github.com/Protonk/ordinary">ordinary</a>, with Deno 2 and Python 3.10 or later, run the <a href="latch.lisp" download>study file</a> included in the repository.</p>
+        <pre><code>deno task parley --proof site/library/latch.lisp</code></pre>
+        <p>The minimum is two sites. At preparation and after each move, set the bit if 9 is large and 10 is small. Once set, leave it alone. Read it after every move to see when the strip first ordered. Read it only at the end to learn whether it ever did.</p>
+        <p>To see why we need both sites, follow route A. At move 5 the mark must appear. Only site 9 differs from the start. Only site 10 differs from move 4. The bit was clear on both earlier occasions. Miss either site and the instrument has seen the same thing before, when it had to do nothing.</p>
+        <p>Try changing <code>(latch)</code> to <code>(latch odd)</code>. With the parity of the move supplied, watching site 9 on odd moves suffices. Or start again and replace <code>rows+bonds</code> with <code>strain</code>. Now 973 histories qualify. Without a clock the minimum rises to eight sites.</p>
+        <p class="links"><a href="../studies/parley.html">Try a late question in the browser</a> <a href="https://github.com/Protonk/ordinary/blob/main/parley/README.md">Parley reference</a> <a href="https://github.com/Protonk/ordinary/tree/main/parley/examples">Examples</a></p>
+      </section>
+
+      <section id="lean">
+        <h2>Lean library</h2>
+        <p>Each file stands on its own. In <i>Returns</i>, look for <code>Ordinary.Astra.tape</code> for the four routes, <code>everyReading</code> for the detector and <code>forceTwo</code> for the lower bound.</p>
+        <table class="index" aria-label="Lean proofs by subject">
+          <tbody>
+            <tr><th scope="row"><a href="https://github.com/Protonk/ordinary/blob/main/site/studies/proofs/Returns.lean">Returns</a></th><td>Six moves home and questions asked after a return</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Protonk/ordinary/blob/main/site/studies/proofs/Ruby.lean">Ruby</a></th><td>Four possible shifts of the strip from two readings</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Protonk/ordinary/blob/main/site/studies/proofs/Current.lean">Current</a></th><td>Recovering currents from one seam and the changes in occupancy</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Protonk/ordinary/blob/main/site/studies/proofs/Carry.lean">Carry</a></th><td>When squared displacement needs a sign</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Protonk/ordinary/blob/main/site/studies/proofs/Reading.lean">Reading</a></th><td>Separating forecasts given two rules for updating counts</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Protonk/ordinary/blob/main/site/studies/proofs/Roses.lean">Roses</a></th><td>Recovering a local deformation from successive readings</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Protonk/ordinary/blob/main/site/studies/proofs/Precision.lean">Precision</a></th><td>Exact mantissas and the bits needed for rounding</td></tr>
+            <tr><th scope="row"><a href="https://github.com/Protonk/ordinary/blob/main/site/studies/proofs/Rulers.lean">Rulers</a></th><td>Interlacing cycles and the cost of reading a scale</td></tr>
+          </tbody>
+        </table>
+        <p>Run <code>deno task proofs</code> with the <a href="https://github.com/Protonk/ordinary/blob/main/lean-toolchain">pinned Lean toolchain</a>. The independent calculations run with <code>deno task check</code>. The <a href="../studies/ruby.html#quiet">photographic measurements</a> need a browser with WebGL 2.</p>
+      </section>
+    </article>
+  </main>
+  <footer>
+    <a href="https://github.com/Protonk/ordinary">GitHub</a>
+    <a href="../window/">Window</a>
+    <a href="../proof/">Proof</a>
+    <a href="./" aria-current="page">Library</a>
+    <a href="../studies/expedition.html">Studies</a>
+  </footer>
+</body>
+</html>

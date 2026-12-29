@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ordinary · One film, two histories</title>
+  <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+  <meta name="description" content="Six changes of size can hide the order of two events. An earlier photograph can sometimes recover an entire arrangement up to translation.">
+  <link rel="stylesheet" href="../page.css?sections">
+</head>
+<body>
+  <main class="leaf">
+    <header class="running"><a href="../">ordinary</a><span>1. The proof</span></header>
+    <article>
+      <section id="strip">
+        <h1>One film, two histories</h1>
+        <p>Give me the film, every frame of it, and the piece of glass at the end. Can I tell whether a row came free to slide before the glass acquired a crystal pattern?</p>
+        <p>Here is a piece of glass for which I can’t.</p>
+        <p>Take twelve sites in three rows of four. Join the ends of each row. A site can change size if a horizontal or vertical neighbour is large. The top and bottom edges are free.</p>
+        <figure>
+          <div class="strips">
+            <div>
+              <div class="strip" role="img" aria-label="Start. Sites 1, 3, 4, 5 and 6 are large.">
+                <span>0</span><span class="large">1</span><span>2</span><span class="large">3</span>
+                <span class="large">4</span><span class="large">5</span><span class="large">6</span><span>7</span>
+                <span>8</span><span>9</span><span>10</span><span>11</span>
+              </div>
+              Start
+            </div>
+            <div>
+              <div class="strip" role="img" aria-label="First move of A. Site 10 grows.">
+                <span>0</span><span class="large">1</span><span>2</span><span class="large">3</span>
+                <span class="large">4</span><span class="large">5</span><span class="large">6</span><span>7</span>
+                <span>8</span><span>9</span><span class="large">10</span><span>11</span>
+              </div>
+              A · move 1
+            </div>
+            <div>
+              <div class="strip" role="img" aria-label="First move of B. Site 9 grows.">
+                <span>0</span><span class="large">1</span><span>2</span><span class="large">3</span>
+                <span class="large">4</span><span class="large">5</span><span class="large">6</span><span>7</span>
+                <span>8</span><span class="large">9</span><span>10</span><span>11</span>
+              </div>
+              B · move 1
+            </div>
+          </div>
+          <figcaption>Filled circles are large. Sites 9 and 10 can each grow because the sites above them are large.</figcaption>
+        </figure>
+        <p>Use two tests. A row comes free when all four of its sites are large. Count the strip as ordered when at least ten sites match a checkerboard, allowing either colour to stand for large. In B, try putting the large squares at 1, 3, 4, 6, 9 and 11. Only 5 and 11 disagree.</p>
+        <p>These are conventions on a <a href="../studies/strip.html">small specimen</a>. A free row has an opportunity to slide. Neither history below contains a slide.</p>
+      </section>
+
+      <section id="six">
+        <h2>Six moves home</h2>
+        <p>Follow <a href="../studies/returns.html#astra">Astra Dot’s two routes</a>. At each move reverse the size of the indicated site. The only other site we need is 7, which always has a large neighbour at 6.</p>
+        <p>Count the large sites <i>N</i> and the equal pairs <i>H</i> among the twenty horizontal and vertical contacts. The two routes give the same two counts at every step. The last columns give the better of the two checkerboard matches.</p>
+        <table id="routes" aria-label="Two paths, their common optical inputs and the number of checkerboard matches">
+          <thead>
+            <tr><th scope="col" rowspan="2">Move</th><th scope="colgroup" colspan="2">Site</th><th scope="colgroup" colspan="2">Light</th><th scope="colgroup" colspan="2">Matches</th></tr>
+            <tr><th scope="col">A</th><th scope="col">B</th><th scope="col">N</th><th scope="col">H</th><th scope="col">A</th><th scope="col">B</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">0</th><td>–</td><td>–</td><td>5</td><td>8</td><td>9</td><td>9</td></tr>
+            <tr><th scope="row">1</th><td>10</td><td>9</td><td>6</td><td>7</td><td>8</td><td><b>10</b></td></tr>
+            <tr><th scope="row">2</th><td>7</td><td>7</td><td>7</td><td>9</td><td>7</td><td>9</td></tr>
+            <tr><th scope="row">3</th><td>7</td><td>7</td><td>6</td><td>7</td><td>8</td><td><b>10</b></td></tr>
+            <tr><th scope="row">4</th><td>9</td><td>10</td><td>7</td><td>8</td><td>9</td><td>9</td></tr>
+            <tr><th scope="row">5</th><td>10</td><td>9</td><td>6</td><td>7</td><td><b>10</b></td><td>8</td></tr>
+            <tr><th scope="row">6</th><td>9</td><td>10</td><td>5</td><td>8</td><td>9</td><td>9</td></tr>
+          </tbody>
+        </table>
+        <p>On both routes the middle row comes free at move 2 and closes at 3. A first orders at 5. B first orders at 1. Every changed site changes twice, so both strips finish exactly as they began.</p>
+        <p>In <a href="../">Figure 1</a>, <i>N</i> determines the dilation and <i>H</i> determines the bend through the ruby. The window eases between successive values of each. Start with the same preceding state, sun and camera. All the intermediate values agree too. The whole film agrees.</p>
+        <p>Choose A or B afresh on each return. The first place two choices differ gives different states after the first move of that trip. Thus <i>m</i> trips give at least 2<sup><i>m</i></sup> distinct histories with a common film and a common final specimen. We can ask which event came first on any one of the trips.</p>
+        <p>In fact the strips already agree at move 4. We can take either ending from there, giving four routes home. One of the four never orders. <a href="../library/">Could we tell which one?</a></p>
+        <p>These are possible paths of the material. The <a href="../studies/current.html#showing">running window</a> follows one particular path. Its numerical accounts can retain information the material has lost.</p>
+      </section>
+
+      <section id="ruby">
+        <h2>When the ruby does nothing</h2>
+        <p>Now take two pictures from the running window, at 556 and 564 seconds. The <a href="../studies/ruby.html#quiet">photographic study</a> reads the red on the pane and on the sill. The pictures fit a ruby that could bend the light and one that couldn’t. An earlier exposure at 68 seconds rules out the fixed ruby, given these two calibrations.</p>
+        <p>With that settled, the readings are seven large sites followed by eight, with six equal pairs both times. The extra bend is zero. What grew?</p>
+        <p>There are four small sites at the end. Count their neighbours, allowing each site three neighbours and one more if it is in the middle row. Fourteen contacts join unlike sizes. Each small–small contact adds two to this count of neighbours. Even one would put all four small sites in the middle row, where there would have to be four such contacts. So there are none. Exactly two small sites lie in the middle, alternating with two large ones.</p>
+        <p>The pictures are one attempt apart. A single site grew. It gained as many agreements as it lost, so it had an even number of neighbours. Only a middle site has four. Its two horizontal neighbours are small, so both vertical neighbours must be large. Each remaining small site has to face a large one across the row boundary. That leaves just the column opposite the one that grew. Both must use it.</p>
+        <p>We have both arrangements up to a shift of the four columns. The better checkerboard match rose from nine sites to ten. This time we can date the acquisition of order to a single move.</p>
+        <p>The reading depends on the camera, the sun’s phase and the stated tolerances. The deduction from the counts is exact. The bend is a proposed optical response in this model.</p>
+      </section>
+
+      <section id="checks">
+        <h2>Check the argument</h2>
+        <p>The <a href="../library/#lean">Lean proofs</a> check the moves and the deductions from the readings. Independent calculations check <a href="https://github.com/Protonk/ordinary/blob/main/experiments/returns.mjs">the returns</a> and <a href="https://github.com/Protonk/ordinary/blob/main/experiments/ruby.mjs">the ruby</a>. The photographs themselves are measured in the browser.</p>
+        <p>One might have placed a mark on the strip before setting out. <a href="../library/">How small a mark would have done?</a></p>
+      </section>
+    </article>
+  </main>
+  <footer>
+    <a href="https://github.com/Protonk/ordinary">GitHub</a>
+    <a href="../window/">Window</a>
+    <a href="./" aria-current="page">Proof</a>
+    <a href="../library/">Library</a>
+    <a href="../studies/expedition.html">Studies</a>
+  </footer>
+</body>
+</html>
