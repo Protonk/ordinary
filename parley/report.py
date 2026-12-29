@@ -53,6 +53,8 @@ def describe(data, req, result, verbose):
             values = data.scores(req.questions[0])
             observed = Fraction(sum(v*n for v,n in zip(values, data.seeds)), sum(data.seeds))
             yield f"All seeds {observed}. Difference {observed-target}. Counts {data.seeds}."
+            if len(set(values)) == 1:
+                yield "The score is constant. Every weighting of these histories agrees."
             if verbose:
                 yield f"Signed change {result['difference']} / {sum(data.seeds)*len(values)}."
     elif kind == "memory":

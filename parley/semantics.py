@@ -15,7 +15,8 @@ def latch_inputs(op):
 def latch(data, request):
     aux, mask = latch_inputs(request.operation)
     hit = data.test(request.questions[0][-1])
-    c = a.conflicts(data.paths, hit, aux)
+    c = {diff: [list(left), list(right)]
+         for diff, (left, right) in a.conflicts(data.paths, hit, aux).items()}
     bound = []
     if request.mode == "design":
         masks = a.choose(c)
@@ -26,7 +27,8 @@ def latch(data, request):
             if not diff & mask:
                 return {"kind": "collision", "pair": pair}
         masks = [mask]
-    plans = [{"mask": m, "on": sorted(a.synthesize(data.paths, hit, aux, m))} for m in masks]
+    plans = [{"mask": m, "on": sorted(map(list, a.synthesize(data.paths, hit, aux, m)))}
+             for m in masks]
     return {"kind": "latch", "plans": plans, "bound": bound}
 
 
@@ -65,4 +67,4 @@ def solve(data, request):
     kind, result = a.anonymous(data.paths, values)
     if kind == "formula":
         return {"kind": kind, "terms": [[t,s,str(c)] for (t,s),c in sorted(result.items())]}
-    return {"kind": kind, "difference": sorted(result.items())}
+    return {"kind": kind, "difference": sorted(map(list, result.items()))}

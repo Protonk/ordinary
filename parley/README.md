@@ -21,7 +21,13 @@ python3 -m parley --json > /tmp/reunion.json
 python3 -m parley --verify /tmp/reunion.json
 ```
 
-The reader reloads the original admitted histories and checks the proposed evidence without solving for a new formula or searching for a new detector. Supply the same study files on both commands. A change from `ask` to `require` preserves the claim and changes its consequences. Changing the question, apparatus or record invalidates the receipt. The program trusts ordinary's material definitions and the named apparatus. Checking an all-seeds receipt involves the full census again.
+The reader reloads the original admitted histories and checks the proposed evidence without solving for a new formula or searching for a new detector. Supply the same study files on both commands. Changing the question, apparatus or record invalidates the receipt. Checking an all-seeds receipt involves the full census again.
+
+Each claim carries a checked verdict of `met`, `unmet` or `value`. The study controls what to do about an unmet claim. Changing `ask` to `require` on a test changes its consequences and preserves its evidence. A value by itself has no pass criterion. Use `(ask (mean) ...)` for a thermal mean under `exact`. A requirement on the mean needs `all-seeds` to supply a comparison.
+
+Receipts use a closed set of fields. The `strip-v1` fingerprint binds every index to the ordered paths, predicates, uphill costs and census used in the experiment. It detects a changed input or enumeration order. It gives no assurance of authorship. Regenerate receipts made before the fingerprint and verdict were added.
+
+The calculation trusts the material and census adapter, the meanings of the questions and auxiliary readings, and the construction of the continuation tables shared by search and review. A successful check is conditional on the admission rule and the declared law. It cannot establish that a particular sample really met those conditions.
 
 ## [Histories for futures](FUTURES.md)
 
@@ -49,9 +55,9 @@ Change one word. Replace `ask` with `require` and the calculation fails with a w
 - **admit** fixes the specimens. Both promises require state 122 at both ends of six attempts. The exact strain record fixes the counts of large sites to 5, 6, 7, 6, 7, 6, 5. The stronger promise includes each row population and the horizontal, vertical and diagonal counts of equal bonds. All 6 attempts change the population. Every move is an accepted flip and no slip can occur.
 - **weigh** specifies the measure. With `any`, the question must survive every finite population of these paths, allowing arbitrary nonnegative multiplicities. With `thermal`, conditional weights follow the specified proposal and acceptance law. They set the target expectation for a mean or the price of surrendering a class of pasts at a repeated cut.
 - **apparatus** specifies how the computation is done. With `exact` the program uses integer or rational identities. With `all-seeds` it prepares 122 once at each initial generator state and counts surviving records. This is a second measure whose agreement with the target must be checked for each question.
-- **forget labels** tests all rearrangements that preserve every per-attempt histogram of complete states. **latch** proposes a more limited record of one specimen. **mean** tests the signed change of weights induced by the chosen apparatus.
+- **forget labels** tests all rearrangements that preserve every per-attempt histogram of complete states. **latch** proposes a more limited record of one specimen. **mean** computes a thermal expectation and compares it with the census when requested.
 
-The command `ask` reports an answer or a witness. The command `require` gives the run a nonzero exit status if an obligation fails. The command `design` looks for a smallest latch and a checkable lower bound. There is no fallback to equal weights. Unsupported combinations are errors. The supported families are `astra` (122) and `home` (2426), each holding the endpoints fixed. In either family `gates` also requires the full gate mask, in addition to the row and bond readings. Only the four-route Astra case has an all-seeds backend.
+The command `ask` reports an answer or a witness. The command `require` gives the run a nonzero exit status if an obligation fails. The command `design` looks for a smallest instrument and a checkable lower bound. There is no fallback to equal weights. Unsupported combinations are errors. The supported families are `astra` (122) and `home` (2426), each holding the endpoints fixed. In either family `gates` also requires the full gate mask, in addition to the row and bond readings. The reference paths are `astra[0]` and `trace([[true, true]])` in [the adapter](strip.mjs). Each gate record selects just one path. Only the four-route Astra case has an all-seeds backend.
 
 The event can be `ordered`, `open` (at least one shear band) or `(large i)` for zero-based site i. On one history, `(at t event)` and `(ever event)` are indicators. `(visits event)` counts instants, including the preparation, and `(first event)` gives the attempt index or −1 for absence through attempt six. A mean of that last score includes the −1. These definitions say nothing about a macroscopic crystal or actual displacement.
 
@@ -63,7 +69,7 @@ The compiler attempts to solve Aᵀc = q in rational arithmetic. If it succeeds,
 
 This decides the universal question over all populations, including populations of varying size. A particular observed record can still force an answer where the universal check failed. For an individual with linked observations, the corresponding test compares histories in the same observation class.
 
-For Astra Dot's record the score counting ordered instants is exactly twice the count of state 634 at attempt 1 plus the count of 634 at attempt 5. For ever having ordered, the checker finds two specimens versus one, with identical anonymous snapshots. The thermal fraction 3/4 requires additional assumptions.
+Any `at` or `visits` total is already a sum of instantaneous counters. These questions are controls. For Astra Dot's record the score counting ordered instants is exactly twice the count of state 634 at attempt 1 plus the count of 634 at attempt 5. For ever having ordered, the checker finds two specimens versus one, with identical anonymous snapshots. The thermal fraction 3/4 requires additional assumptions.
 
 ### A physical price for the missing information
 
@@ -80,7 +86,7 @@ Among the 973 returns, exactly 287 order. An unclocked detector reads the six si
 
 **A clock can replace two taps.** The staggered sum starts at −6 and changes by two per accepted flip. A first crossing of absolute value 8 must occur on an odd step. Every odd step in this record has exactly six large sites. Knowing the count on one checkerboard colour now fixes the count on the other. The same distinction is available from the parity of the population. The conclusions depend on this record. The signal `odd` must be supplied by the apparatus.
 
-**A lower bound on the number of taps.** Compare states where the latch must fire with states where it must remain clear. Only pairs with the same auxiliary input matter. For every such pair, some tapped site must differ. This is also sufficient, since the remaining input patterns can be assigned a consistent truth table. The designer searches the 4,096 site sets. A compact lower certificate consists of pairs with disjoint sets of differences. Each forces a distinct tap. Use `--proof` to print the actual prefixes. When this lower certificate is unavailable the prototype withholds the design. A disjoint family need not prove the optimum in all problems.
+**A lower bound on the number of taps.** Compare states where the latch must fire with states where it must remain clear. Only pairs with the same auxiliary input matter. For every such pair, some tapped site must differ. This is also sufficient, since the remaining input patterns can be assigned a consistent truth table. The designer searches the 4,096 site sets. A compact lower certificate consists of pairs with disjoint sets of differences. Each forces a distinct tap. Use `--proof` to print the actual prefixes. If disjoint pairs fall short, the checker uses the full list of conflicts to defeat every design one tap smaller.
 
 ### Who weights the paths?
 
@@ -88,7 +94,11 @@ All four records have the same uphill increments in twelfths of energy and the s
 
 For arbitrary admitted records the specified thermal law gives each address weight 1/18. Every licensed six-step path has weight z^u / 18⁶, where z = exp(−1/18) and u is the sum of positive changes in 12 times the energy. We keep the numerator and denominator as integer polynomials. The abbreviated decimal display bounds z between successive alternating sums and rounds powers outwards. Under the strain promise, 287 of 973 paths ever order, but the conditional thermal fraction lies between 0.3923800468 and 0.3923800469. Inspect the coefficients with `--proof`.
 
-The seed census in site order (9,9), (9,10), (10,9), (10,10) gives 12, 18, 24, 13. Only the third never orders. Subtracting the target weights from the measured ones gives (−19, 5, 29, −15)/268. The score for ever ordering is (1,1,0,1). Its change is −29/268. The same census answers some other questions exactly. The single replay in Figure 1 is a different experiment again.
+The seed census in site order (9,9), (9,10), (10,9), (10,10) gives 12, 18, 24, 13. Only the third never orders. Subtracting the target weights from the measured ones gives (−19, 5, 29, −15)/268. The score for ever ordering is (1,1,0,1). Its change is −29/268. The single replay in Figure 1 is a different experiment again.
+
+**What can agreement tell us here?** For every question in this language the two means agree exactly when the score is constant on the admitted histories. The successful check in [seeds.lisp](examples/seeds.lisp) is a control. No admitted history orders at attempt four.
+
+Each instantaneous reading depends on at most one of the two forks. Conjoining readings can retain a singleton, one of four pairs, or all four histories. [The test](../tests/test_parley.py) closes under every such reading and checks all 140 scores on those nine nonempty sets. The restriction to this language matters. Keep just the first three histories and ask about order at five. One of three orders, with 18 of the 54 surviving seeds. No conjunction of the available readings admits exactly those three.
 
 ### A consequence for longer experiments
 

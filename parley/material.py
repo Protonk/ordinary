@@ -1,6 +1,7 @@
 """Read admitted paths from the actual material and attach exact integer costs."""
 from dataclasses import dataclass
 from functools import lru_cache
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -13,6 +14,12 @@ class Support:
     opened: frozenset[int]
     uphill: tuple[int, ...]
     seeds: tuple[int, ...]
+
+    def identity(self):
+        """Bind indices to the ordered experiment, independent of the git checkout."""
+        content = [self.paths, sorted(self.ordered), sorted(self.opened), self.uphill, self.seeds]
+        raw = json.dumps(content, separators=(",", ":")).encode("ascii")
+        return "strip-v1:" + sha256(raw).hexdigest()
 
     def restrict(self, conditions):
         if not conditions:
@@ -52,16 +59,46 @@ class Support:
         return [value(p) for p in self.paths]
 
 
+def support(raw, family, record, apparatus):
+    """The weight formula below is licensed only for six accepted site flips."""
+    energy = {int(s): e for s, e in raw["energy12"].items()}
+    paths = tuple(map(tuple, raw["paths"]))
+    start = {"astra": 122, "home": 2426}[family]
+    if not paths or len(set(paths)) != len(paths):
+        raise ValueError("expected distinct nonempty paths")
+    for p in paths:
+        if (len(p) != 7 or any(type(s) is not int or not 0 < s < 4096 for s in p)
+                or p[0] != start or p[-1] != start
+                or any((a ^ b).bit_count() != 1 for a, b in zip(p, p[1:]))):
+            raise ValueError("expected six flips returning to the preparation")
+    states = set().union(*paths)
+    if (energy.keys() != states or any(type(x) is not int for x in energy.values())
+            or any(type(s) is not int or s not in states for s in raw["ordered"] + raw["open"])):
+        raise ValueError("invalid material readings")
+    uphill = tuple(sum(max(0, energy[b] - energy[a]) for a, b in zip(p, p[1:])) for p in paths)
+    if (family, record) == ("astra", "rows+bonds"):
+        for p in paths:
+            addresses = sorted((a ^ b).bit_length()-1 for a, b in zip(p, p[1:]))
+            if addresses != [7, 7, 9, 9, 10, 10]:
+                raise ValueError("Astra proposal multiplicities changed")
+        if uphill != (39,)*4:
+            raise ValueError("expected the four equal-cost Astra returns")
+    seeds = raw["seeds"]
+    if apparatus == "all-seeds":
+        if ((family, record) != ("astra", "rows+bonds")
+                or not isinstance(seeds, list) or len(seeds) != len(paths)
+                or any(type(n) is not int or n < 0 for n in seeds) or not 0 < sum(seeds) <= 2**32):
+            raise ValueError("expected a nonempty census with a count per path")
+    elif apparatus != "exact" or seeds is not None:
+        raise ValueError("unexpected apparatus or census")
+    return Support(paths, frozenset(raw["ordered"]), frozenset(raw["open"]),
+                   uphill, tuple(seeds or ()))
+
+
 @lru_cache(maxsize=None)
 def load(family, record, apparatus):
     cmd = ["deno", "run", "strip.mjs", family, record]
     if apparatus == "all-seeds":
         cmd.append("--census")
     raw = json.loads(subprocess.check_output(cmd, cwd=Path(__file__).resolve().parent))
-    energy = {int(s): e for s, e in raw["energy12"].items()}
-    paths = tuple(map(tuple, raw["paths"]))
-    if not paths or len(set(paths)) != len(paths) or not all(len(p) == 7 for p in paths):
-        raise ValueError("invalid support")
-    uphill = tuple(sum(max(0, energy[b] - energy[a]) for a, b in zip(p, p[1:])) for p in paths)
-    return Support(paths, frozenset(raw["ordered"]), frozenset(raw["open"]),
-                   uphill, tuple(raw["seeds"] or ()))
+    return support(raw, family, record, apparatus)

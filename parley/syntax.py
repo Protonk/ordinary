@@ -143,6 +143,9 @@ def parse(text):
                 requests = tuple(request(a, weights) for a in [action, *rest])
                 if device == "all-seeds" and any(r.operation != ("mean",) for r in requests):
                     raise ValueError("a census cannot license independent continuations")
+                if device == "exact" and any(r.operation == ("mean",) and r.mode == "require"
+                                              for r in requests):
+                    raise ValueError("an exact mean is a value. Use ask, or require agreement with all-seeds")
                 result.append(Study(name, family, record, weights, device, requests, tuple(conditions)))
             case _:
                 raise ValueError("expected a study with name, admission, weights, apparatus and query")

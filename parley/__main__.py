@@ -7,25 +7,27 @@ import sys
 
 from .material import load
 from .report import describe
-from .review import ensure, review
+from .review import array, ensure, fields, review
 from .semantics import solve
 from .syntax import parse, show
 
 
 def run(studies, receipt=None, quiet=False, verbose=False):
     """Separate mathematical evidence from the caller's decision to require it."""
-    records, ok = [], True
+    records, supports, ok = [], [], True
     if receipt is not None:
-        ensure(isinstance(receipt, list) and len(receipt) == len(studies), "different studies")
+        array(receipt, len(studies))
     for k, study in enumerate(studies):
         binding = [study.name, study.family, study.record, study.weights, study.apparatus, *map(show,study.conditions)]
         if receipt is not None:
+            fields(receipt[k], "study", "support", "requests")
             ensure(receipt[k]["study"] == binding, "study changed")
-            prior = receipt[k]["requests"]
-            ensure(len(prior) == len(study.requests), "request count changed")
+            prior = array(receipt[k]["requests"], len(study.requests))
         data = load(study.family, study.record, study.apparatus).restrict(study.conditions)
-        if not quiet:
-            print(f"\n{' · '.join(binding)} · {len(data.paths)} histories")
+        supports.append(data)
+        identity = data.identity()
+        if receipt is not None:
+            ensure(receipt[k]["support"] == identity, "different histories, order, readings or weights")
         answers = []
         for i, req in enumerate(study.requests):
             # A changed ask/require policy can review the very same evidence.
@@ -34,28 +36,36 @@ def run(studies, receipt=None, quiet=False, verbose=False):
             if receipt is None:
                 evidence = solve(data, req)
             else:
+                fields(prior[i], "claim", "verdict", "evidence")
                 ensure(prior[i]["claim"] == claim, "question or observation changed")
                 evidence = prior[i]["evidence"]
             passed = review(data, req, evidence)
-            answers.append({"claim": claim, "evidence": evidence})
-            if not quiet:
-                print(show((req.mode, req.operation, *req.questions)))
-                for line in describe(data, req, evidence, verbose):
-                    print("  " + line)
+            verdict = "met" if passed else "unmet"
+            if req.operation == ("mean",) and not data.seeds:
+                verdict = "value"
+            if receipt is not None:
+                ensure(prior[i]["verdict"] == verdict, "wrong verdict")
+            answers.append({"claim": claim, "verdict": verdict, "evidence": evidence})
             if not passed and req.mode != "ask":
                 ok = False
-                if not quiet:
-                    print("  REFUSED")
-        records.append({"study": binding, "requests": answers})
+        records.append({"study": binding, "support": identity, "requests": answers})
+    # Never print a partial set of instructions from a rejected receipt.
+    if not quiet:
+        for study, data, record in zip(studies, supports, records, strict=True):
+            print(f"\n{' · '.join(record['study'])} · {len(data.paths)} histories")
+            for req, answer in zip(study.requests, record["requests"], strict=True):
+                print(show((req.mode, req.operation, *req.questions)))
+                for line in describe(data, req, answer["evidence"], verbose):
+                    print("  " + line)
+                if answer["verdict"] == "unmet":
+                    print("  " + ("UNMET" if req.mode == "ask" else "REFUSED"))
     return records, ok
 
 
-def integers_only(value):
-    if isinstance(value, dict):
-        return all(map(integers_only, value.values()))
-    if isinstance(value, list):
-        return all(map(integers_only, value))
-    return type(value) in (str, int)
+def unique_object(pairs):
+    obj = dict(pairs)
+    ensure(len(obj) == len(pairs), "duplicate JSON key")
+    return obj
 
 
 def main():
@@ -71,14 +81,14 @@ def main():
         studies = [s for path in files for s in parse(path.read_text(encoding="utf-8"))]
         receipt = None
         if args.verify:
-            receipt = json.loads(args.verify.read_text(encoding="utf-8"))
-            ensure(isinstance(receipt, list) and integers_only(receipt), "expected exact study records")
+            receipt = array(json.loads(args.verify.read_text(encoding="utf-8"),
+                                       object_pairs_hook=unique_object))
         records, ok = run(studies, receipt, args.json, args.proof)
         if args.json:
             print(json.dumps(records, indent=2))
         return 0 if ok else 1
     except (OSError, ValueError, TypeError, IndexError, KeyError, AttributeError, ArithmeticError,
-            subprocess.CalledProcessError) as error:
+            RecursionError, subprocess.CalledProcessError) as error:
         print(f"parley could not complete the study. {error}", file=sys.stderr)
         return 2
 

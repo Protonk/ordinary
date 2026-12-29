@@ -84,7 +84,7 @@ class Parley(unittest.TestCase):
             plans = [r["evidence"]["plans"] for r in entry["requests"] if "(design" in r["claim"]]
             self.assertEqual([p[0]["mask"].bit_count() for p in plans],sizes)
         self.assertTrue(run(studies,json.loads(json.dumps(report)),quiet=True)[1])
-        strict = parse(script.replace("(ask ", "(require "))
+        strict = parse(script.replace("(ask ", "(require ", 1))
         self.assertFalse(run(strict,report,quiet=True)[1])
         for i,key in [(0,"terms"),(1,"difference"),(2,"bound"),(2,"plans")]:
             bad = json.loads(json.dumps(report))
@@ -107,6 +107,28 @@ class Parley(unittest.TestCase):
         terms[0][1] += 1
         with self.assertRaises(ValueError):
             run(study,report,quiet=True)
+
+    def test_when_the_published_census_agrees(self):
+        data = load("astra", "rows+bonds", "exact")
+        counts = (12, 18, 24, 13)
+        events = ["open","ordered"] + [("large",str(i)) for i in range(12)]
+        # Close under conjunction of every admissible single reading.
+        subsets = {tuple(range(4))}
+        for t, event in itertools.product(range(7), events):
+            answers = data.scores(("at",str(t),event))
+            subsets |= {tuple(i for i in group if answers[i]) for group in subsets}
+        subsets.discard(())
+        self.assertEqual(sorted(map(len,subsets)), [1]*4+[2]*4+[4])
+        scores = [("first",), ("ever",), ("visits",)] + [("at",str(t)) for t in range(7)]
+        for kind, event in itertools.product(scores, events):
+            values = data.scores((*kind,event))
+            for group in subsets:
+                total = sum(counts[i] for i in group)
+                change = sum(values[i]*(len(group)*counts[i]-total) for i in group)
+                self.assertEqual(change == 0, len({values[i] for i in group}) == 1)
+        # Drop just h3. This restriction is outside the admission language.
+        self.assertNotIn((0,1,2), subsets)
+        self.assertEqual(3*counts[1], sum(counts[:3]))
 
     def test_explicit_ingredients(self):
         source = (EXAMPLES/"refused.lisp").read_text()

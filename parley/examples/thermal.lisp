@@ -2,4 +2,4 @@
   (admit astra strain)
   (weigh thermal)
   (apparatus exact)
-  (require (mean) (ever ordered)))
+  (ask (mean) (ever ordered)))

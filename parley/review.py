@@ -10,49 +10,90 @@ def ensure(condition, message):
         raise ValueError("invalid evidence, " + message)
 
 
+def fields(record, *names):
+    ensure(isinstance(record, dict) and record.keys() == set(names),
+           "expected exactly " + ", ".join(names))
+
+
+def array(items, length=None):
+    ensure(isinstance(items, list) and (length is None or len(items) == length), "unexpected array")
+    return items
+
+
+def integers(items, length=None):
+    ensure(all(type(x) is int for x in array(items, length)), "expected integer entries")
+    return items
+
+
+def prefixes(pair):
+    for p in array(pair, 2):
+        integers(p, 2)
+    return pair
+
+
 def review_latch(data, req, result):
     aux, mask = latch_inputs(req.operation)
     hit = data.test(req.questions[0][-1])
     design = req.mode == "design"
     if result["kind"] == "collision":
+        fields(result, "kind", "pair")
         ensure(not design, "a single collision cannot defeat all designs")
-        diff = a.collision_mask(data.paths, hit, aux, result["pair"])
+        diff = a.collision_mask(data.paths, hit, aux, prefixes(result["pair"]))
         ensure(not diff & mask, "different latch inputs")
         return False
-    ensure(result["kind"] == "latch" and result["plans"], "expected a detector")
+    fields(result, "kind", "plans", "bound")
+    ensure(result["kind"] == "latch" and array(result["plans"]), "expected a detector")
+    for pair in array(result["bound"]):
+        prefixes(pair)
+    for plan in result["plans"]:
+        fields(plan, "mask", "on")
+        ensure(type(plan["mask"]) is int, "expected an integer mask")
     size = result["plans"][0]["mask"].bit_count()
     if design:
         ensure(a.lower_bound(data.paths, hit, aux, result["bound"], size), "missing lower bound")
     else:
         ensure(len(result["plans"]) == 1 and not result["bound"], "unexpected designs")
+    levels = {a.side(aux, t, s) for path in data.paths for t,s in enumerate(path)}
+    used = set()
     for plan in result["plans"]:
         m = plan["mask"]
         ensure(0 <= m < 4096 and m.bit_count() == size and (design or m == mask), "different taps")
-        on = set(map(tuple, plan["on"]))
+        ensure(m not in used, "repeated design")
+        used.add(m)
+        on = set()
+        for pair in array(plan["on"]):
+            d, value = integers(pair, 2)
+            # The report prints only tapped bits. Never discard bits in translation.
+            ensure(d in levels and value & m == value, "trigger outside the instrument's inputs")
+            ensure((d, value) not in on, "repeated trigger")
+            on.add((d, value))
         ensure(a.check_rule(data.paths, hit, aux, m, on), "wrong firing time")
     return True
 
 
 def review_mean(data, values, result):
+    fields(result, "kind", "terms", *(["difference"] if data.seeds else []))
     ensure(result["kind"] == "mean", "expected weights")
     # Check each coefficient by grouping whole paths, without evaluating exp.
     groups = {}
     for e, v in zip(data.uphill, values, strict=True):
         groups.setdefault(e, []).append(v)
     expected = [[e, sum(g), len(g)] for e,g in sorted(groups.items())]
+    for term in array(result["terms"]):
+        integers(term, 3)
     ensure(result["terms"] == expected, "wrong thermal polynomial")
     if not data.seeds:
-        ensure("difference" not in result, "unexpected census")
         return True
     total = sum(data.seeds)
     ensure(total > 0 and len(groups) == 1, "undefined seed comparison")
-    d = result["difference"]
-    ensure(len(d) == len(values) and all(n == len(values)*s - total
+    d = integers(result["difference"], len(values))
+    ensure(all(n == len(values)*s - total
            for n,s in zip(d, data.seeds, strict=True)), "wrong signed measure")
     return sum(n*v for n,v in zip(d, values)) == 0
 
 
 def review(data, req, result):
+    ensure(isinstance(result, dict) and "kind" in result, "missing evidence kind")
     op = req.operation[0]
     if op == "keep":
         if isinstance(req.operation[1], tuple):
@@ -66,12 +107,20 @@ def review(data, req, result):
     ensure(op == "forget", "unknown operation")
     kind = result["kind"]
     if kind == "formula":
+        fields(result, "kind", "terms")
+        for term in array(result["terms"]):
+            t, s, c = array(term, 3)
+            integers([t, s])
+            ensure(isinstance(c, str), "expected a rational coefficient")
         terms = {(t,s): Fraction(c) for t,s,c in result["terms"]}
         ensure(all(c == str(terms[t,s]) for t,s,c in result["terms"]), "noncanonical coefficient")
         ensure(len(terms) == len(result["terms"]), "repeated term")
         ensure(all(0 <= t <= 6 and any(p[t] == s for p in data.paths) for t,s in terms), "unknown cell")
     else:
         ensure(kind == "exchange", "expected a formula or an exchange")
+        fields(result, "kind", "difference")
+        for term in array(result["difference"]):
+            integers(term, 2)
         terms = dict(result["difference"])
         ensure(len(terms) == len(result["difference"]), "repeated path")
     ensure(a.check_anonymous(data.paths, values, (kind, terms)), "record or answer mismatch")
@@ -93,9 +142,10 @@ def review_offers(table, block, budget):
     """Verify attainability, no domination and coverage of every possible trade."""
     n = len(table.past)
     choices = []
-    for offer in block["offers"]:
-        code, cols = offer["code"], offer["columns"]
-        ensure(len(code) == n and all(-1 <= x < 2**budget for x in code), "tag out of range")
+    for offer in array(block["offers"]):
+        fields(offer, "code", "columns")
+        code, cols = integers(offer["code"], n), integers(offer["columns"])
+        ensure(all(-1 <= x < 2**budget for x in code), "tag out of range")
         ensure(cols == sorted(set(cols)) and all(0 <= i < len(table.columns) for i in cols),
                "bad future demand")
         answers = {}
@@ -112,7 +162,8 @@ def review_offers(table, block, budget):
     # A receipt lists how to construct each partition from an earlier partition
     # and a single future column. Closure proves none are missing by induction.
     partitions = [frozenset([frozenset(range(n))])]
-    for parent, j in block["cover"]:
+    for edge in array(block["cover"]):
+        parent, j = integers(edge, 2)
         ensure(0 <= parent < len(partitions) and 0 <= j < len(table.columns), "bad partition edge")
         partitions.append(split(partitions[parent], table.columns[j]))
     known = set(partitions)
@@ -130,23 +181,25 @@ def review_offers(table, block, budget):
 
 
 def review_memory(data, req, result):
+    fields(result, "kind", "cut", "bits", "blocks")
+    integers([result["cut"], result["bits"]])
     ensure(result["kind"] == "memory" and result["cut"] == int(req.operation[1]), "different cut")
     budget = None if req.mode == "design" else int(req.operation[2])
     bits = 0
-    for table, block in zip(tables(data, req), result["blocks"], strict=True):
-        ensure(table.state == block["state"], "different surviving state")
-        code = block["code"]
+    for table, block in zip(tables(data, req), array(result["blocks"]), strict=True):
         # Directly check all tags against the full table. Distinct rows are
         # a lower certificate. The code supplies the matching upper bound.
         signatures = [tuple(col[i] for col in table.columns) for i in range(len(table.past))]
         n = len(set(signatures))
         need = (n-1).bit_length()
-        ensure(len(code) == len(signatures) and set(code) == set(range(n)), "wrong tag count")
+        short = budget is not None and budget < need
+        fields(block, "state", "code", *(["offers", "cover"] if short else []))
+        ensure(type(block["state"]) is int and table.state == block["state"], "different surviving state")
+        code = integers(block["code"], len(signatures))
+        ensure(set(code) == set(range(n)), "wrong tag count")
         ensure(len(set(zip(code,signatures))) == n, "tags lose an answer")
-        if budget is not None and budget < need:
+        if short:
             review_offers(table, block, budget)
-        else:
-            ensure("offers" not in block and "cover" not in block, "unnecessary concessions")
         bits = max(bits, need)
     ensure(bits == result["bits"], "wrong memory price")
     return budget is None or budget >= bits
@@ -160,14 +213,17 @@ def review_returns(data, req, result):
     clear = [i for i,x in enumerate(scores) if not x]
     b = len(clear)
     initial = int(data.test(req.questions[0][-1])(data.paths[0][0]))
+    expected = ["kind", "past", "future", "letters", "silent", "initial", "bits"]
+    if req.weights == "thermal":
+        expected.append("thermal")
+    integers([result[k] for k in ("past", "future", "letters", "initial", "bits")])
+    integers(result["silent"])
     ensure(all(path[0] == path[-1] == data.paths[0][0] for path in data.paths), "not closed")
     ensure((result["kind"], result["past"], result["future"], result["letters"],
             result["silent"], result["initial"]) == ("returns", p, f, r, clear, initial),
            "different repeated paths")
     if req.weights == "thermal":
         review_mean(data, scores, {"kind": "mean", "terms": result["thermal"]})
-    else:
-        ensure("thermal" not in result, "undeclared weights")
     past = sorted(set(scores)) if p else [initial]
     future = sorted(set(scores)) if f else [initial]
     # Every reachable flag can be repeated, and OR produces no new flags.
@@ -175,8 +231,9 @@ def review_returns(data, req, result):
     need = (len(answers)-1).bit_length()
     ensure(result["bits"] == need, "wrong repeated price")
     if not need or req.mode == "design" or int(req.operation[2]):
-        ensure("offers" not in result, "unexpected concession")
+        fields(result, *expected)
         return True
+    fields(result, *expected, "offers")
     # A silent future forces all retained pasts into one flag class.
     # Check its maximum cardinality by multiplying until the first crossing.
     left, right = 1, 2

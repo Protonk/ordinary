@@ -21,4 +21,4 @@
   (admit astra rows+bonds)
   (weigh thermal)
   (apparatus exact)
-  (require (mean) (ever ordered)))
+  (ask (mean) (ever ordered)))
