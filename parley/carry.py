@@ -12,17 +12,29 @@ class Slips:
     # Each entry names an attempt, its configuration and the polynomial
     # weight of a hold in units of one signed slip.
     steps: tuple
+    end: int | None = None
 
     @property
     def size(self):
+        if self.end is not None:
+            from .rulers import histories
+            return len(histories(self))
         return (3 if self.steps[0][2] else 2)**len(self.steps)
 
     def restrict(self, conditions):
-        if conditions:
-            raise ValueError("cannot condition the displacement record")
-        return self
+        if not conditions:
+            return self
+        match conditions:
+            case (("net", value),):
+                n, x = len(self.steps), int(value)
+                if abs(x) <= n and (self.steps[0][2] or (n-x) % 2 == 0):
+                    return Slips(self.steps, x)
+        raise ValueError("expected one reachable final displacement")
 
     def identity(self):
+        if self.end is not None:
+            payload = json.dumps([self.steps, self.end]).encode()
+            return "slips-at-v1:" + sha256(payload).hexdigest()
         return "slips-v1:" + sha256(json.dumps(self.steps).encode()).hexdigest()
 
 
