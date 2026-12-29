@@ -90,6 +90,24 @@
         <p>Count equal pairs along the down-right diagonals at move 4. The original four routes give six. Their reflections give four. The energy can tell the difference. The light cannot. <a href="../library/#price">What does that cost a detector?</a></p>
       </section>
 
+      <section id="lead">
+        <h2>What the lead remembers</h2>
+        <p>Once we let the lead move, a return of the twelve sizes need no longer bring the whole specimen home. How much of the past could we read from one last measurement?</p>
+        <p>Start at 347 with the lead seated. Grow 7. Let 6 shrink and grow three times. Shrink 7. Now choose 5 or 7, grow it and shrink it again. These are ten accepted changes of size, all of them reversible on the strip.</p>
+        <p>Either choice brings the sizes home to 347. At every step we get the same row counts, the same three bond counts and the same list of open gates. The position of the lead is a different matter.</p>
+        <p>Write <i>q</i> for the room given to 7. At each move <a href="../studies/lead.html#return">the mounting</a> carries forward 31/32 of its last position, subtracts (½ + <i>b</i>₅ − <i>b</i>₇)/32 and stops at zero if it would go further. A large site has bit 1.</p>
+        <p>The three excursions of 6 give the lead long enough that even the less favourable ending leaves it off its seat. Starting at zero, the two remainders are about 0.01489 and 0.07543. Begin further out and each intermediate position only increases. Thus through all ten steps the rule is linear with a constant term.</p>
+        <p>Suppose two strings of trips end at exactly the same <i>q</i>. Could the last choices differ? The last choice changes the remainder by exactly 31/512. A difference in the two starting positions would be multiplied by (31/32)<sup>10</sup>. To cancel the effect of the choice, the starting positions would have to differ by</p>
+        <p>2<sup>41</sup> / 31<sup>9</sup>.</p>
+        <p>That is impossible. Starting at zero, we’ve only ever divided by powers of two. So the last choices agree, and then the preceding positions agree. Repeat the argument backwards.</p>
+        <p>For a known number <i>m</i> of trips, one exact measurement distinguishes all 2<sup><i>m</i></sup> strings in this family. The oldest choice has the smallest effect. After each further common trip its influence shrinks by another factor of (31/32)<sup>10</sup>.</p>
+        <h2 id="places">One more place</h2>
+        <p>Choose differently on the first trip. On each of the next nine trips choose 7. Grow 7 once more. Both strips are at 475. Read <i>q</i> to eight binary places, discarding the rest. The two instruments say 69, in units of 1/256.</p>
+        <p>Now shrink 6. The very same instruments say <b>70</b> and <b>71</b>. A ninth place at the previous reading would have given 138 and 139. It would have told these two apart.</p>
+        <p>The distance between the positions actually <em>decreased</em>. A division on the ruler came between them. A reading adequate for the present photograph can be inadequate for the next calculation.</p>
+        <p>This is a result about the exact model and a specified ruler. The window keeps the exact position for the next move. A photograph has its own limits. <a href="../library/#mounting">What if we know only that the lead came home?</a></p>
+      </section>
+
       <section id="ruby">
         <h2>When the ruby does nothing</h2>
         <p>Now take two pictures from the <a href="../studies/held-lead.html">window with its lead held still</a>, at 556 and 564 seconds. The <a href="../studies/ruby.html#quiet">photographic study</a> reads the red on the pane and on the sill. The pictures fit a ruby that could bend the light and one that couldn’t. An earlier exposure at 68 seconds rules out the fixed ruby, given these two calibrations.</p>
@@ -102,7 +120,7 @@
 
       <section id="checks">
         <h2>Check the argument</h2>
-        <p>The <a href="../library/#lean">Lean proofs</a> check the moves and the deductions from the readings. Independent calculations check <a href="https://github.com/Protonk/ordinary/blob/main/experiments/returns.mjs">the returns</a> and <a href="https://github.com/Protonk/ordinary/blob/main/experiments/ruby.mjs">the ruby</a>. The photographs themselves are measured in the browser.</p>
+        <p>The <a href="../library/#lean">Lean proofs</a> check the moves and the deductions from the readings. Independent calculations check <a href="https://github.com/Protonk/ordinary/blob/main/experiments/returns.mjs">the returns</a> and <a href="https://github.com/Protonk/ordinary/blob/main/experiments/ruby.mjs">the ruby</a>. The <a href="https://github.com/Protonk/ordinary/blob/main/experiments/lead.mjs">mounting calculation</a> recovers every string of eight trips and checks the change of reading at eight and at 53 binary places. The photographs themselves are measured in the browser.</p>
         <p>One might have placed a mark on the strip before setting out. <a href="../library/">How small a mark would have done?</a></p>
       </section>
     </article>

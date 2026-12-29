@@ -16,12 +16,20 @@ The light takes 48 seconds to come round again. The glass keeps going.
 Watch the patch of red at the joint in the sill. The [camera](site/sill.js)
 keeps to the lower right corner in both portrait and landscape.
 
+## [A little give](studies/lead.md)
+
 The lead beside the ruby with two bubbles can move. Every attempt gives
 its mounting a chance to settle, even when all twelve sizes stay put.
 The strip supplies the sizes. The mounting carries its own position forward
 and does not yet change the cost of a flip in the running strip.
 [Hold the lead still](https://protonk.github.io/ordinary/studies/held-lead.html)
 for the previous experiment.
+
+[Compare two visits](https://protonk.github.io/ordinary/studies/lead.html)
+48 seconds apart. For the exact return, run `deno run experiments/lead.mjs`.
+For the cost of forgetting a past, try
+`deno task parley --proof parley/examples/mounting.lisp`.
+`python3 experiments/mounting.py` prices the changes if the lead gets a say.
 
 ## [When the ruby does nothing](studies/ruby.md)
 
@@ -194,8 +202,9 @@ statistical proofs are in the linked studies.
 
 `deno task optical` runs the returns part of `deno task proofs` on its own.
 The [comparison](experiments/optical.mjs) checks the Lean and JavaScript readings,
-order test, two triggers and enabled flips on all 4,096 configurations, then
-compares the admitted paths with Parley. The comparison is executable. The
+order test, two triggers, gates, mounting neighbours and enabled flips on all
+4,096 configurations, then compares the admitted paths with Parley and
+the exact mounting positions on eight short trips. The comparison is executable. The
 proofs about those paths use the definitions in [Returns](site/studies/proofs/Returns.lean).
 
 Figure 1, the full window and the ruby study take eight visible seconds per model attempt.
