@@ -16,6 +16,18 @@ The light takes 48 seconds to come round again. The glass keeps going.
 Watch the patch of red at the joint in the sill. The [camera](site/sill.js)
 keeps to the lower right corner in both portrait and landscape.
 
+## [How long does nothing take?](https://protonk.github.io/ordinary/paper/)
+
+Both lamps stayed dark. All twelve sizes came home. How often did you look?
+Try [the lamps](https://protonk.github.io/ordinary/studies/lamps.html)
+before reading the [paper](site/paper/how-long.pdf). Give yourself one
+site to inspect and try to beat the reader who gets all twelve a moment later.
+
+The [working notes and checks](paper/) separate the two first accounts,
+the growing-strip arguments and the finite experiments. Run
+`deno task silence` to reproduce the numbers, `deno task rocq` for the
+inspection proofs and `deno task proofs` for Lean.
+
 ## [The missing fourth move](studies/fossil.md)
 
 [Make, keep and read an impression](https://protonk.github.io/ordinary/studies/fossil.html).

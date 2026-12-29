@@ -1,0 +1,26 @@
+% Landfall's reading measure and type. Give each page its own notes.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.85in]{geometry}
+\usepackage{amsmath,amssymb,unicode-math}
+\usepackage{graphicx,booktabs,xcolor,bookmark}
+\hypersetup{pdftitle={How long does nothing take?},pdfauthor={ordinary},
+  colorlinks=true,urlcolor=blue,linkcolor=blue,filecolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\emergencystretch=2em
+\newcommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\newbox\maintext
+\newbox\notes
+\newcommand{\leaf}[4]{%
+  \pdfbookmark[1]{#2}{page-#1}%
+  \setbox\maintext=\vbox{\hsize=\linewidth
+     \ifnum#1=1 {\centering\LARGE How long does nothing take?\par}\bigskip\fi
+     \Large\bfseries #2\par
+     \normalfont\normalsize\medskip #3\par}
+  \setbox\notes=\vbox{\hsize=\linewidth\footnotesize\parskip=4pt
+     \hrule width .33\linewidth \vskip 3pt #4\par}
+  \typeout{Page space #1: \the\ht\maintext\space / \the\ht\notes}
+  \vbox to .771\textheight{\unvbox\maintext\vfil}%
+  \vbox to .215\textheight{\unvbox\notes\vfil}%
+  \newpage}
+\begin{document}

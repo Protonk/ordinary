@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ordinary · @title</title>
+<link rel="icon" href="../favicon-32.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../page.css?sections">
+<style>
+article {margin-top:1.5rem; overflow-wrap:anywhere}
+section {padding-top:1rem}
+.running nav {display:flex; gap:1rem; flex-wrap:wrap}
+.running nav a {font-size:1rem; color:#174e80; font-style:normal; letter-spacing:0; text-decoration:underline}
+.leaf h1 {font-size:clamp(2.1rem, 5.5vw,3.3rem)}
+.plate-row {display:flex; gap:1%; margin:1em 0 .4em}
+.plate-row img {width:49.5%; height:auto}
+.plate-row img:only-child {width:100%}
+article p.plate-row + p.plate-row {margin-top:1%}
+.plate-row + p:has(em) {font-size:.91em; color:#443e42}
+aside {font-size:.86em; margin-top:2em; color:#423d42; line-height:1.5}
+aside::before {content:''; display:block; width:36%; border-top:1px solid var(--rule); margin-bottom:1em}
+aside p + p {margin-top:.6em}
+aside p:target, sup a:target {background:#fff2cf}
+[id] {scroll-margin-top:1.25em}
+.equation {display:block; max-width:100%; overflow-x:auto; padding:.35em 0; margin:.6em 0}
+.equation math {width:max-content; margin-inline:auto}
+math {font-size:1.03em}
+.scroll {overflow:auto}
+.scroll th {white-space:nowrap}
+@media (max-width:36rem){.scroll th {white-space:normal} .scroll table{font-size:.82em}}
+@media (max-width:26rem){.equation math {font-size:clamp(.8rem,4.3vw,1.1rem)}}
+</style>
+<main class="leaf">
+<header class="running"><a href="../">ordinary</a><nav><a href="../window/">Window</a><a href="../studies/lamps.html">Lamps</a><a href="how-long.pdf">PDF</a></nav></header>
+<article>
+<h1>@title</h1>
+@pages
+</article>
+</main>
+<footer><a href="../">ordinary</a><a href="../studies/lamps.html">Experiments</a><a href="https://github.com/Protonk/ordinary/tree/main/paper">Proofs and first accounts</a></footer>
+</html>
