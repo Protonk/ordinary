@@ -9,6 +9,10 @@ class Number:
     a: Fraction = Fraction(0)
     b: Fraction = Fraction(0)
 
+    def __post_init__(self):
+        if any(type(c) not in (int, Fraction) for c in (self.a, self.b)):
+            raise ValueError("use exact integer or rational coefficients")
+
     def __str__(self):
         if not self.b:
             return str(self.a)
@@ -108,15 +112,18 @@ def rounded(x, mode, base, p):
 FLAGS = ("guard", "round", "sticky")
 
 
-def tail(x, p):
-    """Truncate to p significant binary bits. Classify the discarded tail."""
+def tail(x, p, *, sticky=True):
+    """Read the prefix and the next two bits. Optionally test the rest."""
     sign = x.sign()
     if not sign:
-        return Fraction(0), (0, 0, 0)
+        return Fraction(0), (0, 0, 0) if sticky else (0, 0)
     y, unit = split(x.scale(sign), 2, p)
     four = y.scale(4)
     m = four.floor()
-    return sign*(m // 4)*unit, ((m >> 1) & 1, m & 1, int(four != Number(m)))
+    flags = ((m >> 1) & 1, m & 1)
+    if sticky:
+        flags += (int(four != Number(m)),)
+    return sign*(m // 4)*unit, flags
 
 
 def finish(prefix, p, g, r, s):
@@ -161,3 +168,34 @@ def answer(x, question):
             return split(y.scale(sign), 10, 1)[0].floor() if sign else 0
         case _:
             raise ValueError("unknown arithmetic question")
+
+
+def enclosure(x, base, p):
+    """Adjacent grid points bracketing x, both representable at all q ≥ p."""
+    sign = x.sign()
+    if not sign:
+        return x, x
+    y, unit = split(x.scale(sign), base, p)
+    m = y.floor()
+    lo = Number(sign*m*unit)
+    if lo == x:
+        return x, x
+    hi = Number(sign*(m+1)*unit)
+    return (lo, hi) if sign > 0 else (hi, lo)
+
+
+def cell(x, question):
+    """An ordered interval identifier. Equal cells imply equal answers.
+    Keep the decade so that the same digit a decade later cannot fool us.
+    """
+    if question[0] == "bin":
+        y = advance(x, question[2:])
+        sign = y.sign()
+        return (sign, place(y.scale(sign).power(int(question[1])), 10)) if sign else (0,)
+    if question[0] == "digit":
+        y = advance(x, question[1:])
+        sign = y.sign()
+        return (sign, place(y.scale(sign), 10), answer(y, ("digit",))) if sign else (0,)
+    if question[0] in ("value", "sign"):
+        return answer(x, question)
+    raise ValueError("no interval test for this question")

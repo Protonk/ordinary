@@ -28,7 +28,11 @@ def examine(study, record=_NEW):
         fields(record, "study", "support", "requests")
         ensure(record["study"] == binding, "study changed")
         prior = array(record["requests"], len(study.requests))
-    data = load(study.family, study.record, study.apparatus).restrict(study.conditions)
+    if study.family == "walk":
+        from .precision import walk
+        data = walk(study)
+    else:
+        data = load(study.family, study.record, study.apparatus).restrict(study.conditions)
     identity = data.identity()
     if record is not _NEW:
         ensure(record["support"] == identity, "different histories, order, readings or weights")

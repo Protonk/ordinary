@@ -1,5 +1,6 @@
 """A study is data. Read every form before calculating."""
 from dataclasses import dataclass
+from fractions import Fraction
 import re
 
 
@@ -151,13 +152,89 @@ def carry(form, family, record, weights):
     return Request(mode, op, marks, weights)
 
 
+def conversion(op, sweep=False):
+    match op:
+        case ("nearest" | "chop" | "odd" as mode, base, p, *end):
+            if (natural(base) < 2 or (mode == "odd" and base != "2") or not natural(p)
+                    or (end and (not sweep or len(end) != 1 or natural(end[0]) < int(p)))):
+                raise ValueError(f"invalid radix or precision in {show(op)}")
+            return bool(end)
+        case _:
+            raise ValueError(f"expected a conversion in {show(op)}")
+
+
+def instructions(word):
+    if not isinstance(word, tuple):
+        raise ValueError("expected an arithmetic path")
+    for op in word:
+        if op not in ("inc", "dec", "half", "double"):
+            conversion(op)
+
+
+def precision(form, weights):
+    match form:
+        case ("ask" | "require" | "design" as mode, ("precision", reader, fmt) as op, q, *others):
+            questions = (q, *others)
+        case _:
+            raise ValueError("expected a precision request")
+    if weights != "any" or len(set(questions)) != len(questions):
+        raise ValueError("precision needs distinct questions and any weights")
+    match reader:
+        case ("decode", bits):
+            natural(bits)
+        case "resume":
+            pass
+        case _:
+            raise ValueError("use (decode bits) or resume")
+    match fmt:
+        case ("grs", p, *flags):
+            from .radix import FLAGS
+            if (not natural(p) or flags != [f for f in FLAGS if f in flags]
+                    or (reader == "resume" and flags and tuple(flags) != FLAGS)):
+                raise ValueError("supply GRS fields in order, all three to resume")
+        case ("via", first, second, *more):
+            if sum(conversion(x, mode == "design") for x in (first, second, *more)) > 1:
+                raise ValueError("vary at most one conversion in a route")
+        case _:
+            conversion(fmt, mode == "design")
+    for item in questions:
+        match item:
+            case ("value" | "sign" | "digit", *steps):
+                pass
+            case ("bin" | "sticky", n, *steps) if natural(n):
+                pass
+            case _:
+                raise ValueError(f"unknown arithmetic question {show(item)}")
+        instructions(tuple(steps))
+    return Request(mode, op, questions, weights)
+
+
+def action_request(form, family, record, weights):
+    op = form[1] if isinstance(form, tuple) and len(form) >= 2 else None
+    if family == "walk" or (family == "slips" and isinstance(op, tuple) and op[:1] == ("precision",)):
+        return precision(form, weights)
+    if family == "slips" or (isinstance(op, tuple) and op[:1] == ("carry",)):
+        return carry(form, family, record, weights)
+    return request(form, weights)
+
+
 def parse(text):
     result = []
     for form in forms(text):
         match form:
             case ("study", str(name), ("admit", family, record, *conditions), ("weigh", weights),
                   ("apparatus", device), action, *rest):
-                if family == "slips":
+                if family == "walk":
+                    if (device != "exact" or weights != "any" or not conditions
+                            or len(set(conditions)) != len(conditions)):
+                        raise ValueError("a walk needs distinct paths, any weights and exact arithmetic")
+                    if record != "sqrt2" and (not isinstance(record, str)
+                            or not re.fullmatch(r"-?[0-9]+(?:/[1-9][0-9]*)?", record)
+                            or str(Fraction(record)) != record):
+                        raise ValueError("start at sqrt2 or a reduced rational")
+                    for path in conditions:
+                        instructions(path)
+                elif family == "slips":
                     if conditions or device != "exact" or (record != "window" and not natural(record)):
                         raise ValueError("expected an exact slip study of positive length")
                 elif family not in ("astra", "home") or record not in ("strain", "rows+bonds", "gates"):
@@ -167,14 +244,11 @@ def parse(text):
                     raise ValueError(f"{name} has incompatible weights and apparatus")
                 if device == "recorded-census" and (family, record) != ("astra", "rows+bonds"):
                     raise ValueError("the seed census requires (admit astra rows+bonds)")
-                for item in conditions:
-                    if question(item)[0] != "at":
-                        raise ValueError("admission conditions must be individual readings")
-                requests = tuple(
-                    carry(a, family, record, weights)
-                    if family == "slips" or (isinstance(a, tuple) and len(a) >= 2
-                                            and isinstance(a[1], tuple) and a[1][:1] == ("carry",))
-                    else request(a, weights) for a in (action, *rest))
+                if family != "walk":
+                    for item in conditions:
+                        if question(item)[0] != "at":
+                            raise ValueError("admission conditions must be individual readings")
+                requests = tuple(action_request(a, family, record, weights) for a in (action, *rest))
                 if device == "recorded-census" and any(r.operation != ("mean",) for r in requests):
                     raise ValueError("a census cannot license independent continuations")
                 if device == "exact" and any(r.operation == ("mean",) and r.mode == "require"

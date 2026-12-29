@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Table:
-    state: int
+    state: int | tuple   # live strip state or a transmitted number and flags
     past: tuple     # paths strictly before the cut, in lexical order
     futures: tuple  # (strict suffix, question index)
     columns: tuple  # one vector of answers per future
@@ -119,18 +119,24 @@ def offers(table, budget):
     return deals, cover
 
 
+def encode(table, budget):
+    """All demands share one tag, local to the surviving observation."""
+    code = classify(table, range(len(table.columns)))
+    bits = max(code).bit_length()
+    row = {"code": list(code)}
+    if budget is not None and bits > budget:
+        row["offers"], row["cover"] = offers(table, budget)
+    return row, bits
+
+
 def plan(data, req):
     cut = int(req.operation[1])
     blocks, size = [], 0
     budget = None if req.mode == "design" else int(req.operation[2])
     for table in tables(data, req):
-        code = classify(table, range(len(table.columns)))
-        bits = max(code).bit_length()
+        row, bits = encode(table, budget)
         size = max(size, bits)
-        row = {"state": table.state, "code": list(code)}
-        if budget is not None and bits > budget:
-            row["offers"], row["cover"] = offers(table, budget)
-        blocks.append(row)
+        blocks.append({"state": table.state, **row})
     return {"kind": "memory", "cut": cut, "bits": size, "blocks": blocks}
 
 

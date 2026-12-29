@@ -95,6 +95,9 @@ def review_mean(data, values, result):
 def review(data, req, result):
     ensure(isinstance(result, dict) and "kind" in result, "missing evidence kind")
     op = req.operation[0]
+    if op == "precision":
+        from .check_precision import check
+        return check(data, req, result)
     if op == "carry":
         from .check_carry import check
         return check(data, req, result)
@@ -185,6 +188,25 @@ def review_offers(table, block, budget):
             ensure(any(preserved <= cols and upper <= k for cols,k in choices), "missing offer")
 
 
+def review_code(table, block, budget):
+    """Distinct answer vectors give a lower bound. The code must attain it."""
+    signatures = [tuple(col[i] for col in table.columns) for i in range(len(table.past))]
+    n = len(set(signatures))
+    need = (n-1).bit_length()
+    short = budget is not None and budget < need
+    fields(block, "state", "code", *(["offers", "cover"] if short else []))
+    if isinstance(table.state, tuple):
+        ensure(tuple(integers(block["state"])) == table.state, "different transmitted number")
+    else:
+        ensure(type(block["state"]) is int and table.state == block["state"], "different surviving state")
+    code = integers(block["code"], len(signatures))
+    ensure(set(code) == set(range(n)), "wrong tag count")
+    ensure(len(set(zip(code, signatures))) == n, "tags lose an answer")
+    if short:
+        review_offers(table, block, budget)
+    return need
+
+
 def review_memory(data, req, result):
     fields(result, "kind", "cut", "bits", "blocks")
     integers([result["cut"], result["bits"]])
@@ -192,20 +214,7 @@ def review_memory(data, req, result):
     budget = None if req.mode == "design" else int(req.operation[2])
     bits = 0
     for table, block in zip(tables(data, req), array(result["blocks"]), strict=True):
-        # Directly check all tags against the full table. Distinct rows are
-        # a lower certificate. The code supplies the matching upper bound.
-        signatures = [tuple(col[i] for col in table.columns) for i in range(len(table.past))]
-        n = len(set(signatures))
-        need = (n-1).bit_length()
-        short = budget is not None and budget < need
-        fields(block, "state", "code", *(["offers", "cover"] if short else []))
-        ensure(type(block["state"]) is int and table.state == block["state"], "different surviving state")
-        code = integers(block["code"], len(signatures))
-        ensure(set(code) == set(range(n)), "wrong tag count")
-        ensure(len(set(zip(code,signatures))) == n, "tags lose an answer")
-        if short:
-            review_offers(table, block, budget)
-        bits = max(bits, need)
+        bits = max(bits, review_code(table, block, budget))
     ensure(bits == result["bits"], "wrong memory price")
     return budget is None or budget >= bits
 

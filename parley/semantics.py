@@ -52,6 +52,9 @@ def price(data, values):
 
 
 def solve(data, request):
+    if request.operation[0] == "precision":
+        from .precision import plan
+        return plan(data, request)
     if request.operation[0] == "carry":
         from .carry import plan
         return plan(data, request)

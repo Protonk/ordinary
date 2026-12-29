@@ -24,7 +24,8 @@ def run(studies, receipt=None, quiet=False, verbose=False):
     # Never print a partial set of instructions from a rejected receipt.
     if not quiet:
         for study, data, record in zip(studies, supports, records, strict=True):
-            print(f"\n{' · '.join(record['study'])} · {data.size} histories")
+            noun = "history" if data.size == 1 else "histories"
+            print(f"\n{' · '.join(record['study'])} · {data.size} {noun}")
             if sum(r.operation[0] == "keep" for r in study.requests) > 1:
                 print("Each keep request starts with the full past. Only questions in one request share a mark.")
             for req, answer in zip(study.requests, record["requests"], strict=True):

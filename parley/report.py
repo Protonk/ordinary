@@ -66,7 +66,9 @@ def ranges(indices):
 
 def describe(data, req, result, verbose):
     kind = result["kind"]
-    if kind == "carry":
+    if kind == "precision":
+        yield from describe_precision(data, req, result, verbose)
+    elif kind == "carry":
         yield from describe_chain(data, req, result["steps"], verbose)
     elif kind == "formula":
         yield "Recover " + (" + ".join(f"{v} × count(t={t}, state={s})"
@@ -187,3 +189,78 @@ def describe(data, req, result, verbose):
         if verbose and b <= 8:
             for i in result["silent"]:
                 yield f"Clear return {show(data.paths[i])}"
+
+
+def wire(word, fields):
+    n, d, *flags = word
+    return " ".join([str(Fraction(n, d)), *(f"{k}={v}" for k,v in zip(fields, flags, strict=True))])
+
+
+def describe_precision(data, req, result, verbose):
+    from .precision import experiment, formats, resume, tables, transmit
+    from .radix import FLAGS, advance, answer
+    _, reader, spec = req.operation
+    values, targets = experiment(data, req)
+    count = f"{len(values)} position{'s' if len(values) != 1 else ''}"
+    trials = result["trials"]
+    sweep = len(trials) > 1
+    fmts = list(formats(spec))
+    if sweep or result["beyond"]:
+        widths = [int(next(s[2] for s, t in zip(f[1:], spec[1:]) if len(t) == 4))
+                  if spec[0] == "via" else int(f[2]) for f in fmts]
+        works = [w for w,t in zip(widths, trials)
+                 if (not t["wrong"] if reader == "resume" else t["bits"] <= int(reader[1]))]
+        yield f"{count}. Successful precisions in the sweep · {ranges(works) or 'none'}."
+        if result["beyond"]:
+            start = 1 + max((w for w in widths if w not in works), default=widths[0]-1)
+            yield f"Every precision from {start} onward works."
+            if verbose:
+                for x, (a,b) in zip(values, result["beyond"]):
+                    yield f"  {x} stays in [{a}, {b}] at every precision ≥ {widths[-1]}."
+        if not verbose:
+            if reader != "resume":
+                for b in sorted({t["bits"] for t in trials}):
+                    ws = ranges(w for w,t in zip(widths, trials) if t["bits"] == b)
+                    yield f"  {b} extra bit{'s' if b != 1 else ''} at {ws}."
+            return
+    for fmt, trial in zip(fmts, trials):
+        sent = trial["sent"]
+        words = [transmit(x, fmt, sent) for x in values]
+        if sweep:
+            yield trial["format"]
+        if verbose and fmt[0] == "via":
+            for x in values:
+                path = [x]
+                for step in fmt[1:]:
+                    path.append(advance(path[-1], (step,)))
+                yield "  Route · " + " → ".join(map(str, path))
+        if fmt[0] == "grs":
+            yield "Tail fields sent · " + (", ".join(sent) or "none") + "."
+            if "sticky" in (fmt[2:] or FLAGS) and "sticky" not in sent:
+                yield "Reconstruct sticky as 1. Every input has a nonzero √2 coefficient."
+        if reader == "resume":
+            if trial["wrong"]:
+                i, j = trial["wrong"]
+                got = answer(resume(words[i], fmt), req.questions[j])
+                yield (f"{values[i]} → {wire(words[i], sent)}. {show(req.questions[j])} "
+                       f"gives {got} instead of {targets[i][j]}.")
+            else:
+                yield f"Arithmetic agrees on {count}."
+            if verbose:
+                for x, w, row in zip(values, words, targets):
+                    got = tuple(answer(resume(w, fmt), q) for q in req.questions)
+                    yield f"  {x} → {wire(w, sent)} → {show(got)}. Exact {show(row)}."
+            continue
+        n = trial["bits"]
+        yield f"Minimum {n} extra bit{'s' if n != 1 else ''} for {count}."
+        for table, block in zip(tables(words, targets), trial["blocks"], strict=True):
+            if "offers" not in block and not verbose:
+                continue
+            yield f"  Read {wire(table.state, sent)}."
+            for i, tag in zip(table.past, block["code"]):
+                yield f"    {values[i]} needs {show(targets[i])} · full mark {tag}"
+            for j, offer in enumerate(block.get("offers", [])):
+                paid = ", ".join(f"{values[i]} → {tag}"
+                                 for i, tag in zip(table.past, offer["code"]) if tag >= 0)
+                promised = " ".join(show(req.questions[k]) for k in offer["columns"])
+                yield f"    Offer {j} · {paid} for {promised}."
