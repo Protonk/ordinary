@@ -35,7 +35,7 @@ Run `deno task parley --proof parley/examples/futures.lisp`. Give the machine a 
 
 The [million-return experiment](examples/million.lisp) prices one exceptional future without enumerating long words. The [band experiment](examples/band.lisp) keeps the paths fixed and changes the arithmetic. It reverses which class of pasts the machine offers to retain.
 
-For a browser experiment run `deno task serve` and open [Histories for futures](http://127.0.0.1:8010/studies/parley.html). It tries every nonempty selection of the four histories and three questions. The test suite compares the resulting six offers with the interpreter.
+For a browser experiment run `deno task serve` and open [Histories for futures](http://127.0.0.1:8010/studies/parley.html). It tries every nonempty selection of the four histories and three questions. The test suite checks all 105 reader tables and compares the offers with the interpreter at zero, one and two bits.
 
 ## A first study
 

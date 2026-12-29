@@ -18,6 +18,11 @@ function members(n, mask) {
 // The writer sees the old path. The reader has a table of replies indexed
 // only by a transmitted word and a question. A refused request yields no bit.
 export function contract(rows, cols) {
+  if (
+    !Number.isInteger(rows) || rows < 1 || rows >= 16 || !Number.isInteger(cols) || cols < 1 || cols >= 8
+  ) {
+    throw new RangeError('Choose a nonempty set of pasts and questions');
+  }
   const book = [], labels = new Map();
   const demands = members(3, cols);
   for (const i of members(4, rows)) {
@@ -33,16 +38,17 @@ export function contract(rows, cols) {
     words: book.length,
     bits: Math.ceil(Math.log2(book.length)),
     label: (i) => labels.get(i),
-    read: (code, q) => book[code]?.[demands.indexOf(q)],
+    read: (code, q) => Number.isInteger(code) ? book[code]?.[demands.indexOf(q)] : undefined,
   };
 }
 
-export function offers() {
+export function offers(budget = 1) {
+  if (!Number.isSafeInteger(budget) || budget < 0) throw new RangeError('Expected a bit budget');
   const possible = [];
   for (let rows = 1; rows < 16; rows++) {
     for (let cols = 1; cols < 8; cols++) {
       const x = contract(rows, cols);
-      if (x.bits <= 1) possible.push(x);
+      if (x.bits <= budget) possible.push(x);
     }
   }
   const winners = new Map();
@@ -111,7 +117,7 @@ function mount() {
       ? 'One bit suffices.'
       : 'No mark is needed.';
     get('trade').querySelectorAll('button').forEach((button, i) => {
-      set(button, cols === all[i].cols && x.size === all[i].size && x.bits <= 1);
+      set(button, cols === all[i].cols && rows === all[i].rows);
     });
     const used = [...new Set(members(4, rows).map(x.label))];
     const labels = used.map((tag) => {

@@ -122,12 +122,15 @@ class Futures(unittest.TestCase):
 
     def test_reader_in_browser(self):
         source = Path("parley/examples/futures.lisp").read_text()
-        report, ok = run(parse(source), quiet=True)
-        self.assertTrue(ok)
-        menu = report[0]["requests"][-1]["evidence"]["blocks"][0]["offers"]
-        expected = sorted([n, sum(1 << j for j in js)] for js,n in summary(menu))
-        web = json.loads(subprocess.check_output(["deno", "run", "site/studies/parley.js"]))
-        self.assertEqual(sorted(web), expected)
+        web = json.loads(subprocess.check_output(["deno", "run", "tests/desk.mjs"]))
+        self.assertEqual(len(web), 3)
+        for budget, menu in enumerate(web):
+            report, ok = run(parse(source.replace("(keep 6 1)", f"(keep 6 {budget})")), quiet=True)
+            self.assertTrue(ok)
+            block = report[0]["requests"][-1]["evidence"]["blocks"][0]
+            expected = ([[4,7]] if budget == 2 else
+                        sorted([n, sum(1 << j for j in js)] for js,n in summary(block["offers"])))
+            self.assertEqual(sorted(menu), expected)
 
     def test_arbitrary_columns(self):
         for a,b in product(range(8), repeat=2):
